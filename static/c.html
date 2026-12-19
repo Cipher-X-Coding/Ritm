@@ -85,6 +85,12 @@ h2{font-size:13px;font-weight:700;color:var(--muted);margin:30px 6px 8px;letter-
 .row.past:not(.ses) .when b{color:var(--muted)}
 .foot{margin-top:28px;text-align:center;color:var(--muted);font-size:13px}
 .foot a{color:inherit}
+.offbar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;text-align:center;background:var(--line-2);color:var(--ink-2);font-size:13.5px;font-weight:600;border-radius:14px;padding:9px 14px;margin-bottom:14px}
+.offbar small{color:var(--muted);font-weight:500}
+.offbar .lnk{font-size:13.5px}
+.actbar{position:sticky;bottom:0;z-index:5;margin:18px -20px calc(0px - var(--sab) - 20px);padding:12px 20px calc(var(--sab) + 14px);background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line-2);display:grid;gap:12px}
+.actbar .pair{display:grid;gap:8px}
+.actbar .due-l{margin:0}
 
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
 .scrim.on{opacity:1;pointer-events:auto}
@@ -308,11 +314,30 @@ const $ = s => document.querySelector(s);
 const fa = s => String(s ?? "").replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let D = null, myName = "";
+/* offline: the last good state lives on this phone; without internet the page shows it with a banner, not an error */
+const CACHE_KEY = "c-cache-" + TOKEN;
+let OFFLINE = null, LAST_OK = null;   /* OFFLINE = snapshot time while cached data is on screen */
+function saveCache(d) {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({at: LAST_OK || new Date().toISOString(), d})); } catch (_) {}
+}
+function loadCache() {
+  try { const j = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); return j && j.d && j.d.months ? j : null; }
+  catch (_) { return null; }
+}
+function offlineBanner() {
+  if (!OFFLINE) return "";
+  return `<div class="offbar fade">📴 آفلاین — این آخرین وضعیت ذخیره‌شده‌ست <small>(${esc(when(OFFLINE))})</small><button class="lnk" data-act="retry">تلاش دوباره</button></div>`;
+}
 const openPast = new Set();
 try { myName = localStorage.getItem("c-name-" + TOKEN) || ""; } catch (_) {}
 
 async function api(path, body) {
-  const r = await fetch(API + path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {cache: "no-store"});
+  let r;
+  try {
+    r = await fetch(API + path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {cache: "no-store"});
+  } catch (_) {
+    throw new Error("اینترنت وصل نیست؛ وصل که شدین دوباره امتحان کنین.");
+  }
   let j = {};
   try { j = await r.json(); } catch (_) {}
   if (!r.ok) throw new Error(j.error || (r.status === 404 ? "این لینک دیگه معتبر نیست." : "ارتباط برقرار نشد؛ اینترنت رو بررسی کنین و دوباره امتحان کنین."));
@@ -337,7 +362,6 @@ function askHTML(m) {
   const again = a.status === "changes_requested" && a.resolved;
   return `<div class="card ask fade"><b>${again ? `تغییرات ${lab} اعمال شد` : `برنامه ${lab} رو تأیید می‌کنین؟`}</b>
     <p>${again ? "برنامه به‌روز شد. اگه حالا درسته، تأیید کنین." : "عنوان محتواها و روزهای ضبط رو یه نگاه بندازین؛ اگه درسته، با یه لمس تأیید کنین."}</p>
-    ${PAGE() ? "" : `<button class="btn ghost" style="margin-bottom:8px" data-act="pg-go" data-p="contents" data-month="${esc(m.month)}">دیدن برنامه ${lab} ‹</button>`}
     <div class="btns"><button class="btn green" data-act="approve" data-month="${esc(m.month)}">تأیید</button><button class="btn ghost" data-act="change" data-month="${esc(m.month)}">تغییر لازمه</button></div></div>`;
 }
 
@@ -366,6 +390,17 @@ function scBadge(x) {
   return s && !x.published ? `<div><span class="sc ${s.state}">📝 ${SC_FA[s.state] || ""}</span></div>` : "";
 }
 const VD_FA = {sent: "ویدیو آماده؛ منتظر نظر شما", approved: "ویدیو تأیید شد ✓", changes: "در حال اصلاح"};
+/* needs the client's tap right now: waiting, not approved, not already answered-and-waiting */
+const needsTap = (o, published) => !!o && !published && o.state !== "approved" && !(o.state === "changes" && o.req);
+/* the content's actions live here and only here: one sticky bar at thumb's reach, not buttons after every section */
+function actbarHTML(x) {
+  const pairs = [];
+  if (needsTap(x.video, x.published))
+    pairs.push(`<div class="pair">${x.vid_due ? `<div class="due-l">${dueTag(x.vid_due)}</div>` : ""}<div class="btns"><button class="btn green" data-act="vid-ok">تأیید ویدیو</button><button class="btn ghost" data-act="vid-fix">اصلاحیه</button></div></div>`);
+  if (needsTap(x.scenario, x.published))
+    pairs.push(`<div class="pair">${x.scn_due ? `<div class="due-l">${dueTag(x.scn_due)}</div>` : ""}<div class="btns"><button class="btn green" data-act="scn-ok">تأیید سناریو</button><button class="btn ghost" data-act="scn-fix">اصلاحیه</button></div></div>`);
+  return pairs.length ? `<div class="actbar">${pairs.join("")}</div>` : "";
+}
 const vdWaiting = () => D.months.filter(m => !m.over).flatMap(m => m.contents.filter(x => x.video && x.video.state === "sent" && !x.published).map(x => ({m, x})));
 const clock = t => { t = Math.max(0, Math.floor(+t || 0)); return fa(Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0")); };
 let fixT = null;
@@ -386,7 +421,7 @@ function videoHTML(m, x) {
     ${x.published ? "" : `<button class="lnk" data-act="vid-fix" style="margin-top:10px">اصلاحیه لازمه؟</button>`}`;
   else if (v.state === "changes" && v.req) h += `<div class="scn-st wait"><div><b>نظرتون رسید؛ در حال اصلاحه</b>
     <span class="q">${v.req.t != null ? `<button class="tjump" data-act="vid-jump" data-t="${v.req.t}">⏱ ${clock(v.req.t)}</button> ` : ""}${quote(v.req.note, v.req.voice)}</span></div></div>`;
-  else if (!x.published) h += `${x.vid_due ? `<div class="due-l">${dueTag(x.vid_due)}</div>` : ""}<div class="btns" style="margin-top:14px"><button class="btn green" data-act="vid-ok">تأیید ویدیو</button><button class="btn ghost" data-act="vid-fix">اصلاحیه</button></div>`;
+  /* waiting: no buttons here anymore — they live in the sticky bar (actbarHTML), with the due tag */
   h += `<div id="vidFix" style="display:none"><div class="lab">چی در ویدیو عوض بشه؟</div><div id="tWrap"></div><div id="vfRec"></div>
     <div class="lab">یا بنویسین</div><textarea id="vfTx" placeholder="مثلاً «متن روی تصویر اشتباه‌ست» یا «موزیک آرام‌تر باشه»"></textarea>
     <button class="btn" data-act="vid-send" style="margin-top:14px">فرستادن</button></div>`;
@@ -410,7 +445,7 @@ function scnHTML(m, x) {
   if (s.state === "approved") h += `<div class="scn-st ok">✓ ${s.ok && s.ok.by && s.ok.by !== "کارفرما" ? esc(s.ok.by) + " تأیید کرد" : "تأیید کردین"}، ${esc(when(s.ok && s.ok.at))}</div>
     ${x.published ? "" : `<button class="lnk" data-act="scn-fix" style="margin-top:10px">اصلاحیه لازمه؟</button>`}`;
   else if (s.state === "changes" && s.req) h += `<div class="scn-st wait"><div><b>نظرتون رسید؛ در حال اصلاحه</b><span class="q">${quote(s.req.note, s.req.voice)}</span></div></div>`;
-  else if (!x.published) h += `${x.scn_due ? `<div class="due-l">${dueTag(x.scn_due)}</div>` : ""}<div class="btns" style="margin-top:14px"><button class="btn green" data-act="scn-ok">تأیید سناریو</button><button class="btn ghost" data-act="scn-fix">اصلاحیه</button></div>`;
+  /* waiting: no buttons here anymore — they live in the sticky bar (actbarHTML), with the due tag */
   h += `<div id="scnFix" style="display:none"><div class="lab">چی در سناریو عوض بشه؟</div><div id="scRec"></div>
     <div class="lab">یا بنویسین</div><textarea id="fixTx" placeholder="مثلاً «قلاب اول رو با قیمت شروع کنیم» یا «صحنه ۳ در حیاط گرفته بشه»"></textarea>
     <button class="btn" data-act="scn-send" style="margin-top:14px">فرستادن</button></div>`;
@@ -424,7 +459,10 @@ const needsAsk = m => !m.over && (m.asks || ((m.approval || {}).status === "chan
 /* everything waiting for the client, in one line, most urgent first */
 const queue = () => [...scWaiting().map(w => ({...w, t: "scn", d: w.x.scn_due})), ...vdWaiting().map(w => ({...w, t: "vid", d: w.x.vid_due}))]
   .sort((a, b) => { const k = w => (w.d ? w.d.due : "9") + (w.t === "scn" ? "0" : "1") + w.x.code; return k(a) < k(b) ? -1 : k(a) > k(b) ? 1 : 0; });
-const qName = w => `${w.t === "scn" ? "سناریوی" : "ویدیوی"} ${w.x.title ? `«${esc(w.x.title)}»` : esc(w.x.type) + " " + esc(fa(w.x.nice))}`;
+const qName = w => w.t === "cal" ? `برنامه ${esc(fa(w.m.label))}` : `${w.t === "scn" ? "سناریوی" : "ویدیوی"} ${w.x.title ? `«${esc(w.x.title)}»` : esc(w.x.type) + " " + esc(fa(w.x.nice))}`;
+/* everything waiting for the client, in one ordered list: calendar approvals first, then scenarios and videos */
+/* an ask is only ever a fresh «pending» approval (the server clears it on any answer), so every calendar row reads the same */
+const uqueue = () => [...D.months.filter(m => !m.over && m.asks).map(m => ({t: "cal", m, d: {txt: "تأیید تقویم"}})), ...queue()];
 const dueTag = d => d ? `<small class="due${d.late ? " late" : d.soon ? " soon" : ""}">${esc(d.txt)}</small>` : "";
 function queueHTML(q) {
   if (!q.length) return "";
@@ -433,6 +471,10 @@ function queueHTML(q) {
       <span class="tx"><b>${qName(w)}</b>${dueTag(w.d)}</span><i class="chev">‹</i></button>`).join("")}
     ${q.length > 6 ? `<div class="qd-more">و ${fa(q.length - 6)} مورد دیگه</div>` : ""}
     <button class="btn" data-act="q-go">${q.length > 1 ? "شروع از اولی" : "دیدن"}</button></div>`;
+}
+/* nothing needs the client: say so out loud, instead of a puzzling silence */
+function calmHTML() {
+  return `<div class="card state ok fade"><div class="ic">✓</div><div><b>همه‌چیز به‌روزه</b><span>کاری منتظر شما نیست. هر وقت چیزی آماده شد، همین‌جا میاد.</span></div></div>`;
 }
 
 /* the rows of one month, with a quiet divider where the calendar month turns (آبان → آذر) */
@@ -474,10 +516,13 @@ const PUSH = {ok: "serviceWorker" in navigator && "PushManager" in window && "No
 const pushNo = () => { try { return !!localStorage.getItem("c-push-no-" + TOKEN); } catch (_) { return false; } };
 const b64key = s => { const p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, c => c.charCodeAt(0)); };
 async function pushInit() {
+  if ("serviceWorker" in navigator) {   // the worker also keeps this page itself, so it opens offline
+    try { PUSH.reg = await navigator.serviceWorker.register("/c/sw.js", {scope: "/c/"}); }
+    catch (_) {}
+  }
   if (!PUSH.ok) return;
   try {
-    PUSH.reg = await navigator.serviceWorker.register("/c/sw.js", {scope: "/c/"});
-    PUSH.sub = await PUSH.reg.pushManager.getSubscription();
+    PUSH.sub = await (PUSH.reg || await navigator.serviceWorker.ready).pushManager.getSubscription();
     if (PUSH.sub && Notification.permission === "granted") api("/push", {sub: PUSH.sub.toJSON()}).catch(() => {});   // keep it fresh
   } catch (_) { PUSH.ok = false; }
   PUSH.ready = true;
@@ -568,7 +613,7 @@ function render() {
   const pg = PAGE();
   if (pg) { $("#app").innerHTML = pageHTML(pg, live.length ? live : [f]); document.title = "تقویم " + D.project; return; }
   const total = f.contents.length, pub = f.published;
-  let h = `<div class="brand">${b.logo ? `<img src="${API}/logo" alt="">` : `<span class="dot">${esc((b.name || "ر").trim()[0])}</span>`}<span>${esc(b.name || "تقویم محتوایی")}</span></div>
+  let h = offlineBanner() + `<div class="brand">${b.logo ? `<img src="${API}/logo" alt="">` : `<span class="dot">${esc((b.name || "ر").trim()[0])}</span>`}<span>${esc(b.name || "تقویم محتوایی")}</span></div>
     <section class="fade"><div class="hi">تقویم محتوایی${D.months.length > 1 ? `، ${fa(D.months.length)} ماه همکاری` : ""}</div><h1>${esc(D.project)}</h1>
     <div class="sub">${esc(fa(f.label))}${f.over ? "" : "، همین ماه"}، ${fa(total)} محتوا، ${esc(fa(f.range))}</div>
     <div class="bar"><i style="width:${total ? 100 * pub / total : 0}%"></i></div>
@@ -578,8 +623,8 @@ function render() {
   if (un.length) h += `<div class="card chg fade"><div class="chg-h"><span class="ic">↻</span><div><b>تغییر در برنامه</b><span>${D.months.some(m => (m.approval || {}).status === "approved") ? "بعد از تأیید شما این موارد عوض شد" : "بعد از ارسال تقویم این موارد عوض شد"}</span></div></div>
     <ul>${un.map(c => `<li>${esc(fa(c.text))}${D.months.length > 1 ? ` <small>${esc(fa(c.ml))}</small>` : ""}</li>`).join("")}</ul>
     <button class="btn ghost" data-act="seen">متوجه شدم</button></div>`;
-  live.filter(needsAsk).forEach(m => { h += askHTML(m); });
-  h += queueHTML(queue());
+  const uq = uqueue();
+  h += uq.length ? queueHTML(uq) : (!un.length ? calmHTML() : "");
   // the three doors
   const pairs = allPairs(live.length ? live : [f]);
   const nextPub = pairs.find(({x}) => !x.kind && !x.past && !x.published);
@@ -613,7 +658,8 @@ function openContent(month, code) {
     ${(x.comments || []).length ? `<div class="cmts">${x.comments.map(c => `<div class="cmt"><small>${esc(c.by)}، ${esc(when(c.at))}</small>${esc(c.text)}</div>`).join("")}</div>` : ""}
     <div class="lab" style="margin-top:16px">نظری درباره این محتوا دارین؟</div>
     <textarea id="cmt" placeholder="مثلاً «در کپشن به شعبه جدید اشاره بشه»"></textarea>
-    <button class="btn" id="cmtGo" style="margin-top:16px">بفرست</button>`);
+    <button class="btn" id="cmtGo" style="margin-top:16px">بفرست</button>
+    ${actbarHTML(x)}`);
   const sh = $("#sheet");
   sh.dataset.month = month; sh.dataset.code = code;
   fixT = null;
@@ -691,12 +737,14 @@ document.addEventListener("click", async ev => {
   else if (act === "pg") goPage(a.dataset.p);
   else if (act === "pg-back") pageBack();
   else if (act === "pg-month") { PG_MONTH = a.dataset.month; render(); }
-  else if (act === "pg-go") { PG_MONTH = a.dataset.month || ""; goPage(a.dataset.p); }
   else if (act === "vid-next") { const w = vdWaiting()[0]; if (w) openContent(w.m.month, w.x.code); }
-  else if (act === "q-go" || act === "q-open") { const w = queue()[act === "q-go" ? 0 : +a.dataset.i]; if (w) openContent(w.m.month, w.x.code); }
+  else if (act === "q-go" || act === "q-open") { const w = uqueue()[act === "q-go" ? 0 : +a.dataset.i];
+    if (!w) return;
+    if (w.t === "cal") { PG_MONTH = w.m.month; goPage("contents"); }
+    else openContent(w.m.month, w.x.code); }
   else if (act === "vid-fix") {
     const vd = $("#vd"); if (vd) { try { vd.pause(); } catch (_) {} fixT = vd.currentTime > 0.5 ? Math.floor(vd.currentTime) : null; }
-    const f = $("#vidFix"); f.style.display = "block"; a.closest(".btns") ? a.closest(".btns").style.display = "none" : a.style.display = "none"; tChip();
+    const f = $("#vidFix"); f.style.display = "block"; (a.closest(".actbar") || a).style.display = "none"; tChip();
     recIn("#vfRec", () => { const v2 = $("#vd"); if (v2 && !v2.paused) { try { v2.pause(); } catch (_) {} if (fixT == null && v2.currentTime > 0.5) { fixT = Math.floor(v2.currentTime); tChip(); } } });
     setTimeout(() => f.scrollIntoView({block: "center", behavior: "smooth"}), 60); }
   else if (act === "vid-t-x") { fixT = null; tChip(); }
@@ -711,13 +759,14 @@ document.addEventListener("click", async ev => {
       if (act === "vid-send" && !note && !vo) { a.disabled = false; toast("بگین یا بنویسین چی عوض بشه"); return; }
       D = await api("/video", {month: mo, code, action: act === "vid-ok" ? "approve" : "changes", note, voice: vo && vo.id, t: act === "vid-send" ? fixT : null, name: myName});
       try { navigator.vibrate && navigator.vibrate(12); } catch (_) {}
-      const w = queue()[0];
-      if (w) { toast((act === "vid-ok" ? "تأیید شد ✓ " : "اصلاحیه رفت ✓ ") + "بعدی: " + (w.t === "scn" ? "سناریو" : "ویدیو")); closeSheet(); openContent(w.m.month, w.x.code); $("#sheet").scrollTop = 0; render(); }
+      const w = uqueue()[0];
+      if (w && w.t !== "cal") { toast((act === "vid-ok" ? "تأیید شد ✓ " : "اصلاحیه رفت ✓ ") + "بعدی: " + (w.t === "scn" ? "سناریو" : "ویدیو")); closeSheet(); openContent(w.m.month, w.x.code); $("#sheet").scrollTop = 0; render(); }
+      else if (w) { const nm = `برنامه ${fa(w.m.label)}`; closeSheet(); render(); PG_MONTH = w.m.month; goPage("contents"); toast((act === "vid-ok" ? "تأیید شد ✓ " : "اصلاحیه رفت ✓ ") + "بعدی: " + nm); }
       else { closeSheet(); render(); toast(act === "vid-ok" ? "ویدیو تأیید شد؛ چیز دیگری منتظر شما نیست 🌱" : "ممنون؛ ثبت شد 🙏"); }
     } catch (e) { a.disabled = false; toast(e.message); }
   }
   else if (act === "scn-next") { const w = scWaiting()[0]; if (w) openContent(w.m.month, w.x.code); }
-  else if (act === "scn-fix") { const f = $("#scnFix"); f.style.display = "block"; a.closest(".btns") ? a.closest(".btns").style.display = "none" : a.style.display = "none";
+  else if (act === "scn-fix") { const f = $("#scnFix"); f.style.display = "block"; (a.closest(".actbar") || a).style.display = "none";
     recIn("#scRec");
     setTimeout(() => f.scrollIntoView({block: "center", behavior: "smooth"}), 60); }
   else if (act === "scn-ok" || act === "scn-send") {
@@ -729,8 +778,9 @@ document.addEventListener("click", async ev => {
       if (act === "scn-send" && !note && !vo) { a.disabled = false; toast("بگین یا بنویسین چی عوض بشه"); return; }
       D = await api("/scenario", {month: mo, code, action: act === "scn-ok" ? "approve" : "changes", note, voice: vo && vo.id, name: myName});
       try { navigator.vibrate && navigator.vibrate(12); } catch (_) {}
-      const w = queue()[0];
-      if (w) { toast((act === "scn-ok" ? "تأیید شد ✓ " : "اصلاحیه رفت ✓ ") + "بعدی: " + (w.t === "scn" ? "سناریو" : "ویدیو")); closeSheet(); openContent(w.m.month, w.x.code); $("#sheet").scrollTop = 0; render(); }
+      const w = uqueue()[0];
+      if (w && w.t !== "cal") { toast((act === "scn-ok" ? "تأیید شد ✓ " : "اصلاحیه رفت ✓ ") + "بعدی: " + (w.t === "scn" ? "سناریو" : "ویدیو")); closeSheet(); openContent(w.m.month, w.x.code); $("#sheet").scrollTop = 0; render(); }
+      else if (w) { const nm = `برنامه ${fa(w.m.label)}`; closeSheet(); render(); PG_MONTH = w.m.month; goPage("contents"); toast((act === "scn-ok" ? "تأیید شد ✓ " : "اصلاحیه رفت ✓ ") + "بعدی: " + nm); }
       else { closeSheet(); render(); toast(act === "scn-ok" ? "سناریو تأیید شد؛ چیز دیگری منتظر شما نیست 🌱" : "ممنون؛ ثبت شد 🙏"); }
     } catch (e) { a.disabled = false; toast(e.message); }
   }
@@ -745,6 +795,13 @@ document.addEventListener("click", async ev => {
     try { D = await api("/seen", {ids: unseen().map(c => c.id)}); render(); }
     catch (e) { a.disabled = false; toast(e.message); }
   }
+  else if (act === "retry") {
+    a.disabled = true;
+    try {
+      D = await api(""); LAST_OK = new Date().toISOString(); OFFLINE = null; saveCache(D);
+      render(); toast("وصل شد ✓");
+    } catch (e) { a.disabled = false; toast(e.message); }
+  }
   else if (act === "approve") {
     a.disabled = true;
     try { D = await api("/approval", {month, action: "approve", name: myName}); render(); toast("تأیید شد؛ ممنون"); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} }
@@ -756,9 +813,15 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet()
 async function load(quiet) {
   try {
     D = await api("");
+    LAST_OK = new Date().toISOString(); OFFLINE = null; saveCache(D);
     if (!$("#sheet").classList.contains("on")) render();
   }
-  catch (e) { if (!quiet || !D) $("#app").innerHTML = `<div class="err"><div><b>${esc(e.message)}</b>${e.message.includes("لینک") ? "لطفاً لینک تازه رو از تیم بخواین." : "کمی بعد دوباره باز کنین."}</div></div>`; }
+  catch (e) {
+    if (D) return;   // a background refresh failed; keep showing what is on screen
+    const c = loadCache();
+    if (c) { D = c.d; OFFLINE = c.at; render(); return; }
+    if (!quiet) $("#app").innerHTML = `<div class="err"><div><b>${esc(e.message)}</b>${e.message.includes("لینک") ? "لطفاً لینک تازه رو از تیم بخواین." : "کمی بعد دوباره باز کنین."}</div></div>`;
+  }
 }
 /* a tapped notification opens that exact thing: ?open=<month>:<code> (cold start) or a message from the service worker */
 function openItem(v) {
@@ -767,11 +830,17 @@ function openItem(v) {
   const m = MON(mo) || D.months.find(x => x.contents.some(c => c.code === code));
   if (m && code && m.contents.some(c => c.code === code)) { if ($("#sheet").classList.contains("on")) closeSheet(); setTimeout(() => openContent(m.month, code), 60); }
 }
+if (navigator.onLine === false) {   // don't wait for the failure: show the snapshot at once
+  const c0 = loadCache();
+  if (c0) { D = c0.d; OFFLINE = c0.at; render(); }
+}
 load().then(() => {
   pushInit();
   const q = new URLSearchParams(location.search), o = q.get("open");
   if (o) { history.replaceState(null, "", location.pathname); openItem(o); }
 });
+addEventListener("offline", () => { if (D && !OFFLINE && !$("#sheet").classList.contains("on")) { OFFLINE = LAST_OK || new Date().toISOString(); render(); } });
+addEventListener("online", () => load(true));
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", ev => {
   const d = ev.data || {};
   if (d.ritmItem) load(true).then(() => openItem(d.ritmItem));
@@ -790,7 +859,7 @@ function liveStart(busy, reload) {
       const r = await fetch("/api/pulse", {cache: "no-store"}); if (!r.ok) return;
       const v = (await r.json()).rev;
       if (LIVE.rev === null) { LIVE.rev = v; return; }
-      if (v === LIVE.rev && !LIVE.dirty) return;
+      if (v === LIVE.rev && !LIVE.dirty && !OFFLINE) return;   // a raised banner always earns one fresh try
       if (busy()) { LIVE.dirty = true; return; }
       LIVE.rev = v; LIVE.dirty = false;
       if ((await reload()) === false) LIVE.dirty = true;
@@ -802,9 +871,20 @@ function liveStart(busy, reload) {
 }
 const cBusy = () => $("#sheet").classList.contains("on") || typing();
 liveStart(cBusy, async () => {
-  const nd = await api("");
+  let nd;
+  try { nd = await api(""); }
+  catch (_) {   // offline mid-visit: keep the data, raise the banner (never under the fingers)
+    if (D && !OFFLINE && !cBusy()) { OFFLINE = LAST_OK || new Date().toISOString(); render(); }
+    return false;
+  }
   if (cBusy()) return false;
-  if (JSON.stringify(nd) !== JSON.stringify(D)) { const y = scrollY; D = nd; render(); if (Math.abs(scrollY - y) > 2) scrollTo(0, y); }
+  const wasOff = OFFLINE;
+  LAST_OK = new Date().toISOString(); saveCache(nd); OFFLINE = null;
+  if (wasOff || JSON.stringify(nd) !== JSON.stringify(D)) {
+    const y = scrollY; D = nd; render();
+    if (Math.abs(scrollY - y) > 2) scrollTo(0, y);
+    if (wasOff) toast("وصل شدین ✓");
+  }
 });
 </script>
 </body>

@@ -3,6 +3,27 @@
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 
+/* offline shell: the client page itself is kept here (network first, cache when offline),
+   so the calendar opens without internet; its data comes from the phone's own snapshot. */
+const SHELL = "ritm-c-shell-v1";
+self.addEventListener("fetch", e => {
+  if (e.request.method !== "GET") return;
+  const u = new URL(e.request.url);
+  if (u.origin !== self.location.origin || !/^\/c\/[\w-]+\/?$/.test(u.pathname)) return;
+  const key = u.pathname.replace(/\/+$/, "");   // one copy per page: ?open=… links share it
+  e.respondWith((async () => {
+    try {
+      const r = await fetch(e.request);
+      if (r && r.ok) (await caches.open(SHELL)).put(key, r.clone());
+      return r;
+    } catch (err) {
+      const hit = await (await caches.open(SHELL)).match(key);
+      if (hit) return hit;
+      throw err;
+    }
+  })());
+});
+
 /* اعلان: با صدا و لرزش، روی صفحه قفل هم؛ عکس همون کسی که پیام داد یا کار رو گذاشت */
 self.addEventListener("push", e => {
   let d = {};
