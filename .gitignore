@@ -1,0 +1,9 @@
+data/
+files/
+__pycache__/
+*.pyc
+*.log
+*.tmp
+*.session
+ritm-backup*
+before-restore*

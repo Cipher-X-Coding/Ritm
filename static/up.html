@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/static/icons/icon-192.png?v=41">
+<title>گذاشتن فایل ادیت</title>
+<style>
+@font-face{font-family:"Vazirmatn";src:url("/static/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#f2f6f3;--surface:#fff;--ink:#1d1d1f;--muted:#86868b;--line:rgba(0,0,0,.08);--accent:#0b7a52;--accent-soft:rgba(11,122,82,.09);
+  --green:#1d9a5b;--green-soft:rgba(29,154,91,.10);--red:#d70015;--orange:#c46a00;
+  --font:"Vazirmatn",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--surface:#1c1c1e;--ink:#f5f5f7;--muted:#8e8e93;--line:rgba(255,255,255,.10);--accent:#2bab70;
+  --accent-soft:rgba(43,171,112,.14);--green:#30d158;--green-soft:rgba(48,209,88,.14);--red:#ff453a;--orange:#ff9f0a;--shadow:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased}
+main{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 40px) 20px 60px}
+.k{color:var(--muted);font-size:14px;font-weight:500}
+h1{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.25;margin:4px 0 6px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 26px}
+.card{background:var(--surface);border-radius:22px;box-shadow:var(--shadow);padding:26px 22px;text-align:center}
+.drop{display:block;border:2px dashed var(--line);border-radius:18px;padding:34px 16px;cursor:pointer}
+.drop b{display:block;font-size:18px;margin-bottom:4px}
+.drop span{color:var(--muted);font-size:14px}
+.drop:hover{border-color:var(--accent)}
+input[type=file]{display:none}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:18px 0 10px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.st{font-size:15px;font-weight:600}
+.st small{display:block;color:var(--muted);font-weight:500;font-size:13px;margin-top:2px}
+.ok{width:64px;height:64px;border-radius:50%;background:var(--green-soft);color:var(--green);display:grid;place-items:center;margin:4px auto 14px;font-size:32px}
+.btn{display:inline-block;margin-top:14px;padding:10px 20px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font:inherit;font-weight:600;border:0;cursor:pointer}
+.err{color:var(--red)}
+.hint{color:var(--muted);font-size:13px;margin-top:16px}
+/* round 20 */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+</style>
+</head>
+<body>
+<main>
+  <div class="k" id="k">ریتم</div>
+  <h1 id="h">…</h1>
+  <p class="sub" id="sub"></p>
+  <div class="card" id="card"></div>
+</main>
+<script>
+const KEY = location.pathname.split("/").filter(Boolean).pop();
+const fa = s => String(s).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+let INFO = null, busy = false;
+async function info() {
+  const r = await fetch(`/api/up/${KEY}`, {cache: "no-store"});
+  if (!r.ok) throw new Error("این لینک دیگه معتبر نیست.");
+  return r.json();
+}
+function done(msg) {
+  const tg = INFO && /^https:\/\/t\.me\//.test(INFO.tg || "") ? INFO.tg : "";
+  $("#card").innerHTML = `<div class="ok">✓</div><div class="st">${msg}</div>` +
+    (tg ? `<a class="btn" href="${tg}" style="display:flex;align-items:center;justify-content:center;text-decoration:none">برگشت به تلگرام</a>` : `<div class="hint">می‌تونین این صفحه رو ببندین.</div>`);
+}
+function paint() {
+  const i = INFO;
+  $("#k").textContent = i.project;
+  $("#h").textContent = `محتوای ${fa(i.code)}${i.v > 1 ? ` · نسخه ${fa(i.v)}` : ""}`;
+  $("#sub").textContent = i.title ? `«${i.title}»` : "";
+  if (i.state === "done") return done("فایل رسیده؛ کارفرما همین الان می‌تونه ببینه.");
+  if (i.state === "approved") return done("این ویدیو تأیید شده؛ دیگه لازم نیست.");
+  if (i.state === "replaced") return done("نسخه تازه‌تری از این محتوا آمده؛ این لینک دیگه لازم نیست.");
+  $("#card").innerHTML = `<label class="drop" for="f"><b>📤 انتخاب همون فایل ادیت</b>
+      <span>همون ویدیویی که در گروه فرستادی. فقط یک بار.</span></label>
+    <input type="file" id="f" accept="video/*,.mp4,.mov,.m4v">
+    ${i.have ? `<div class="hint">قبلاً ${fa((i.have / 1048576).toFixed(0))} مگ رسیده بود؛ همون فایل رو دوباره انتخاب کن تا از همون‌جا ادامه دهد.</div>` : ""}`;
+  $("#f").onchange = e => e.target.files[0] && send(e.target.files[0]);
+}
+function progress(have, total, note) {
+  const pc = Math.min(100, Math.round(100 * have / total));
+  $("#card").innerHTML = `<div class="st">${note || "در حال فرستادن…"} ${fa(pc)}٪<small>${fa((have / 1048576).toFixed(0))} از ${fa((total / 1048576).toFixed(0))} مگ — صفحه رو نبند</small></div>
+    <div class="bar"><i style="width:${pc}%"></i></div>`;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function send(file) {
+  if (busy) return;
+  if (file.size > INFO.max) {
+    const w = $("#warn") || $("#card").insertAdjacentElement("afterbegin", Object.assign(document.createElement("div"), {id: "warn", className: "st"}));
+    w.style.cssText = "color:var(--red);margin-bottom:12px";
+    w.innerHTML = `این فایل بزرگ‌تر از ${fa("1.5")} گیگابایته.<small>نسخه سبک‌تری خروجی بگیرین، یا اون رو مستقیم در گروه تلگرام بفرستین.</small>`;
+    return;
+  }
+  busy = true;
+  let have = Math.min(INFO.have || 0, file.size), fails = 0;
+  progress(have, file.size);
+  while (have < file.size) {
+    const chunk = file.slice(have, Math.min(file.size, have + INFO.chunk));
+    try {
+      const r = await fetch(`/api/up/${KEY}/chunk?offset=${have}`, {method: "PUT", body: chunk, headers: {"Content-Type": "application/octet-stream"}});
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 409 && typeof j.have === "number") { have = Math.min(j.have, file.size); fails = 0; progress(have, file.size); continue; }
+      if (!r.ok) throw new Error(j.error || "خطا");
+      have = j.have; fails = 0; progress(have, file.size);
+    } catch (e) {
+      if (/لازم نیست/.test(e.message)) { busy = false; INFO = await info(); return paint(); }
+      fails++;
+      if (fails > 30) { busy = false; $("#card").innerHTML = `<div class="st err">اینترنت قطع شد.</div><button class="btn" onclick="location.reload()">ادامه از همون‌جا</button>`; return; }
+      progress(have, file.size, "اینترنت قطع شد؛ دوباره تلاش…");
+      await sleep(Math.min(15000, 1000 * fails));
+    }
+  }
+  progress(file.size, file.size, "در حال ثبت…");
+  try {
+    const r = await fetch(`/api/up/${KEY}/done`, {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "ثبت نشد");
+    busy = false;
+    INFO = await info(); paint();
+  } catch (e) {
+    busy = false;
+    $("#card").innerHTML = `<div class="st err">${esc(e.message)}</div><button class="btn" onclick="location.reload()">دوباره</button>`;
+  }
+}
+addEventListener("beforeunload", e => { if (busy) { e.preventDefault(); e.returnValue = ""; } });
+info().then(i => { INFO = i; paint(); }).catch(e => { $("#h").textContent = e.message; });
+</script>
+</body>
+</html>

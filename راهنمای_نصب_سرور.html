@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ریتم روی سرور — راهنمای خرید، نصب و راه‌اندازی</title>
+<style>
+:root{--ink:#1d1d1f;--sub:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7;--card:#fff;--blue:#0071e3;--green:#1e9a55;--orange:#c46a00;--red:#d70015}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.95 Vazirmatn,"Segoe UI",Tahoma,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:34px;line-height:1.3;margin:0 0 6px;letter-spacing:-.5px}
+.lead{color:var(--sub);font-size:18px;margin:0 0 28px}
+h2{font-size:24px;margin:48px 0 6px;display:flex;align-items:center;gap:12px}
+h2 .n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;font-size:17px;display:grid;place-items:center}
+h3{font-size:18px;margin:26px 0 4px}
+p{margin:6px 0}
+.card{background:var(--card);border-radius:18px;padding:18px 22px;margin:14px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}
+.glance div{background:var(--card);border-radius:16px;padding:14px 16px}
+.glance b{display:block;font-size:22px}
+.glance span{color:var(--sub);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:13px}
+tr:last-child td{border-bottom:0}
+code,pre{font-family:Consolas,"SF Mono",Menlo,monospace;direction:ltr;unicode-bidi:embed}
+code{background:#eef1f5;border-radius:6px;padding:1px 6px;font-size:14px}
+pre{background:#1d1d1f;color:#f5f5f7;border-radius:14px;padding:14px 18px;overflow:auto;font-size:14px;line-height:1.7;text-align:left;margin:10px 0}
+.ok{color:var(--green);font-weight:700}.no{color:var(--red);font-weight:700}.wt{color:var(--orange);font-weight:700}
+.note{border-right:4px solid var(--orange);background:#fff7ec}
+.tip{border-right:4px solid var(--blue);background:#eef5ff}
+.warn{border-right:4px solid var(--red);background:#fff1f2}
+ol,ul{padding-right:22px;margin:6px 0}
+ol{list-style:none;counter-reset:i;padding-right:30px}
+ol>li{counter-increment:i;position:relative}
+ol>li::before{content:counter(i,persian) ".";position:absolute;right:-26px;color:var(--sub);font-weight:600}
+ol[start="4"]{counter-reset:i 3}
+li{margin:4px 0}
+.ltr{direction:ltr;unicode-bidi:embed}
+.small{font-size:14px;color:var(--sub)}
+.check li{list-style:none;position:relative}
+.check li::before{content:"☐";position:absolute;right:-22px;color:var(--blue)}
+a{color:var(--blue)}
+.toc{columns:2;column-gap:28px;font-size:15px}
+@media(max-width:600px){.toc{columns:1}h1{font-size:28px}}
+@media print{body{background:#fff}.card{box-shadow:none;border:1px solid var(--line)}pre{white-space:pre-wrap}}
+@media(max-width:600px){.card{padding:14px 16px}table,tbody,tr,td{display:block;width:100%}tr:first-child{display:none}tr{padding:10px 0;border-bottom:1px solid var(--line)}td{border:0;padding:1px 0}td:first-child{font-weight:700}td[data-l]:not(:first-child)::before{content:attr(data-l) "\00a0: ";color:var(--sub);font-size:13px;font-weight:600}}
+</style>
+</head>
+<body><div class="wrap">
+
+<h1>ریتم روی سرور</h1>
+<p class="lead">همیشه روشن، از هر جا، برای همه. هر کس فقط بخش خودش را می‌بیند و هر خبری را در تلگرام می‌گیرد. این راهنما از خرید سرور تا روز اول را قدم‌به‌قدم توضیح می‌دهد.</p>
+
+<div class="glance">
+  <div><b>۳۰ دقیقه</b><span>از خرید تا باز شدن ریتم</span></div>
+  <div><b>یک دوبار کلیک</b><span>نصب از روی کامپیوتر دفتر</span></div>
+  <div><b>۳ تا ۶ میلیون تومان</b><span>هزینه تقریبی ماهانه سرور</span></div>
+  <div><b>بدون دامنه</b><span>آدرس و HTTPS رایگان و خودکار</span></div>
+</div>
+
+<div class="card">
+<b>فهرست</b>
+<ol class="toc">
+  <li><a href="#buy">چه سروری بخرم</a></li>
+  <li><a href="#pre">پیش‌نیازها</a></li>
+  <li><a href="#install">نصب با یک دوبار کلیک</a></li>
+  <li><a href="#manual">نصب دستی (اگر بالایی نشد)</a></li>
+  <li><a href="#day1">روز اول</a></li>
+  <li><a href="#who">چه کسی چه می‌بیند و چه خبری می‌گیرد</a></li>
+  <li><a href="#care">نگهداری و به‌روزرسانی</a></li>
+  <li><a href="#fix">اگر چیزی کار نکرد</a></li>
+  <li><a href="#domain">بعداً: دامنه اختصاصی</a></li>
+</ol>
+</div>
+
+<!-- ============================================================ 1 -->
+<h2 id="buy"><span class="n">۱</span>چه سروری بخرم</h2>
+<p>یک «سرور مجازی» (VPS) لینوکسی خارج از ایران. ریتم سبک است؛ سرور بزرگ لازم نیست.</p>
+
+<div class="card">
+<table>
+<tr><th>مشخصه</th><th>پیشنهاد</th><th>حداقل</th><th>چرا</th></tr>
+<tr><td>پردازنده</td><td><b>۲ هسته</b></td><td>۱ هسته</td><td>یک هسته هم کار می‌کند؛ دو هسته برای روزهای شلوغ راحت‌تر است.</td></tr>
+<tr><td>رم</td><td><b>۲ تا ۴ گیگ</b></td><td>۱ گیگ</td><td>ریتم سبک است؛ روی ۱ گیگ هم کار می‌کند و نصب‌کننده خودش ۱ گیگ swap اضافه می‌کند.</td></tr>
+<tr><td>دیسک</td><td><b>۴۰ گیگ</b> (NVMe یا SSD)</td><td>۲۰ گیگ</td><td>خود ریتم کمتر از ۱ گیگ است؛ بقیه برای فایل‌های گزارش و پشتیبان‌های شبانه.</td></tr>
+<tr><td>سیستم‌عامل</td><td colspan="2"><b>Ubuntu 24.04 LTS</b> (22.04 یا 26.04 و Debian 12 هم کار می‌کنند)</td><td>نصب‌کننده روی همین‌ها نوشته و آزموده شده.</td></tr>
+<tr><td>معماری</td><td colspan="2"><b>x86 / amd64</b> (ARM هم کار می‌کند)</td><td>نصب‌کننده روی amd64 بیشتر آزموده شده؛ اگر حق انتخاب دارید amd64 بگیرید.</td></tr>
+<tr><td>آی‌پی</td><td colspan="2"><b>یک IPv4 عمومی</b> — <span class="no">ضروری</span></td><td>آدرس ریتم همان آی‌پی سرور است (مثل <span class="ltr">https://5.6.7.8</span>). پلن «فقط IPv6» نخرید.</td></tr>
+<tr><td>محل</td><td colspan="2"><b>آلمان</b> (فالکن‌اشتاین، نورنبرگ، فرانکفورت) یا هلند</td><td>نزدیک به ایران است؛ پینگ از تهران تا دیتاسنتر Hetzner در آلمان حدود ۷۲ تا ۸۷ میلی‌ثانیه اندازه‌گیری شده است <a href="https://pouyasazan.org/blog/what-is-germany-vps">[۱]</a>.</td></tr>
+<tr><td>ترافیک</td><td colspan="2">هر مقداری بالای ۱ ترابایت در ماه</td><td>مصرف ریتم خیلی کم است.</td></tr>
+<tr><td>صورت‌حساب</td><td colspan="2"><b>ماهانه</b></td><td>ریتم همیشه روشن است؛ پلن ساعتی برای آزمایش خوب است، نه برای کار دائمی.</td></tr>
+</table>
+</div>
+
+<div class="card tip"><b>لازم نیست:</b> cPanel یا DirectAdmin، ویندوز سرور، خرید دامنه، خرید گواهی SSL، دیتابیس جداگانه، «نصب اپلیکیشن آماده». هیچ‌کدام. فقط یک اوبونتوی خالی.</div>
+
+<h3>از کجا بخرم</h3>
+<div class="card">
+<p><b>راه الف — شرکت‌های ایرانی که سرور خارجی را با پرداخت ریالی می‌فروشند</b> (برای بیشتر کسانی که کارت ارزی ندارند، راه ساده‌تر همین است):</p>
+<ul>
+<li>همان سرورهای Hetzner، OVH، DigitalOcean و … را با کارت بانکی ایرانی و پشتیبانی فارسی می‌فروشند. خرید مستقیم از دیتاسنتر خارجی معمولاً کارت ارزی و احراز هویت خارجی می‌خواهد <a href="https://clodify.net/vps/foreign">[۲]</a>.</li>
+<li>نمونه‌ها برای مقایسه (پیشنهاد یا تأیید من نیستند؛ قیمت‌ها با نرخ ارز عوض می‌شوند):
+  <ul>
+  <li>یک پلن Hetzner آلمان با ۲ هسته، ۴ گیگ رم و ۴۰ گیگ دیسک در یکی از این سایت‌ها حدود ۴٫۹ میلیون تومان در ماه (حساب ساعتی) فهرست شده است <a href="https://clodify.net/vps/germany">[۳]</a>.</li>
+  <li>یک پلن OVH فرانکفورت با ۱ هسته، ۲ گیگ رم و ۴۰ گیگ دیسک ماهانه ۱۷٬۵۵۰٬۰۰۰ ریال فهرست شده است <a href="https://www.ariaservice.net/%D8%B3%D8%B1%D9%88%D8%B1-%D9%85%D8%AC%D8%A7%D8%B2%DB%8C-ovh-%D8%A2%D9%84%D9%85%D8%A7%D9%86">[۴]</a>.</li>
+  </ul></li>
+<li class="wt">⚠ اگر حساب «کیف پول ساعتی» است، حواستان به موجودی باشد. در یکی از همین سرویس‌ها نوشته شده که با تمام شدن موجودی، سرور معلق می‌شود و اگر در مهلت کوتاه شارژ نکنید، <b>سرور و داده‌هایش حذف می‌شوند</b> <a href="https://clodify.net/vps/foreign">[۲]</a>. برای ریتم پلن ماهانه بخرید، یا شارژ خودکار و یادآوری بگذارید.</li>
+</ul>
+<p style="margin-top:14px"><b>راه ب — خرید مستقیم از Hetzner</b> (اگر کارت ارزی و حساب خارج دارید):</p>
+<ul>
+<li>پلن <b>CX23</b> با ۲ هسته، ۴ گیگ رم و ۴۰ گیگ NVMe حدود <b>۵٫۹۹ یورو در ماه</b> با IPv4 (بدون مالیات) است <a href="https://www.cloudhim.com/pricing-costs/hetzner-cx22-pricing-2026">[۵]</a>.</li>
+<li>از ژوئن ۲۰۲۶ Hetzner ساخت سرور جدید را برای مشتری‌های تازه محدود کرده و پلن‌های CX گاهی «ناموجود» هستند <a href="https://www.bitdoze.com/hetzner-cloud-cost-optimized-plans/">[۶]</a>. اگر CX23 نبود، هر پلن x86 با مشخصات جدول بالا مناسب است.</li>
+<li>Hetzner برای بعضی مشتری‌ها کپی پاسپورت می‌خواهد و ممکن است حساب را رد کند <a href="https://www.webhostingtalk.com/showthread.php?t=1816300">[۷]</a>. در گذشته به خاطر تحریم‌ها، سرورهای کاربرانی را که در ایران زندگی می‌کردند معلق کرده است <a href="https://x.com/Hetzner_Online/status/1045579609771839488">[۸]</a>. قوانین شرکت را پیش از خرید بخوانید.</li>
+</ul>
+</div>
+
+<div class="card">
+<b>موقع سفارش این‌ها را تیک بزنید:</b>
+<ul class="check">
+<li>سیستم‌عامل: Ubuntu 24.04</li>
+<li>معماری x86 / amd64 (نه ARM)</li>
+<li>یک IPv4 عمومی</li>
+<li>محل: آلمان یا هلند</li>
+<li>ورود با رمز root (یا اگر کلید SSH بلدید، کلید)</li>
+<li>صورت‌حساب ماهانه</li>
+</ul>
+<p>بعد از خرید سه چیز می‌گیرید و جایی یادداشت می‌کنید: <b>آی‌پی سرور</b> (مثل <code>5.6.7.8</code>)، <b>نام کاربری</b> (معمولاً <code>root</code>) و <b>رمز سرور</b>.</p>
+</div>
+
+<!-- ============================================================ 2 -->
+<h2 id="pre"><span class="n">۲</span>پیش‌نیازها</h2>
+
+<div class="card">
+<table>
+<tr><th>چه چیزی</th><th>کجا</th><th>چطور</th></tr>
+<tr><td><b>پوشه ریتم</b></td><td>کامپیوتر دفتر</td><td><code>ritm.zip</code> را باز کنید (پوشه <code>ritm</code>). اگر روی کامپیوتر دفتر با ریتم قبلی کار کرده‌اید، ریتم قبلی را ببندید و پوشه‌های <b><code>data</code></b> و <b><code>files</code></b> آن را در پوشه تازه <code>ritm</code> کپی و جایگزین کنید. از این به بعد ریتم را از پوشه تازه باز کنید.</td></tr>
+<tr><td><b>ابزار SSH ویندوز</b></td><td>کامپیوتر دفتر</td><td>در ویندوز ۱۰ و ۱۱ معمولاً هست. برای اطمینان PowerShell را باز کنید و بنویسید <code>ssh -V</code>. اگر خطا داد: <span class="ltr">Settings › Apps › Optional features › Add a feature › <b>OpenSSH Client</b> › Install</span></td></tr>
+<tr><td><b>پورت‌های باز</b></td><td>پنل شرکت سرور</td><td>اگر پنل بخش Firewall یا Security Group دارد، پورت‌های <b>22</b> و <b>80</b> و <b>443</b> را باز کنید. (اگر چنین بخشی ندارد، کاری لازم نیست.)</td></tr>
+<tr><td><b>ربات تلگرام</b></td><td>تلگرام شما</td><td>اگر هنوز ربات ندارید: در تلگرام <code>@BotFather</code> ← <code>/newbot</code> ← یک اسم ← یک نام کاربری که به <code>bot</code> ختم شود. یک <b>توکن</b> مثل <code class="ltr">123456:ABC…</code> می‌دهد. نگهش دارید؛ بعد از نصب لازم می‌شود.</td></tr>
+<tr><td><b>اینترنت</b></td><td>کامپیوتر دفتر</td><td>اتصال SSH به سرور خارج معمولاً بدون فیلترشکن کار می‌کند. اگر در قدم نصب «Connection timed out» دیدید، با فیلترشکن دوباره امتحان کنید.</td></tr>
+</table>
+</div>
+<div class="card tip">روی خود سرور <b>هیچ چیزی را دستی نصب نکنید</b>. نصب‌کننده این‌ها را خودش انجام می‌دهد:
+<ul>
+<li>نصب پایتون و Caddy برای HTTPS خودکار روی خود آی‌پی</li>
+<li>باز کردن فایروال</li>
+<li>سرویس همیشه‌روشن که بعد از ری‌استارت هم خودش بالا می‌آید</li>
+<li>پشتیبان شبانه</li>
+<li>swap روی سرورهای کم‌رم</li>
+<li>منطقه زمانی تهران</li>
+</ul></div>
+
+<!-- ============================================================ 3 -->
+<h2 id="install"><span class="n">۳</span>نصب با یک دوبار کلیک</h2>
+<p>این کار روی <b>کامپیوتر دفتر</b> انجام می‌شود و حدود ۵ دقیقه طول می‌کشد. نصب‌کننده خودش از داده‌ها پشتیبان می‌گیرد، برنامه را می‌فرستد، روی سرور نصب می‌کند و نسخه دفتر را به سرور ارجاع می‌دهد.</p>
+
+<div class="card">
+<ol>
+<li>ریتم دفتر را باز نگه دارید (یا ببندید؛ فرقی ندارد). تا پایان نصب در آن <b>چیزی تغییر ندهید</b>.</li>
+<li>در پوشه ریتم روی <b><code>install_on_server_windows.bat</code></b> دوبار کلیک کنید.</li>
+<li>به سؤال‌ها جواب بدهید (پیام‌ها انگلیسی‌اند، چون پنجره سیاه ویندوز حروف فارسی را درست نشان نمی‌دهد):</li>
+</ol>
+<table>
+<tr><th>پیامی که می‌بینید</th><th>یعنی</th><th>چه بنویسید</th></tr>
+<tr><td class="ltr">Server IP address</td><td>آی‌پی سرور</td><td>مثل <code>5.6.7.8</code> ← Enter</td></tr>
+<tr><td class="ltr">Server user name [root]</td><td>نام کاربری سرور</td><td>فقط Enter (اگر شرکت اسم دیگری داده، همان را)</td></tr>
+<tr><td class="ltr">Your own domain…</td><td>دامنه دارید؟</td><td>فقط Enter</td></tr>
+<tr><td class="ltr">Are you sure you want to continue connecting (yes/no)?</td><td>بار اول اتصال</td><td><code>yes</code> ← Enter</td></tr>
+<tr><td class="ltr">root@5.6.7.8's password:</td><td>رمز سرور</td><td>رمز سرور ← Enter. <b>موقع تایپ چیزی دیده نمی‌شود؛ طبیعی است.</b> دو بار می‌پرسد: یک بار برای فرستادن، یک بار برای نصب.</td></tr>
+<tr><td class="ltr">Manager password (at least 8 characters)</td><td>رمز مدیر ریتم</td><td>یک رمز <b>تازه</b> برای ورود خودتان به ریتم (نه رمز سرور). دو بار. جایی امن نگهش دارید.</td></tr>
+</table>
+<ol start="4">
+<li>در پایان این را می‌بینید و ریتم در مرورگر باز می‌شود:</li>
+</ol>
+<pre>  ==============================================
+   Done.  Ritm is here:
+   https://5.6.7.8
+  ==============================================</pre>
+<p>این <b>آدرس همیشگی ریتم</b> است: خود آی‌پی سرور، بدون دامنه و بدون هیچ ثبت‌نامی، و تا وقتی سرور عوض نشود ثابت می‌ماند. ارتباط با <b>HTTPS واقعی</b> (قفل سبز مرورگر) امن است: گواهی رایگان Let’s Encrypt مخصوص آی‌پی، که اعتبارش ۶ روزه است و Caddy هر چند روز خودش بی‌صدا تمدیدش می‌کند؛ کاری لازم نیست.</p>
+</div>
+
+<div class="card note"><b>چه اتفاقی برای نسخه دفتر می‌افتد؟</b>
+<ul>
+<li>نسخه دفتر از این به بعد فقط شما را به آدرس سرور می‌فرستد. ربات و یادآوری‌هایش خاموش می‌شود تا دو نسخه با یک ربات تلگرام قاطی نشوند.</li>
+<li>یک نسخه از فایل پشتیبان هم در پوشه <code>data</code> دفتر می‌ماند.</li>
+<li>اگر روزی خواستید برگردید: تنظیمات ← پیشرفته ← «برگرداندن به این کامپیوتر».</li>
+<li>اجرای خودکار با ویندوز را هم می‌توانید با <code>autostart_off_windows.bat</code> خاموش کنید.</li>
+</ul></div>
+
+<!-- ============================================================ 4 -->
+<h2 id="manual"><span class="n">۴</span>نصب دستی (اگر روش بالا نشد، یا روی مک/لینوکس)</h2>
+<div class="card">
+<ol>
+<li><b>پشتیبان:</b> در ریتم دفتر: تنظیمات ← پیشرفته ← «انتقال به سرور» ← «۱. فایل پشتیبان» ← دانلود. فایلی مثل <code>ritm-backup-20261010-1530.zip</code> می‌گیرید.</li>
+<li><b>فرستادن:</b> در پوشه‌ای که <code>ritm.zip</code> و فایل پشتیبان هست، PowerShell (یا Terminal) را باز کنید:
+<pre>scp ritm.zip ritm-backup-20261010-1530.zip root@5.6.7.8:</pre></li>
+<li><b>نصب:</b>
+<pre>ssh root@5.6.7.8
+python3 -m zipfile -e ritm.zip .
+bash ritm/deploy/install.sh ritm-backup-20261010-1530.zip</pre></li>
+<li><b>ارجاع دفتر:</b> در ریتم دفتر: تنظیمات ← پیشرفته ← «انتقال به سرور» ← «۲. آدرس سرور» ← آدرس را بنویسید ← «منتقل شد».</li>
+</ol>
+<p class="small">اگر نام کاربری root نیست، قبل از <code>bash</code> بنویسید <code>sudo</code>. اجرای دوباره نصب‌کننده بی‌خطر است: داده‌ها می‌مانند.</p>
+</div>
+
+<!-- ============================================================ 5 -->
+<h2 id="day1"><span class="n">۵</span>روز اول</h2>
+<div class="card">
+<ol>
+<li><b>گوشی خودتان:</b> آدرس را باز کنید، رمز مدیر را بزنید، بعد ریتم را به صفحه اصلی گوشی اضافه کنید:
+  <ul>
+  <li>آیفون: Share ← Add to Home Screen</li>
+  <li>اندروید: منوی ⋮ ← Add to Home screen</li>
+  </ul>
+  برای لپ‌تاپ یا گوشی دوم: تنظیمات ← «ریتم روی گوشی» ← QR را اسکن کنید تا بدون رمز وارد شوید.</li>
+<li><b>ربات تلگرام:</b> تنظیمات ← تلگرام ← «تنظیم ربات» ← توکن BotFather ← بعد «اتصال به تلگرام من». حالا اعلان‌های شما در تلگرام خودتان می‌آید. ربات روی سرور خارج است، پس بدون مشکل به تلگرام وصل می‌شود.</li>
+<li><b>گروه هر پروژه:</b> ربات را به گروه تلگرامی که با کارفرما دارید اضافه کنید ← صفحه پروژه ← «گروه تلگرام» ← «اتصال». تقویم ماه و دکمه تأیید از این به بعد آن‌جا می‌رود.</li>
+<li><b>تیم:</b> «تیم» ← «افزودن اولین عضو» (بعدی‌ها: «عضو تازه») ← نام و نقش ← «لینک‌های همه» ← هر نفر QR خودش را با گوشی اسکن کند و به صفحه اصلی اضافه کند. برای اعلان صبح و عصر، روی کارت هر نفر «وصل کردن به تلگرام» را بزنید و لینکش را برایش بفرستید.
+  <br><span class="small">هر عضو تازه با صفحه تمیز شروع می‌کند: کارهای عقب‌افتاده‌ی قبل از آمدنش به حساب او نمی‌آید.</span></li>
+<li><b>کارفرماها:</b> صفحه هر پروژه ← «صفحه کارفرما» ← «ارسال در تلگرام» یا کپی لینک. لینک‌های قبلی «از هر جا» موقت بودند و دیگر باز نمی‌شوند؛ لینک تازه همیشگی است.</li>
+<li><b>قبل از فرستادن تقویم، عنوان محتواها را بنویسید.</b> اگر عنوان نباشد، کارفرما فقط «محتوای ۱، ۲، …» می‌بیند. ریتم در بخش «کارفرما» هر ماه یادآوری می‌کند چند محتوا بی‌عنوان مانده.</li>
+</ol>
+</div>
+
+<!-- ============================================================ 6 -->
+<h2 id="who"><span class="n">۶</span>چه کسی چه می‌بیند و چه خبری می‌گیرد</h2>
+<div class="card">
+<table>
+<tr><th>چه کسی</th><th>با چه چیزی وارد می‌شود</th><th>چه می‌بیند</th><th>چه خبری در تلگرام می‌گیرد</th></tr>
+<tr><td><b>شما</b></td><td>آدرس و رمز مدیر</td><td>همه چیز</td><td>تأخیر یک عضو، تأیید یا درخواست تغییر کارفرما، نظر کارفرما روی یک محتوا، گزارش روزانه تیم، خلاصه صبح، روز برنامه‌ریزی</td></tr>
+<tr><td><b>عضو تیم</b></td><td>لینک یا QR شخصی</td><td>فقط کارهای خودش: تیک، گزارش تأخیر، یادداشت، گزارش یک‌جمله‌ای آخر روز</td><td>صبح کارهای امروز با دکمه ✅ و ⏰، عصر مانده‌ها و فردا، و همان لحظه‌ای که کارش جابه‌جا شود</td></tr>
+<tr><td><b>کارفرما</b></td><td>لینک پروژه خودش</td><td>تقویم ماه، صف «منتظر شما» با مهلت هر مورد، تأیید یا اصلاحیه سناریو و ویدیو (اصلاحیه ویدیو با زمان دقیق)، نظر روی هر محتوا، پست‌های منتشرشده، فایل گزارش‌ها</td><td>در گروه پروژه: تقویم ماه (برای اطلاع)، «محتوا منتشر شد»، «گزارش آماده است»، یادآوری روز قبل از ضبط</td></tr>
+</table>
+<p class="small"><b>ویدیوی نهایی:</b> برای هر پروژه یک «تاپیک فایل‌های ادیت» تعیین کنید (در ریتم، یا با نوشتن <span dir="ltr">/edits</span> داخل همان تاپیک). ادیتور فایل را آن‌جا می‌فرستد، ربات می‌پرسد کد کدام محتواست (با دکمه «این اصلاً محتوا نیست») و در ریتم ثبت می‌شود؛ کارفرما همان‌جا پخشش می‌کند. ویدیو تا تأیید کارفرما روی سرور (<span dir="ltr">data/videos</span>) می‌ماند؛ با «تأیید»، خودکار از سرور پاک می‌شود و کارفرما به‌جای ویدیو دکمه «دیدن در تلگرام» می‌بیند (فقط برای اعضای همان گروه باز می‌شود، در ایران با فیلترشکن). ویدیوها در پشتیبان نمی‌روند. فایل‌های بالای ۲۰ مگ را ربات نمی‌تواند بردارد؛ برای آن‌ها زیر پیام ربات دکمه «📤 گذاشتن فایل برای کارفرما» می‌آید و ادیتور همان فایل را یک بار آپلود می‌کند (تا ۱٫۵ گیگ، قابل ادامه بعد از قطعی). ربات باید ادمین گروه باشد یا در @BotFather گزینه <span dir="ltr">/setprivacy → Disable</span> را بزنید. تا آپلود شدن، ویدیوهای بالای ۲۰ مگابایت اگر به‌صورت «ویدیو» (نه فایل) فرستاده شوند، موقتاً با نسخه سبک‌تری که خود تلگرام می‌سازد (معمولاً ۷۲۰p) پخش می‌شوند؛ تنظیمی لازم نیست، فقط «اتصال به تلگرام من» وصل باشد. برای پخش با کیفیت اصلی (اختیاری): تنظیمات ← تلگرام ← «ویدیو در صفحه کارفرما» و دو مقدار <span dir="ltr">api_id / api_hash</span> از <span dir="ltr">my.telegram.org</span>.</p>
+<p class="small">هر خبر فقط یک بار می‌رود و تیک‌های قدیمی سیل پیام راه نمی‌اندازند. خبرهای گروه کارفرما را می‌توانید از تنظیمات ← تلگرام ← «خبر برای کارفرما» خاموش کنید.</p>
+</div>
+
+<!-- ============================================================ 7 -->
+<h2 id="care"><span class="n">۷</span>نگهداری و به‌روزرسانی</h2>
+<p>در روزهای عادی هیچ کاری لازم نیست. برای وقت‌هایی که لازم شد، این دستورها را بعد از <code>ssh root@5.6.7.8</code> بزنید:</p>
+<div class="card">
+<table>
+<tr><th>دستور</th><th>کار</th></tr>
+<tr><td><code>sudo ritm doctor</code></td><td><b>همه چیز را بررسی می‌کند و می‌گوید چه چیزی خراب است.</b> اولین دستور در هر مشکلی.</td></tr>
+<tr><td><code>sudo ritm status</code></td><td>روشن است یا نه</td></tr>
+<tr><td><code>sudo ritm logs</code></td><td>آخرین گزارش‌های برنامه (برای فرستادن به پشتیبان)</td></tr>
+<tr><td><code>sudo ritm restart</code></td><td>روشن کردن دوباره</td></tr>
+<tr><td><code>sudo ritm password</code></td><td>رمز مدیر تازه (همه دستگاه‌ها خارج می‌شوند)</td></tr>
+<tr><td><code>sudo ritm backup</code></td><td>ساخت فایل پشتیبان</td></tr>
+<tr><td><code>sudo ritm restore FILE.zip</code></td><td>آوردن داده‌ها از یک فایل پشتیبان (نسخه فعلی کنار گذاشته می‌شود)</td></tr>
+<tr><td><code>sudo ritm update ritm.zip</code></td><td>نصب نسخه تازه ریتم؛ داده‌ها می‌مانند و قبلش خودکار پشتیبان گرفته می‌شود</td></tr>
+</table>
+</div>
+<div class="card tip"><b>پشتیبان:</b> سرور هر شب ساعت ۳:۳۰ یک نسخه کامل نگه می‌دارد (۳۰ شب آخر، در <code>/var/backups/ritm</code>). ولی این پشتیبان‌ها روی همان سرورند. <b>هفته‌ای یک بار</b> از تنظیمات ← پشتیبان ← «دانلود پشتیبان» یک نسخه روی کامپیوتر خودتان بگیرید؛ اگر روزی شرکت سرور مشکلی پیدا کند، با همین یک فایل همه چیز روی سرور تازه برمی‌گردد.</div>
+<p><b>به‌روزرسانی ریتم:</b> فایل <code>ritm.zip</code> تازه را با <code>scp ritm.zip root@5.6.7.8:</code> بفرستید و روی سرور بزنید <code>sudo ritm update ritm.zip</code>.</p>
+
+<!-- ============================================================ 8 -->
+<h2 id="fix"><span class="n">۸</span>اگر چیزی کار نکرد</h2>
+<div class="card">
+<table>
+<tr><th>نشانه</th><th>دلیل معمول</th><th>راه‌حل</th></tr>
+<tr><td class="ltr">Connection timed out</td><td>پورت ۲۲ بسته است، یا اینترنت به آن سرور نمی‌رسد</td><td>در پنل شرکت پورت 22 را باز کنید؛ آی‌پی را دوباره چک کنید؛ با فیلترشکن امتحان کنید.</td></tr>
+<tr><td class="ltr">Could not get lock /var/lib/dpkg/lock-frontend</td><td>سرور تازه در دقایق اول خودش در حال به‌روزرسانی است</td><td>نسخه فعلی نصب‌کننده خودش صبر می‌کند. با نسخه قدیمی‌تر: ۵ تا ۱۰ دقیقه صبر کنید و فایل نصب را دوباره اجرا کنید (تکرارش بی‌خطر است).</td></tr>
+<tr><td class="ltr">Permission denied</td><td>رمز یا نام کاربری سرور اشتباه است</td><td>رمز را از ایمیل یا پنل شرکت کپی کنید. اگر کاربر root نیست، اسم درست را بدهید.</td></tr>
+<tr><td class="ltr">SSH tool … not installed</td><td>OpenSSH ویندوز نصب نیست</td><td>بخش <a href="#pre">پیش‌نیازها</a> را ببینید.</td></tr>
+<tr><td>آدرس باز نمی‌شود یا خطای امنیتی می‌دهد</td><td>گواهی HTTPS هنوز گرفته نشده</td><td>یک تا دو دقیقه صبر کنید. بعد <code>sudo ritm doctor</code>. معمولاً پورت‌های 80 و 443 در پنل شرکت بسته‌اند.</td></tr>
+<tr><td><code>doctor</code> می‌گوید <span class="ltr">rate limit</span></td><td>در یک هفته چند بار از صفر نصب شده و سقف گواهی برای این آی‌پی پر شده</td><td>چند روز بعد خودش درست می‌شود. پوشه <code>/var/lib/caddy</code> را پاک نکنید.</td></tr>
+<tr><td>نسخه قبلی با آدرس <span class="ltr">…sslip.io</span> نصب شده بود</td><td>آدرس جدید خود آی‌پی است</td><td>کافی است فایل bat را دوباره اجرا کنید (یا <code>sudo ritm update ritm.zip</code>). لینک‌های قدیمی کارفرما و تیم خودکار به آدرس جدید می‌روند.</td></tr>
+<tr><td>اعلان تلگرام نمی‌رسد</td><td>ربات تنظیم نشده یا به گروه اضافه نشده</td><td>تنظیمات ← تلگرام ← «آزمایش». در گروه، ربات باید عضو باشد.</td></tr>
+<tr><td>عضو تیم یا کارفرما پیام را نمی‌بیند</td><td>تلگرام در ایران فیلتر است</td><td>لینک شخصی همیشه کار می‌کند. پیام تلگرام فقط با فیلترشکن روشن به دستشان می‌رسد.</td></tr>
+<tr><td>رمز مدیر را فراموش کردم</td><td>—</td><td><code>sudo ritm password</code></td></tr>
+<tr><td>گوشی‌ای گم شد</td><td>—</td><td>تنظیمات ← دستگاه‌های مدیر ← «خروج» کنار همان دستگاه</td></tr>
+<tr><td>هیچ‌کس در ایران ریتم را باز نمی‌کند</td><td>قطع اینترنت بین‌الملل</td><td>تا وصل شدن دوباره کاری نمی‌شود کرد. داده‌ها روی سرور سالم می‌مانند.</td></tr>
+</table>
+<p class="small">اگر حل نشد: خروجی <code>sudo ritm doctor</code> و <code>sudo ritm logs</code> را کپی کنید و بفرستید.</p>
+</div>
+
+<!-- ============================================================ 9 -->
+<h2 id="domain"><span class="n">۹</span>بعداً: دامنه اختصاصی</h2>
+<div class="card">
+<p>اگر روزی آدرسی مثل <code>ritm.yourstudio.com</code> خواستید:</p>
+<ol>
+<li>در پنل دامنه یک رکورد <b>A</b> بسازید: نام <code>ritm</code> و مقدار آی‌پی سرور.</li>
+<li>روی سرور:
+<pre>sudo bash /opt/ritm/deploy/install.sh --domain=ritm.yourstudio.com</pre></li>
+<li>لینک‌های تیم و کارفرماها را یک بار دوباره بفرستید. اعضایی که به ربات وصل‌اند، دکمه «کارهای من» را خودکار با آدرس تازه می‌گیرند.</li>
+</ol>
+</div>
+
+<p class="small" style="margin-top:40px">منابع:
+<a href="https://pouyasazan.org/blog/what-is-germany-vps">[۱]</a>
+<a href="https://clodify.net/vps/foreign">[۲]</a>
+<a href="https://clodify.net/vps/germany">[۳]</a>
+<a href="https://www.ariaservice.net/%D8%B3%D8%B1%D9%88%D8%B1-%D9%85%D8%AC%D8%A7%D8%B2%DB%8C-ovh-%D8%A2%D9%84%D9%85%D8%A7%D9%86">[۴]</a>
+<a href="https://www.cloudhim.com/pricing-costs/hetzner-cx22-pricing-2026">[۵]</a>
+<a href="https://www.bitdoze.com/hetzner-cloud-cost-optimized-plans/">[۶]</a>
+<a href="https://www.webhostingtalk.com/showthread.php?t=1816300">[۷]</a>
+<a href="https://x.com/Hetzner_Online/status/1045579609771839488">[۸]</a>
+— قیمت‌ها و موجودی‌ها مربوط به زمان نوشتن این راهنماست؛ پیش از خرید در سایت فروشنده دوباره ببینید.</p>
+
+</div>
+<script>
+document.querySelectorAll("table").forEach(t=>{const h=[...t.rows[0].cells].map(c=>c.textContent.trim());
+  [...t.rows].slice(1).forEach(r=>{let i=0;[...r.cells].forEach(c=>{if(c.colSpan===1&&h[i])c.dataset.l=h[i];i+=c.colSpan})})});
+</script>
+</body></html>

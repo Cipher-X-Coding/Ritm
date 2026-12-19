@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/static/icons/icon-192.png?v=41">
+<title>ضبط</title>
+<style>
+@font-face{font-family:"Vazirmatn";src:url("/static/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --bg:#f2f6f3;--surface:#fff;--ink:#1d1d1f;--ink-2:#424245;--muted:#86868b;--line:rgba(0,0,0,.08);--line-2:rgba(0,0,0,.05);
+  --accent:#0b7a52;--accent-soft:rgba(11,122,82,.09);--green:#1d9a5b;--green-soft:rgba(29,154,91,.11);--red:#d70015;
+  --orange:#c46a00;--orange-soft:rgba(232,140,20,.13);--violet:#0e8f63;--violet-soft:rgba(110,86,207,.10);
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.06);
+  --font:"Vazirmatn",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;
+  --sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px);--fs:19px;
+}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--surface:#1c1c1e;--ink:#f5f5f7;--ink-2:#d1d1d6;--muted:#8e8e93;--line:rgba(255,255,255,.11);
+  --line-2:rgba(255,255,255,.06);--accent:#2bab70;--accent-soft:rgba(43,171,112,.15);--green:#30d158;--green-soft:rgba(48,209,88,.15);
+  --orange:#ff9f0a;--orange-soft:rgba(255,159,10,.15);--violet:#a594ff;--violet-soft:rgba(165,148,255,.14);--shadow:0 1px 0 rgba(255,255,255,.04)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit;text-decoration:none}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:calc(var(--sat) + 10px) 18px 10px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.6) blur(20px);-webkit-backdrop-filter:saturate(1.6) blur(20px)}
+.back{color:var(--accent);font-weight:600;font-size:15px;display:flex;align-items:center;gap:4px}
+.back b{font-size:22px;line-height:1;font-weight:400}
+.net{margin-inline-start:auto;font-size:12.5px;font-weight:650;color:var(--orange);background:var(--orange-soft);border-radius:999px;padding:3px 10px}
+.page{max-width:760px;margin:0 auto;padding:4px 18px calc(var(--sab) + 40px)}
+.eyebrow{color:var(--red);font-weight:750;font-size:14px;display:flex;align-items:center;gap:7px}
+.eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 18%,transparent)}
+.eyebrow.calm{color:var(--muted)} .eyebrow.calm i{background:var(--muted);box-shadow:none}
+.hero{display:flex;gap:18px;align-items:center;padding:8px 2px 16px}
+.hero .t{flex:1;min-width:0}
+h1{font-size:34px;font-weight:800;letter-spacing:-.7px;line-height:1.15;margin:4px 0 8px}
+.facts{display:flex;gap:7px;flex-wrap:wrap}
+.fact{font-size:13.5px;font-weight:600;color:var(--ink-2);background:var(--surface);box-shadow:var(--shadow);border-radius:999px;padding:5px 12px}
+.ring{width:86px;height:86px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8;stroke-linecap:round}
+.ring .bgc{stroke:var(--line)} .ring .fg{stroke:var(--green);transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1;font-size:22px;font-weight:800}
+.ring b small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.note{border-radius:16px;background:var(--orange-soft);padding:11px 14px;font-size:14.5px;margin-bottom:12px}
+.crew{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:13.5px;margin:0 2px 14px}
+.crew span{background:var(--line-2);color:var(--ink-2);font-weight:600;border-radius:999px;padding:2px 10px}
+
+.list{display:flex;flex-direction:column;gap:10px}
+.card{display:flex;align-items:stretch;background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;transition:opacity .3s}
+.card.shot{opacity:.62}
+.card .open{flex:1;min-width:0;display:flex;gap:13px;align-items:center;text-align:start;padding:14px 14px 14px 6px}
+.no{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:19px;background:var(--accent-soft);color:var(--accent)}
+.card.shot .no{background:var(--green-soft);color:var(--green)}
+.tx{flex:1;min-width:0}
+.tx b{display:block;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .h{display:block;color:var(--ink-2);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .m{display:flex;gap:6px;align-items:center;margin-top:3px;color:var(--muted);font-size:12.5px;flex-wrap:wrap}
+.b{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--line-2);color:var(--muted)}
+.b.approved{background:var(--green-soft);color:var(--green)} .b.sent{background:var(--accent-soft);color:var(--accent)}
+.b.changes{background:var(--orange-soft);color:var(--orange)} .b.draft{background:var(--violet-soft);color:var(--violet)} .b.none{color:var(--red);background:color-mix(in srgb,var(--red) 9%,transparent)}
+.tick{width:66px;flex:none;display:grid;place-items:center;border-inline-start:1px solid var(--line-2)}
+.tick i{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;transition:all .25s}
+.tick svg{width:18px;height:18px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.card.shot .tick i{background:var(--green);border-color:var(--green)} .card.shot .tick svg{opacity:1}
+
+/* reader */
+.rd{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;transform:translateX(-104%);transition:transform .42s cubic-bezier(.2,.9,.2,1)}
+.rd.open{transform:none}
+.rd-top{display:flex;align-items:center;gap:10px;padding:calc(var(--sat) + 10px) 16px 8px}
+.rd-top .pos{margin-inline-start:auto;color:var(--muted);font-size:14px;font-weight:650}
+.aa{height:34px;padding:0 12px;border-radius:999px;background:var(--line-2);font-weight:750;font-size:14px;color:var(--ink-2)}
+.rd-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 30px}
+.rd-in{max-width:720px;margin:0 auto}
+.rd-h{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
+.rd-h .no{width:54px;height:54px;font-size:24px;border-radius:16px}
+.rd-h .tt{flex:1;min-width:0} .rd-h .tt b{display:block;font-size:22px;font-weight:800;line-height:1.3} .rd-h .tt span{color:var(--muted);font-size:14px}
+.warn{border-radius:16px;padding:11px 14px;font-size:14.5px;margin-bottom:12px;background:var(--orange-soft)}
+.warn b{color:var(--orange);display:block;font-size:13.5px}
+.team{border-radius:18px;background:var(--violet-soft);padding:12px 15px;margin-bottom:14px;font-size:calc(var(--fs) - 2px);line-height:1.8;white-space:pre-wrap}
+.team small{display:block;color:var(--violet);font-weight:750;font-size:12.5px;margin-bottom:2px}
+.hook{font-size:calc(var(--fs) + 6px);font-weight:800;line-height:1.5;margin:6px 0 14px;letter-spacing:-.2px}
+.body{font-size:var(--fs);line-height:2}
+.ln{display:block;min-height:1em;white-space:pre-wrap;word-break:break-word}
+.ln.sc{cursor:pointer;border-radius:14px;padding:8px 14px;padding-inline-end:52px;margin:12px 0 4px;background:var(--surface);box-shadow:var(--shadow);position:relative;transition:background .2s}
+.ln.sc::before{content:"";position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:2px solid var(--line);transition:all .2s}
+.ln.sc::after{content:"";position:absolute;inset-inline-end:22px;top:50%;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-62%) rotate(45deg);opacity:0}
+.ln.sc.x::after{opacity:1}
+.ln.gap{min-height:0;height:6px}
+.ln.sc.x{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent);box-shadow:none;background:var(--line-2)}
+.ln.sc.x::before{background:var(--green);border-color:var(--green)}
+.ln b{color:var(--accent);font-weight:750}
+.ln.sc.x b{color:var(--muted)}
+details.cap{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+details.cap summary{cursor:pointer;color:var(--muted);font-weight:650;font-size:14px}
+details.cap div{white-space:pre-wrap;color:var(--ink-2);margin-top:6px;font-size:calc(var(--fs) - 3px);line-height:1.9}
+.empty{border-radius:18px;background:var(--surface);padding:30px 20px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.rd-foot{display:flex;gap:10px;padding:12px 16px calc(var(--sab) + 12px);border-top:1px solid var(--line-2);background:color-mix(in srgb,var(--bg) 90%,transparent)}
+.nav{width:54px;height:56px;border-radius:16px;background:var(--line-2);font-size:24px;color:var(--ink-2);flex:none}
+.nav:disabled{opacity:.3}
+.done{flex:1;height:56px;border-radius:16px;background:var(--accent);color:#fff;font-weight:800;font-size:17px;transition:background .3s,transform .15s}
+.done:active{transform:scale(.98)}
+.done.on{background:var(--green)}
+.toast{position:fixed;left:50%;bottom:calc(var(--sab) + 96px);transform:translate(-50%,calc(100% + 140px));z-index:40;background:var(--ink);color:var(--bg);border-radius:999px;
+  padding:10px 18px;font-size:14.5px;font-weight:600;transition:transform .4s cubic-bezier(.2,.9,.2,1),opacity .3s;max-width:calc(100% - 32px);opacity:0;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.err{min-height:70vh;display:grid;place-items:center;text-align:center;color:var(--muted)}
+.err b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.fade{animation:fade .45s both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+@media (min-width:900px){.page{padding-top:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* round 20 */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (orientation:landscape) and (max-height:500px){.page{padding-left:max(18px,calc(env(safe-area-inset-left,0px) + 8px));padding-right:max(18px,calc(env(safe-area-inset-right,0px) + 8px))}}
+@media (pointer:coarse){.back{min-height:44px}}
+</style>
+</head>
+<body>
+<div class="top"><a class="back" id="back" href="#"><b>‹</b><span id="backTx">کارهای من</span></a><span class="net" id="net" hidden></span></div>
+<main class="page" id="app"><div class="err"><div><b>…</b></div></div></main>
+<section class="rd" id="rd" aria-modal="true" role="dialog"></section>
+<div class="toast" id="toast"></div>
+<script src="/static/voice.js?v=33"></script>
+<script>
+"use strict";
+const P = location.pathname;
+const mm = P.match(/^\/me\/([\w-]+)\/r\/([\w-]+)\/(\d+)\/([\w.]+)/), mg = P.match(/^\/shoot\/([\w-]+)\/(\d+)\/([\w.]+)/);
+const TOKEN = mm ? mm[1] : "";
+const vPlay = vo => window.RitmVoice && vo && vo.id ? RitmVoice.player(vo, TOKEN ? `/api/me/${TOKEN}/voice/${vo.id}` : `/api/voice/${vo.id}`) : "";
+const [PID, MONTH, KEY] = mm ? mm.slice(2) : mg ? mg.slice(1) : ["", "", ""];
+const API = TOKEN ? `/api/me/${TOKEN}/shoot/${PID}/${MONTH}/${KEY}` : `/api/shoot/${PID}/${MONTH}/${KEY}`;
+const CACHE = "shoot:" + API, QUEUE = "shootq:" + API, XKEY = c => `shootx:${PID}:${MONTH}:${c}`;
+const $ = s => document.querySelector(s);
+const fa = s => String(s ?? "").replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const ST = {approved: "تأیید کارفرما ✓", sent: "منتظر تأیید کارفرما", changes: "اصلاحیه باز", draft: "پیش‌نویس"};
+const SIZES = [17, 19, 22, 25];
+let D = null, cur = -1, offline = false;
+let fs = +(localStorage.getItem("shoot-fs") || 19);
+document.documentElement.style.setProperty("--fs", fs + "px");
+
+$("#back").href = TOKEN ? `/me/${TOKEN}` : `/#/p/${PID}/${MONTH}`;
+$("#backTx").textContent = TOKEN ? "کارهای من" : "صفحه ماه";
+/* the phone's Back closes what is open on top (and steps back one level) instead of leaving the page */
+const OV = (() => {
+  const on = window.top === window, st = () => !!(history.state && history.state.ov);
+  let skip = 0, t = 0, isOpen = () => false, onBack = () => {};
+  if (on && st()) history.replaceState(null, "", location.href);
+  if (on) addEventListener("popstate", () => {
+    if (skip) { skip--; if (isOpen()) arm(); return; }
+    if (isOpen()) { onBack(); if (isOpen()) arm(); return; }
+    if (st()) { skip++; history.back(); }
+  });
+  function arm() { clearTimeout(t); if (on && !st()) history.pushState({ov: 1}, "", location.href); }
+  function disarm() { if (!on) return; clearTimeout(t); t = setTimeout(() => { if (!isOpen() && st()) { skip++; history.back(); } }, 0); }
+  /* to another page of ours: it replaces the «open sheet» step, and that page's back button can simply step back here */
+  function leave(url) { try { sessionStorage.setItem("ritm-back", JSON.stringify({to: new URL(url, location.href).pathname})); } catch (_) {}
+    if (on && st()) location.replace(url); else location.href = url; }
+  return {arm, disarm, leave, setup(o, b) { isOpen = o; onBack = b; }};
+})();
+/* the top «‹» steps back to the page that opened this one (no Back-loops); opened from Telegram it goes there instead */
+const cameHere = () => { try { const b = JSON.parse(sessionStorage.getItem("ritm-back") || "null"); return !!(b && b.to === location.pathname && history.length > 1); } catch (_) { return false; } };
+$("#back").addEventListener("click", ev => { if (cameHere()) { ev.preventDefault(); history.back(); } });
+document.addEventListener("click", ev => { const a = ev.target.closest && ev.target.closest("a[data-task]"); if (!a) return;
+  try { sessionStorage.setItem("ritm-open-task", a.dataset.task); } catch (_) {}
+  if (cameHere()) { ev.preventDefault(); history.back(); } });
+
+
+let tt;
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2400); }
+function hhmm(iso) { return iso ? fa(iso.slice(11, 16)) : ""; }
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch (_) { return d; } };
+const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+
+async function api(path, body) {
+  const r = await fetch(API + path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {cache: "no-store"});
+  let j = {};
+  try { j = await r.json(); } catch (_) {}
+  if (!r.ok) { const e = new Error(j.error || (r.status === 404 ? "این لینک دیگه معتبر نیست." : "ارتباط برقرار نشد؛ اینترنت رو بررسی کن و دوباره امتحان کن.")); e.hard = r.status === 404 || r.status === 400; throw e; }
+  return j;
+}
+function setNet(on, at) { offline = !on; const n = $("#net"); n.hidden = on; if (!on) n.textContent = at ? `آفلاین · نسخه ساعت ${hhmm(at)}` : "آفلاین"; }
+
+/* ---------- ticks survive a dead signal on set: queued here, sent when the line comes back ---------- */
+function applyQueue(d) { const q = load(QUEUE, {}); d.items.forEach(it => { if (it.code in q) it.shot = q[it.code] ? (it.shot || {by: "شما", at: ""}) : null; }); }
+async function flushQueue() {
+  const q = load(QUEUE, {}), codes = Object.keys(q);
+  for (const code of codes) {
+    try { D = await api("/shot", {code, on: q[code]}); const r = load(QUEUE, {}); delete r[code]; keep(QUEUE, r); keep(CACHE, D); setNet(true); }
+    catch (e) { if (e.hard) { const r = load(QUEUE, {}); delete r[code]; keep(QUEUE, r); } else { setNet(false, D && D.at); return; } }
+  }
+  if (codes.length) { applyQueue(D); paint(); }
+}
+async function mark(i, on) {
+  const it = D.items[i];
+  it.shot = on ? {by: D.me, at: new Date().toISOString()} : null;
+  paint();
+  try { navigator.vibrate && navigator.vibrate(on ? 14 : 6); } catch (_) {}
+  const q = load(QUEUE, {}); q[it.code] = on; keep(QUEUE, q);
+  await flushQueue();
+  const left = D.items.filter(x => !x.shot).length;
+  if (on) toast(left ? `ضبط شد ✓ ${fa(left)} محتوا مونده` : "همه ضبط شد 🎬 خسته نباشید");
+}
+
+/* ---------- list ---------- */
+function stateBadge(it) { const s = it.scn; return s ? `<span class="b ${s.state}">${ST[s.state] || ""}</span>` : `<span class="b none">بدون سناریو</span>`; }
+function paint() {
+  const its = D.items, shot = its.filter(x => x.shot).length, C = 2 * Math.PI * 36, frac = its.length ? shot / its.length : 0;
+  const isToday = D.rel === "امروز";
+  let h = `<section class="hero fade"><div class="t"><div class="eyebrow ${isToday ? "" : "calm"}"><i></i>${isToday ? "امروز، جلسه ضبط" : esc(fa(D.rel)) + "، جلسه ضبط"}</div>
+      <h1>${esc(D.project)}</h1><div class="facts"><span class="fact">${esc(fa(D.label))}</span><span class="fact">${esc(fa(D.nice))}</span>
+      ${D.done ? `<span class="fact" style="color:var(--green);background:var(--green-soft);box-shadow:none">تیک خورده ✓</span>` : ""}
+      ${TOKEN ? `<a class="fact" style="color:var(--accent)" data-task="${esc(PID + "|" + MONTH + "|" + KEY)}" href="/me/${TOKEN}#t=${encodeURIComponent(PID + "|" + MONTH + "|" + KEY)}">یادداشت، عقب‌افتادن، تیک ›</a>` : ""}</div></div>
+    <div class="ring" aria-label="${fa(shot)} از ${fa(its.length)} ضبط شد"><svg viewBox="0 0 84 84"><circle class="bgc" cx="42" cy="42" r="36"/>
+      <circle class="fg" cx="42" cy="42" r="36" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - frac)}"/></svg><b><span>${fa(shot)}<small>از ${fa(its.length)}</small></span></b></div></section>`;
+  if (D.note) h += `<div class="note">${esc(fa(D.note))}</div>`;
+  if (D.crew.length) h += `<div class="crew">تیم این جلسه: ${D.crew.map(n => `<span>${esc(n)}</span>`).join("")}</div>`;
+  h += `<div class="list">${its.map((it, i) => `<div class="card${it.shot ? " shot" : ""} fade" style="animation-delay:${Math.min(i, 8) * 30}ms">
+      <button class="open" data-open="${i}"><span class="no">${fa(it.code||it.n)}</span><span class="tx"><b>${it.title ? esc(it.title) : "محتوای " + fa(it.code||it.n)}</b>
+        ${it.scn && it.scn.hook ? `<span class="h">«${esc(fa(it.scn.hook))}»</span>` : ""}<span class="m">${esc(it.type)} ${stateBadge(it)}${it.shot && it.shot.by ? `<span>✓ ${esc(it.shot.by)}</span>` : ""}</span></span></button>
+      <button class="tick" data-tick="${i}" aria-label="${it.shot ? "برگرداندن" : "ضبط شد"}"><i>${CHECK}</i></button></div>`).join("")}</div>`;
+  $("#app").innerHTML = h;
+  document.title = "ضبط · " + D.project;
+  if (cur >= 0) reader();
+}
+
+/* ---------- reader: one content, big, scene by scene ---------- */
+function bodyHTML(it) {
+  const x = new Set(load(XKEY(it.code), []));
+  return esc(fa(it.scn.body)).split("\n").map((line, i) => {
+    const m = line.match(/^((?:صحنه|اسلاید|نریشن|متن روی تصویر)[^:]{0,12}:)(.*)$/);
+    const isScene = /^(صحنه|اسلاید)/.test(line.trim());
+    const inner = m ? `<b>${m[1]}</b>${m[2]}` : line;
+    return isScene ? `<span class="ln sc${x.has(i) ? " x" : ""}" data-ln="${i}">${inner}</span>` : line.trim() ? `<span class="ln">${inner}</span>` : `<span class="ln gap"></span>`;
+  }).join("");
+}
+let rdCode = "";
+function reader() {
+  const it = D.items[cur], s = it.scn, rd = $("#rd"), ob = $("#rdBody"), keepY = ob && rdCode === it.code ? ob.scrollTop : 0;
+  const warn = !s ? "" : s.state === "changes" ? `<div class="warn"><b>کارفرما اصلاحیه خواسته و هنوز جواب نگرفته</b>${s.req ? `«${esc(s.req)}»` : ""}${vPlay(s.req_voice)} — قبل از ضبط با سناریونویس هماهنگ کنین.</div>`
+    : s.state === "draft" ? `<div class="warn"><b>پیش‌نویسه</b>هنوز برای کارفرما ارسال نشده.</div>`
+    : s.state === "sent" ? `<div class="warn" style="background:var(--accent-soft)"><b style="color:var(--accent)">هنوز تأیید کارفرما نیامده</b>این نسخه برای کارفرما ارسال شده.</div>` : "";
+  rd.innerHTML = `<div class="rd-top"><button class="back" data-act="close"><b>‹</b>همه محتواها</button><span class="pos">${fa(cur + 1)} از ${fa(D.items.length)}</span>
+      <button class="aa" data-act="aa" aria-label="اندازه متن">Aa</button></div>
+    <div class="rd-body" id="rdBody"><div class="rd-in">
+      <div class="rd-h"><span class="no">${fa(it.code||it.n)}</span><div class="tt"><b>${it.title ? esc(it.title) : "محتوای " + fa(it.code||it.n)}</b><span>${esc(it.type)}${s && s.v > 1 ? `، نسخه ${fa(s.v)}` : ""} · ${s ? ST[s.state] : "بدون سناریو"}</span></div></div>
+      ${warn}
+      ${s ? `${s.shoot ? `<div class="team"><small>یادداشت برای تیم ضبط</small>${esc(fa(s.shoot))}</div>` : ""}
+        ${s.hook ? `<div class="hook">«${esc(fa(s.hook))}»</div>` : ""}<div class="body">${bodyHTML(it)}</div>
+        ${s.caption ? `<details class="cap"><summary>کپشن</summary><div>${esc(fa(s.caption))}</div></details>` : ""}`
+      : `<div class="empty"><b>سناریوی این محتوا هنوز نوشته نشده</b>با سناریونویس هماهنگ کنین.</div>`}
+    </div></div>
+    <div class="rd-foot"><button class="nav" data-act="prev" ${cur === 0 ? "disabled" : ""} aria-label="قبلی">›</button>
+      <button class="done${it.shot ? " on" : ""}" data-act="done">${it.shot ? "ضبط شد ✓" : "ضبط شد"}</button>
+      <button class="nav" data-act="next" ${cur === D.items.length - 1 ? "disabled" : ""} aria-label="بعدی">‹</button></div>`;
+  rd.classList.add("open"); OV.arm();
+  rdCode = it.code;
+  if (keepY) $("#rdBody").scrollTop = keepY;
+}
+function openAt(i) { if (i < 0 || i >= D.items.length) return; const was = cur; cur = i; reader(); if (was !== i) { const b = $("#rdBody"); if (b) b.scrollTop = 0; } wake(); }
+function close(pop) { if (!pop) OV.disarm(); cur = -1; $("#rd").classList.remove("open"); }
+OV.setup(() => $("#rd").classList.contains("open"), () => close(true));
+
+document.addEventListener("click", ev => {
+  const o = ev.target.closest("[data-open]"); if (o) return openAt(+o.dataset.open);
+  const t = ev.target.closest("[data-tick]"); if (t) { const i = +t.dataset.tick; return mark(i, !D.items[i].shot); }
+  const ln = ev.target.closest(".ln.sc");
+  if (ln) { const it = D.items[cur], k = XKEY(it.code), x = new Set(load(k, [])), i = +ln.dataset.ln;
+    x.has(i) ? x.delete(i) : x.add(i); keep(k, [...x]); ln.classList.toggle("x"); try { navigator.vibrate && navigator.vibrate(5); } catch (_) {} return; }
+  const a = ev.target.closest("[data-act]"); if (!a) return;
+  const act = a.dataset.act;
+  if (act === "close") close();
+  else if (act === "prev") openAt(cur - 1);
+  else if (act === "next") openAt(cur + 1);
+  else if (act === "done") { const on = !D.items[cur].shot; mark(cur, on).then(() => { if (on && cur < D.items.length - 1 && !D.items[cur + 1].shot) setTimeout(() => openAt(cur + 1), 450); }); }
+  else if (act === "aa") { fs = SIZES[(SIZES.indexOf(fs) + 1) % SIZES.length] || 19; document.documentElement.style.setProperty("--fs", fs + "px"); localStorage.setItem("shoot-fs", fs); }
+});
+/* swipe between contents (RTL: swipe right = next) */
+let sx = null, sy = 0;
+$("#rd").addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive: true});
+$("#rd").addEventListener("touchend", e => {
+  if (sx === null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) openAt(cur + (dx > 0 ? 1 : -1));
+});
+document.addEventListener("keydown", e => {
+  if (cur < 0) return;
+  if (e.key === "Escape") close();
+  else if (e.key === "ArrowLeft") openAt(cur + 1);
+  else if (e.key === "ArrowRight") openAt(cur - 1);
+});
+
+/* the screen stays on while the crew reads (where the browser allows it) */
+let lock = null;
+async function wake() { try { if ("wakeLock" in navigator && !lock && document.visibilityState === "visible") { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => lock = null); } } catch (_) {} }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { wake(); refresh(true); } });
+
+async function refresh(quiet) {
+  try {
+    const d = await api("");
+    D = d; keep(CACHE, d); applyQueue(D); setNet(true); paint(); flushQueue();
+  } catch (e) {
+    if (e.hard) { if (!quiet || !D) $("#app").innerHTML = `<div class="err"><div><b>${esc(e.message)}</b>از مدیرپروژه بخواین لینک تازه بفرسته.</div></div>`; return; }
+    setNet(false, D && D.at);
+    if (!D) $("#app").innerHTML = `<div class="err"><div><b>اینترنت وصل نیست</b>وقتی وصل شد دوباره باز کنین؛ بعد از یک بار باز شدن، بدون اینترنت هم کار می‌کنه.</div></div>`;
+  }
+}
+const cached = load(CACHE, null);
+if (cached && cached.items) { D = cached; applyQueue(D); paint(); }
+refresh();
+addEventListener("online", () => refresh(true));
+wake();
+
+/* live: what anyone else does (manager, team, client) shows here within ~2 seconds, without refreshing.
+   It never repaints under the fingers: while a sheet is open or something is being typed it waits. */
+const LIVE = {rev: null, run: false, dirty: false};
+const typing = () => { const a = document.activeElement; return !!(a && a.matches && a.matches("input,textarea,select,[contenteditable=true]")); };
+function liveStart(busy, reload) {
+  const tick = async () => {
+    if (LIVE.run || document.visibilityState !== "visible" || !D) return;
+    LIVE.run = true;
+    try {
+      const r = await fetch("/api/pulse", {cache: "no-store"}); if (!r.ok) return;
+      const v = (await r.json()).rev;
+      if (LIVE.rev === null) { LIVE.rev = v; return; }
+      if (v === LIVE.rev && !LIVE.dirty) return;
+      if (busy()) { LIVE.dirty = true; return; }
+      LIVE.rev = v; LIVE.dirty = false;
+      if ((await reload()) === false) LIVE.dirty = true;
+    } catch (_) {} finally { LIVE.run = false; }
+  };
+  setInterval(tick, 2000);
+  document.addEventListener("visibilitychange", tick);
+  addEventListener("focus", tick);
+}
+liveStart(() => false, () => refresh(true));
+setInterval(() => document.visibilityState === "visible" && refresh(true), 60000);
+</script>
+</body>
+</html>

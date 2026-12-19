@@ -1,0 +1,6 @@
+flask
+jdatetime
+openpyxl
+waitress
+segno
+telethon
