@@ -603,3 +603,12 @@ R("mgr.vbig", "«{پروژه}» {محتوا}: بیشتر از ۲۰ مگه و ت�
 R("mgr.vfile", "«{پروژه}» {محتوا}: به‌صورت فایل و بزرگ‌تر از ۲۰ مگ آمد. یک بار «ویدیوهای بزرگ» رو در تنظیمات ← تلگرام "
   "روشن کنین؛ از اون به بعد هر فایلی خودش روی سرور می‌ره.")
 R("vid.r_upload", "فایل بزرگه و «ویدیوهای بزرگ» هنوز روشن نیست؛ این بار با «📤 گذاشتن فایل» بذار (مدیر با یک بار روشن کردنش، دیگه لازم نمی‌شه).")
+
+# ---- round 40: no video in Ritm — Telegram keeps the file; the upload page, the server copies and playback are gone
+for _k in ("vid.via_ritm", "btn.vup_page", "vid.w_mp4", "vid.w_file", "vid.w_big", "vid.r_upload", "btn.v_upload",
+           "mgr.vbig", "mgr.vbig_title", "mgr.vfile", "mgr.vfile_title"):
+    D(_k)
+del _k
+for _f in ("viaritm", "vwarn"):
+    FAMILIES.pop(_f, None)
+del _f

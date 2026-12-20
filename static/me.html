@@ -127,38 +127,15 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft
 .studio.rec{background:linear-gradient(135deg,#e0313f,#ff7a45);box-shadow:0 10px 30px rgba(224,49,63,.25)}
 .vbox{margin-bottom:14px}
 .vbox>small{display:block;color:var(--muted);font-weight:700;font-size:12.5px;margin:0 2px 6px}
-.vplay{position:relative;margin:0 auto;border-radius:18px;overflow:hidden;background:#000;max-height:58vh;aspect-ratio:var(--ar,9/16)}
-.vplay video{display:block;width:100%;height:100%;object-fit:contain}
-.vplay .off{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;padding:20px;font-size:14px;line-height:1.8;background:rgba(0,0,0,.6) center/cover}
+".vplay{position:relative;margin:0 auto;border-radius:18px;overflow:hidden;background:#000;max-height:58vh;aspect-ratio:var(--ar,9/16)}
+.vplay.tg{aspect-ratio:auto;min-height:104px;display:grid;place-items:center;text-align:center;color:#fff;padding:18px;font-size:14px;line-height:1.9}
+.vplay.tg a{color:#fff;font-weight:800}
 .vreq{background:var(--orange-soft);border-radius:14px;padding:10px 12px;margin-top:10px;font-size:15px;line-height:1.8}
 .vreq b{display:block;color:var(--orange);font-size:13px}
 .vreq small{display:block;color:var(--muted);font-size:12px}
 .vreq.old{background:var(--bg);color:var(--muted)} .vreq.old b{color:var(--muted)}
 .tjump{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-weight:800;cursor:pointer}
 .vbox .hint{margin-top:8px}
-/* round 39: the editor puts the final video here; the bot posts the same file in the client's group */
-.vup{margin:0 0 14px;border-radius:18px;background:var(--bg);overflow:hidden}
-.vup-go{display:flex;align-items:center;gap:12px;width:100%;border:0;background:linear-gradient(135deg,#12a06a,#0b6b4c);color:#fff;
-  padding:14px 16px;font:inherit;text-align:right;cursor:pointer;border-radius:18px}
-.vup-go:active{transform:scale(.985)}
-.vup-ic{width:42px;height:42px;flex:none;border-radius:13px;background:rgba(255,255,255,.2);display:grid;place-items:center}
-.vup-ic svg{width:22px;height:22px;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.vup-tx{flex:1;min-width:0} .vup-tx b{display:block;font-size:16px} .vup-tx small{display:block;font-size:12.5px;opacity:.88;margin-top:2px}
-.vup-run{padding:14px 16px}
-.vup-run .vup-h{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:750}
-.vup-run .vup-h span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vup-run .vup-h em{font-style:normal;color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
-.vup-bar{height:8px;border-radius:5px;background:rgba(0,0,0,.08);margin:10px 0 8px;overflow:hidden}
-.vup-bar i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#12a06a,#0b6b4c);transition:width .3s}
-.vup-run.posting .vup-bar i{background:linear-gradient(90deg,#30d158,#12a06a)}
-.vup-st{font-size:13px;color:var(--muted);line-height:1.7}
-.vup-run.ok{background:var(--green-soft,#e3f9e9)} .vup-run.ok .vup-st{color:var(--green,#1a7f37);font-weight:750;font-size:14.5px}
-.vup-run.bad{background:var(--red-soft,#fde8e8)} .vup-run.bad .vup-st{color:var(--red,#d70015);font-weight:700}
-.vup-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.vup-acts button,.vup-acts a{border:0;border-radius:12px;padding:9px 14px;font:inherit;font-size:14px;font-weight:750;cursor:pointer;
-  background:rgba(0,0,0,.06);color:inherit;text-decoration:none}
-.vup-acts .pri{background:var(--accent);color:#fff}
-.vup.off{padding:12px 14px;font-size:14px;line-height:1.8;color:var(--muted)} .vup.off b{display:block;color:var(--text,#111);font-size:15px}
 .scnbox{background:var(--bg);border-radius:16px;padding:12px 14px;margin-bottom:14px;font-size:15px}
 .scnbox small{display:block;color:var(--muted);font-weight:700;font-size:12.5px;margin-bottom:4px}
 .scnbox .hk{font-weight:750;font-size:16px;margin-bottom:4px}
@@ -637,166 +614,16 @@ function scnBox(s) {
 const clock = t => { t = Math.max(0, Math.floor(+t || 0)); return fa(Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0")); };
 function videoBox(v) {
   const st = {approved: "تأیید کارفرما ✓", sent: "منتظر نظر کارفرما", changes: "اصلاحیه کارفرما"}[v.state] || "";
-  const ar = v.w && v.h ? `${v.w}/${v.h}` : "9/16";
-  const jump = r => r.t != null ? `<button class="tjump" data-act="vjump" data-t="${r.t}">⏱ ${clock(r.t)}</button> ` : "";
+  const jump = r => r.t != null ? `⏱ ${clock(r.t)} ` : "";
   const old = (v.reqs || []).filter(r => r.done).slice(-2).reverse();
   return `<div class="vbox"><small>ویدیو${v.v > 1 ? " · نسخه " + fa(v.v) : ""} · ${st}</small>
-    <div class="vplay" style="--ar:${ar}">${v.archived ? `<div class="off">تأیید شد ✓ — نسخه نهایی در گروه تلگرامه.${v.tg ? ` <a href="${esc(v.tg)}" target="_blank" rel="noopener">دیدن در تلگرام</a>` : ""}</div>` : v.playable ? `<video id="vd" controls playsinline preload="metadata" ${v.poster ? `poster="${esc(v.poster)}"` : ""} src="${esc(v.src)}"></video>`
-      : `<div class="off">${v.pending ? "فایل بزرگه؛ با دکمه «📤 گذاشتن فایل» زیر پیام ربات در گروه، همین فایل رو یک بار بذار." : "بیشتر از ۲۰ مگه و پخش نمی‌شه؛ با دکمه «📤» زیر پیام ربات بگذارش یا خروجی سبک‌تر بفرست."}</div>`}</div>
+    <div class="vplay tg"><div>🎬 نسخه ${fa(v.v)} در گروه تلگرامه.${v.tg ? ` <a href="${esc(v.tg)}" target="_blank" rel="noopener">دیدن در تلگرام</a>` : ""}</div></div>
     ${v.req ? `<div class="vreq"><b>اصلاحیه کارفرما</b>${jump(v.req)}${v.req.note ? `«${esc(v.req.note)}»` : ""}${vPlay(v.req.voice)}<small>${esc(v.req.by)}، ${hhmm(v.req.at)}</small></div>` : ""}
-    ${v.state === "changes" && !RO ? `<div class="hint">نسخه اصلاح‌شده رو با «گذاشتن نسخه ${fa((v.v || 1) + 1)}» همین پایین بذار؛ ربات اون رو زیر اصلاحیه کارفرما در گروه می‌ذاره.</div>` : ""}
+    ${v.state === "changes" && !RO ? `<div class="hint">نسخه اصلاح‌شده رو در تاپیک خودت در گروه داخلی بفرست؛ ربات اون رو زیر اصلاحیه کارفرما در گروه می‌ذاره.</div>` : ""}
     ${old.map(r => `<div class="vreq old"><b>اصلاحیه نسخه ${fa(r.v)} · انجام شد</b>${r.t != null ? `⏱ ${clock(r.t)} ` : ""}${r.note ? `«${esc(r.note)}»` : ""}${vPlay(r.voice)}</div>`).join("")}</div>`;
 }
-/* ---- «گذاشتن ویدیو»: upload in Ritm → the bot posts this very file (original quality) in the client's group */
-const VUP_SVG = `<svg viewBox="0 0 24 24"><path d="M12 16V4M6.5 9.5 12 4l5.5 5.5M5 20h14"/></svg>`;
-let VUP = null;                                   // the one upload in flight: {k, pid, month, code, st, have, total, name, msg, tg, pct}
-let VUPS = null, VUP_LIST = [];                     // «آپلود ادیت»: per-project listing, and the flat contents of the open project
-const vupKey = x => `${x.pid}|${x.month}|${x.code}`;
-const mb = n => fa((n / 1048576).toFixed(n < 104857600 ? 1 : 0));
-async function vupsLoad() {
-  try { VUPS = await api("/vups"); } catch (err) { VUPS = {error: err.message}; }
-  if ((PAGE() || "").startsWith("vup") && !$("#sheet").classList.contains("on")) render();
-}
-const VST_FA = {approved: "تأیید شده ✓", sent: "منتظر نظر کارفرما", changes: "اصلاحیه"};
-function openVupSheet(x) {
-  const vs = (x.video && x.video.state) || "";
-  openSheet(`<h4>محتوای ${fa(x.clabel)}</h4><div class="p">${esc(x.project)}، ${esc(x.mlabel)}${x.title ? ` · «${esc(x.title)}»` : ""} · ${esc(x.type)} ${esc(x.wd)} ${esc(fa(x.nice))}</div>
-    ${vs ? `<div class="p">${vs === "approved" ? `نسخه ${fa(x.video.v)} تأیید شده؛ این آپلود نسخه ${fa(x.video.v + 1)} می‌سازه.` : `نسخه ${fa(x.video.v)}: ${VST_FA[vs] || vs}؛ این آپلود نسخه تازه می‌سازه.`}</div>` : ""}
-    ${vupHTML(x)}`);
-  $("#sheet")._vupx = x;
-}
-function vupHTML(x) {
-  if (RO || !x.vup || !x.code) return "";
-  if (x.vup === "nolink") return `<div class="vup off"><b>گذاشتن ویدیوی نهایی</b>نه گروه کارفرما وصل است نه آرشیو؛ به مدیر بگو یکیش رو وصل کنه.</div>`;
-  return `<div class="vup" id="vup" data-vk="${esc(vupKey(x))}">${vupInner(x)}</div>`;
-}
-function vupInner(x) {
-  const u = VUP && VUP.k === vupKey(x) ? VUP : null;
-  const archOnly = u ? !!u.arch : x.chat === false;
-  const nv = (x.video && x.video.v || 0) + 1;
-  if (!u) return `<button class="vup-go" data-act="vup">${`<span class="vup-ic">${VUP_SVG}</span>`}<span class="vup-tx"><b>${nv > 1 ? "گذاشتن نسخه " + fa(nv) : "گذاشتن ویدیوی نهایی"}</b>
-      <small>${archOnly ? "گروه کارفرما وصل نیست؛ فعلاً فقط در آرشیو تو می‌ره" : "همین فایل با کیفیت اصلی در گروه کارفرما می‌ره"}</small></span></button><input type="file" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" hidden>`;
-  const pct = u.st === "up" ? Math.floor(u.have * 100 / (u.total || 1)) : u.st === "posting" ? (u.pct || 0) : 100;
-  const st = vupStText(u, nv);
-  const acts = (u.st === "up" || u.st === "posting") ? `<div class="vup-acts"><button data-act="vup-stop">لغو</button></div>` :
-    u.st === "done" ? `<div class="vup-acts">${u.tg ? `<a href="${esc(u.tg)}" target="_blank" rel="noopener" class="pri">دیدن در گروه</a>` : ""}<button data-act="vup-clear">باشه</button></div>` :
-    u.st === "bad" ? `<div class="vup-acts"><button class="pri" data-act="vup-again">انتخاب دوباره</button><button data-act="vup-clear">بستن</button></div>` : "";
-  return `<div class="vup-run ${u.st === "done" ? "ok" : u.st === "bad" ? "bad" : u.st}"><div class="vup-h"><span>${esc(u.name)}</span><em>${u.st === "bad" || u.st === "done" ? "" : fa(pct) + "٪"}</em></div>
-    ${u.st === "bad" || u.st === "done" ? "" : `<div class="vup-bar"><i style="width:${pct}%"></i></div>`}<div class="vup-st">${st}</div>${acts}
-    ${u.st === "bad" ? `<input type="file" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" hidden>` : ""}</div>`;
-}
-function vupSpd(u) {
-  const v = u.spd || 0; if (v <= 0) return "";
-  return v >= 1048576 ? ` · ${fa((v / 1048576).toFixed(1))} مگ/ث` : ` · ${fa(Math.round(v / 1024))} کیلو/ث`;
-}
-function vupElapsed(u) {
-  if (!u.t0) return "";
-  const s = Math.max(0, Math.floor((Date.now() - u.t0) / 1000));
-  return ` · ${fa(Math.floor(s / 60))}:${fa(String(s % 60).padStart(2, "0"))}`;
-}
-function vupStText(u, nv) {
-  const ao = !!u.arch;
-  return u.st === "up" ? `${mb(u.have)} از ${mb(u.total)} مگابایت${vupSpd(u)}${u.msg ? " · " + esc(u.msg) : ""}` :
-    u.st === "posting" ? `در حال گذاشتن در ${ao ? "آرشیو" : "گروه کارفرما"}…${u.pct ? ` ${fa(u.pct)}٪` : ""}${vupElapsed(u)}` :
-    u.st === "done" ? `✓ نسخه ${fa(u.v || nv)} در ${ao ? "آرشیو" : "گروه کارفرما"} گذاشته شد` : esc(u.msg || "نشد");
-}
-function vupPaint() {
-  const box = $("#vup");
-  if (!box || !VUP || box.dataset.vk !== VUP.k) return;
-  const x = vupTarget(); box.innerHTML = vupInner(x || {pid: VUP.pid, month: VUP.month, code: VUP.code});
-}
-function vupProg() {   // progress ticks only touch the numbers: rebuilding the box here kills لغو under the finger
-  const box = $("#vup"); if (!box || !VUP) return;
-  const u = VUP, pct = u.st === "up" ? Math.floor(u.have * 100 / (u.total || 1)) : u.pct || 0;
-  const bar = box.querySelector(".vup-bar i"); if (bar) bar.style.width = pct + "%";
-  const em = box.querySelector(".vup-h em"); if (em) em.textContent = fa(pct) + "٪";
-  const st = box.querySelector(".vup-st"); if (st) st.innerHTML = vupStText(u, 0);
-}
-function vupTarget() {
-  const x = $("#sheet")._vupx;
-  if (!x) return null;
-  if (x.kind === "video") return (D.revisions || []).find(r => r.kind === "video" && vupKey(r) === vupKey(x)) || x;
-  return find(ekey(x)) || x;
-}
-function vupStop() {
-  const u = VUP; if (!u || (u.st !== "up" && u.st !== "posting")) return;
-  u.stop = true;
-  if (u.ctl) { try { u.ctl.abort(); } catch (_) {} }
-  if (u.key) fetch(`/api/up/${u.key}/cancel`, {method: "POST"}).catch(() => {});
-  toast("لغو شد");
-}
-async function vupSend(x, file) {
-  if (VUP && (VUP.st === "up" || VUP.st === "posting")) { toast("یک ویدیو در حال رفتنه؛ صبر کن تمام بشه."); return; }
-  VUP = {k: vupKey(x), pid: x.pid, month: x.month, code: x.code, st: "up", have: 0, total: file.size, name: file.name, msg: "", stop: false, arch: x.chat === false};
-  const u = VUP; vupPaint();
-  const bad = m => { u.st = "bad"; u.msg = m; vupPaint(); };
-  if (!/\.(mp4|mov|m4v)$/i.test(file.name) && !/^video\/(mp4|quicktime)/.test(file.type)) return bad("فقط MP4 یا MOV؛ خروجی MP4 بگیر.");
-  let j;
-  try { j = await api("/vup", {pid: x.pid, month: x.month, code: x.code}); } catch (err) { return bad(err.message); }
-  if (file.size > j.max) return bad(`این فایل بیشتر از ${fa("1.5")} گیگابایته؛ خروجی سبک‌تر بگیر.`);
-  if (file.size > j.bot_max && !j.big_ok) return bad(`این ویدیو ${fa(Math.round(file.size / 1048576))} مگابایته. ربات بدون «ویدیوهای بزرگ» فقط تا ۵۰ مگ می‌فرستد؛ خروجی سبک‌تر بگیر، یا مدیر یک بار «ویدیوهای بزرگ» رو در تنظیمات ← تلگرام روشن کنه.`);
-  u.key = j.key;
-  let have = 0, fails = 0;
-  while (have < file.size) {
-    if (u.stop) { VUP = null; vupPaint2(x); return; }
-    let cto = null;
-    try {
-      u.ctl = new AbortController();
-      cto = setTimeout(() => { try { u.ctl.abort(); } catch (_) {} }, 60000);
-      const r = await fetch(`/api/up/${j.key}/chunk?offset=${have}`, {method: "PUT", signal: u.ctl.signal, body: file.slice(have, Math.min(file.size, have + j.chunk)), headers: {"Content-Type": "application/octet-stream"}});
-      clearTimeout(cto); u.ctl = null;
-      const k = await r.json().catch(() => ({}));
-      if (r.status === 409 && typeof k.have === "number") { have = Math.min(k.have, file.size); continue; }
-      if (!r.ok) { if (r.status < 500 && r.status !== 429) return bad(k.error || "نشد"); throw new Error(k.error || "خطا"); }
-      have = k.have; fails = 0; u.msg = "";
-    } catch (err) {
-      clearTimeout(cto);
-      if (u.stop) { VUP = null; vupPaint2(x); return; }
-      if (++fails > 60) return bad("نشد؛ اگه وی‌پی‌ان خاموشه روشن کن و دوباره انتخاب کن.");
-      u.msg = fails >= 6 ? "پیش نمی‌ره؛ اگه وی‌پی‌ان خاموشه روشنش کن" : "اینترنت قطع شد؛ دوباره تلاش…";
-      vupProg();
-      await new Promise(r => setTimeout(r, Math.min(15000, 1000 * fails)));
-    }
-    u.have = have;
-    const now = Date.now();
-    if (u._t && now > u._t) { const v = (have - u._h) * 1000 / (now - u._t); u.spd = u.spd == null ? v : u.spd * 0.7 + v * 0.3; }
-    u._t = now; u._h = have;
-    vupProg();
-  }
-  u.st = "posting"; u.pct = 0; u.t0 = Date.now(); vupPaint();
-  try {
-    const dctl = new AbortController();
-    const dtimer = setTimeout(() => { try { dctl.abort(); } catch (_) {} }, 30000);
-    const r = await fetch(`/api/up/${j.key}/done`, {method: "POST", signal: dctl.signal, headers: {"Content-Type": "application/json"}, body: "{}"});
-    clearTimeout(dtimer);
-    const k = await r.json().catch(() => ({}));
-    if (!r.ok) return bad(k.error || "ثبت نشد");
-  } catch (err) { return bad("ارتباط قطع شد؛ دوباره امتحان کن."); }
-  for (let i = 0; i < 3600; i++) {                 // the bot's own upload to Telegram: a few seconds, or minutes for a big file
-    await new Promise(r => setTimeout(r, i < 10 ? 1200 : 2500));
-    if (u.stop || VUP !== u) { VUP = null; const xt = vupTarget(); if (xt) vupPaint2(xt); return; }
-    let k;
-    const pctl = new AbortController();
-    const ptimer = setTimeout(() => { try { pctl.abort(); } catch (_) {} }, 25000);
-    try { k = await (await fetch(`/api/up/${j.key}`, {cache: "no-store", signal: pctl.signal})).json(); } catch (_) { clearTimeout(ptimer); continue; }
-    clearTimeout(ptimer);
-    if (k.state === "done") { VUPS = null; u.st = "done"; u.tg = k.tg; u.v = k.v; buzz && buzz(); vupPaint(); load(true); return; }
-    if (k.state === "error") return bad(k.err || "گذاشتن در گروه نشد.");
-    if (k.pct !== u.pct) { u.pct = k.pct; vupProg(); }
-  }
-}
-function vupPaint2(x) { const box = $("#vup"); if (box) box.innerHTML = vupInner(x); }
-function vupPick(x) {
-  const inp = $("#vup input[type=file]"); if (!inp) return;
-  inp.onchange = () => { const f = inp.files && inp.files[0]; if (f) vupSend(x, f); };
-  inp.click();
-}
-addEventListener("beforeunload", e => { if (VUP && VUP.st === "up") { e.preventDefault(); e.returnValue = ""; } });
 function openVideoRev(x) {
-  openSheet(`<h4>${x.team ? "نکته تیم روی ویدیو" : "اصلاحیه ویدیو"}</h4><div class="p">${esc(x.project)}، محتوای ${fa(x.code||x.n)}${x.title ? ` «${esc(x.title)}»` : ""}</div>${x.video ? videoBox(x.video) : ""}${vupHTML(x)}`);
-  $("#sheet")._vupx = x;
-  const vd = $("#vd");
-  if (vd && x.t != null) vd.addEventListener("loadedmetadata", () => { vd.currentTime = x.t; }, {once: true});
+  openSheet(`<h4>${x.team ? "نکته تیم روی ویدیو" : "اصلاحیه ویدیو"}</h4><div class="p">${esc(x.project)}، محتوای ${fa(x.code||x.n)}${x.title ? ` «${esc(x.title)}»` : ""}</div>${x.video ? videoBox(x.video) : ""}`);
 }
 const isScn = e => !!(e.contents && e.contents.length && /\.scen\d/.test(e.key));
 const studioUrl = (x, code) => (RO ? `/studio/${x.pid}/${x.month}/${x.key}` : `/me/${TOKEN}/s/${x.pid}/${x.month}/${x.key}`) + (code ? "?c=" + code : "");
@@ -1054,29 +881,6 @@ function pageHTML(p, X) {
     return head("تازه برای تو", n.length ? "کار تازه‌ای که بهت دادن یا جابه‌جا شد، یا پیام تازه توی «روند»" : "چیز تازه‌ای نیست ✓")
       + listCard(n, "چیز تازه‌ای نیست ✓");
   }
-  if (p === "vup") {
-    if (!VUPS) { vupsLoad(); return head("آپلود ادیت", "دارم پروژه‌هات رو میارم…") + `<div class="card calm">…</div>`; }
-    if (VUPS.error) return head("آپلود ادیت", "") + `<div class="card calm">${esc(VUPS.error)}</div>`;
-    const ps = VUPS.projects || [];
-    const n = ps.reduce((a, g) => a + g.months.reduce((x, m) => x + m.contents.length, 0), 0);
-    return head("آپلود ادیت", ps.length ? `${fa(ps.length)} پروژه، ${fa(n)} محتوا؛ انتخاب کن و ویدیوی نهایی رو بذار` : "فعلاً پروژه‌ای برای آپلود نیست")
-      + (ps.length ? ps.map(g => { const c = g.months.reduce((x, m) => x + m.contents.length, 0);
-          return `<button class="m41-sec m41-sh" data-act="pg" data-p="vup:${esc(g.pid)}"><span class="ic">📁</span><span class="tx"><b>${esc(g.name)}</b><small>${fa(g.months.length)} ماه زنده، ${fa(c)} محتوا${g.chat ? "" : VUPS.arch ? " · فقط آرشیو" : " · گروه وصل نیست"}</small></span><span class="chev">‹</span></button>`; }).join("") : `<div class="card calm">فعلاً پروژه‌ای برای آپلود نیست.</div>`);
-  }
-  if (p.startsWith("vup:")) {
-    if (!VUPS) { vupsLoad(); return head("آپلود ادیت", "دارم محتواها رو میارم…") + `<div class="card calm">…</div>`; }
-    const g = (VUPS.projects || []).find(x => x.pid === p.slice(4));
-    if (VUPS.error || !g) return head("آپلود ادیت", "") + `<div class="card calm">${VUPS.error ? esc(VUPS.error) : "این پروژه دیگه کاری برای آپلود نداره."}</div>`;
-    VUP_LIST = [];
-    const rows = g.months.map(m => `<div class="m41-h2">${esc(fa(m.label))} <span class="n">${fa(m.contents.length)}</span></div>` + m.contents.map(c => {
-      const i = VUP_LIST.push({pid: g.pid, month: m.month, code: c.code, clabel: c.clabel, title: c.title, type: c.type, wd: c.wd, nice: c.nice,
-        project: g.name, mlabel: m.label, vup: (g.chat || VUPS.arch) ? "ok" : "nolink", chat: !!g.chat,
-        video: {v: c.video.v, state: c.video.state}}) - 1;
-      const vs = c.video.state;
-      const tag = !vs ? `<span class="tag">بدون ویدیو</span>` : vs === "approved" ? `<span class="tag green">تأیید شده ✓</span>` : vs === "changes" ? `<span class="tag orange">اصلاحیه</span>` : `<span class="tag">نسخه ${fa(c.video.v)} رفت</span>`;
-      return `<button class="m41-sec m41-sh" data-act="vup-open" data-i="${i}"><span class="ic">🎬</span><span class="tx"><b>محتوای ${fa(c.clabel)}${c.title ? ` «${esc(c.title)}»` : ""}</b><small>${esc(c.type)} · ${esc(c.wd)} ${esc(fa(c.nice))}</small></span>${tag}<span class="chev">‹</span></button>`; }).join("")).join("");
-    return head(g.name, `${fa(g.months.length)} ماه زنده؛ روی هر محتوا بزن و ویدیوش رو بذار`) + rows;
-  }
   if (p === "today") {
     const t = X.today.slice().sort(sortEv);
     return head("کارهای امروز", t.length ? `${fa(X.todayOpen)} کار مونده، ${fa(t.length - X.todayOpen)} تا انجام شد` : "امروز کاری با تو نیست")
@@ -1146,7 +950,6 @@ function render() {
     const nw = freshEv();                                   /* round 42: something new for you is visible from home */
     if (nw.length) h += tileHTML("new", "new", "✨", "تازه برای تو", nw.slice(0, 2).map(e => esc(e.label)).join("، ") + (nw.length > 2 ? "…" : ""), fa(nw.length));
     h += tileHTML("next", "next", "🗓", "روزهای بعد", next.length ? `${fa(next.length)} کار تا یه هفته دیگه، اولیش ${esc(next[0].rel)}` : "تا یه هفته دیگه کاری نیست", "");
-    if (D.can_vup) h += tileHTML("vup", "up", "📤", "آپلود ادیت", "انتخاب پروژه و گذاشتن ویدیوی نهایی", "");
     h += tileHTML("fl", "fls", "🔎", "فیلتر و جستجو", "انجام شده یا نه، پروژه، نوع کار…", "");
     h += `</div>`;
     const pjs = D.projects || [];
@@ -1289,7 +1092,6 @@ function openTask(e, focus) {
   if (e.ctitle) h += `<div class="idea"><small>ایده محتوا</small>«${esc(e.ctitle)}»</div>`;
   if (e.delay && !e.done) h += `<div class="idea" style="background:var(--orange-soft)"><small>گزارش عقب‌افتادن</small>${e.delay.days ? fa(e.delay.days) + " روز عقب، " : ""}${esc(e.delay.reason || "")}</div>`;
   if (e.video) h += videoBox(e.video);
-  h += vupHTML(e);
   if (isScn(e)) h += studioCard(e);
   else if (isRec(e)) h += shootCard(e);
   else if (e.scenario) h += scnBox(e.scenario);
@@ -1778,11 +1580,6 @@ document.addEventListener("click", async ev => {
   if (act === "studio") { const e = se(); if (e) openStudio(e); }
   else if (act === "shoot") { const e = find(a.dataset.k); if (e) openShoot(e); }
   else if (act === "rev") { const x = (D.revisions || [])[+a.dataset.i]; if (x) x.kind === "video" ? openVideoRev(x) : openStudio(x, x.code); }
-  else if (act === "vup-open") { const x = VUP_LIST[+a.dataset.i]; if (x) openVupSheet(x); }
-  else if (act === "vup" || act === "vup-again") { const x = vupTarget(); if (x) vupPick(x); }
-  else if (act === "vup-stop") { vupStop(); }
-  else if (act === "vup-clear") { VUP = null; const x = vupTarget(); if (x) vupPaint2(x); }
-  else if (act === "vjump") { const vd = $("#vd"); if (vd) { vd.currentTime = +a.dataset.t; vd.play().catch(() => {}); } }
   else if (act === "all-late") { showAllLate = true; render(); }
   else if (act === "day") { openDays.add(a.dataset.d); render(); }
   else if (act === "done-note") { const e = se(); const n = $("#noteText").value.trim(); closeSheet(); tick(e, true, n); }

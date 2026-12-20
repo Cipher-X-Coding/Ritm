@@ -19,14 +19,12 @@ _VENDOR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor")
 if os.path.isdir(_VENDOR):
     sys.path.insert(0, _VENDOR)
 
-from flask import Flask, Response, jsonify, request, send_from_directory, abort, send_file
+from flask import Flask, jsonify, request, send_from_directory, abort, send_file
 
 import engine
-import vmeta
 from engine import PlanError, parse_jdate, fmt, date_info
 import agenda
 import notifier
-import tgvideo
 import telegram_bot as tg
 import voice
 import og
@@ -35,7 +33,6 @@ import reflow
 import remote
 import texts
 import webpush
-import tgapp
 from texts import t as T
 
 
@@ -156,7 +153,6 @@ def public_settings(st):
     out["telegram"]["bot"] = INBOX_STATE.get("me", "") if out["telegram"]["effective"] else ""
     out["telegram"]["inbox"] = {"ok": INBOX["ok"], "error": INBOX["error"]}
     out["telegram"].pop("api_hash", None)
-    out["telegram"]["video"] = tgvideo.status(st)
     me = None
     try:
         me = _device_of_request()
@@ -410,6 +406,17 @@ def migrate(db):
     if not st.get("mig_cal_info"):
         st["mig_cal_info"] = datetime.now().isoformat(timespec="seconds")
         changed = True
+    if not st.get("mig_video_purge"):
+        try:
+            for _n in os.listdir(VIDEOS):
+                _pp = os.path.join(VIDEOS, _n)
+                if os.path.isfile(_pp):
+                    os.remove(_pp)
+        except OSError:
+            pass
+        INBOX_STATE.pop("uploads", None)
+        st["mig_video_purge"] = datetime.now().isoformat(timespec="seconds")
+        changed = True
     if changed:
         save(db)
 
@@ -456,7 +463,7 @@ LOGIN_FAILS = []     # timestamps of all failed logins (a cap across every addre
 DEVICE_COOKIE = "ritm_device"
 PAIR = {}            # code -> {"exp": t, "pin": "123456"}
 PIN_FAILS = {}       # ip -> [timestamps]
-PUBLIC = ("/pair", "/api/pulse", "/static/voice.js", "/static/chat.js", "/me/", "/api/me/", "/c/", "/api/c/", "/up/", "/api/up/", "/static/fonts/", "/static/icons/", "/manifest.webmanifest", "/sw.js", "/favicon.ico")
+PUBLIC = ("/pair", "/api/pulse", "/static/voice.js", "/static/chat.js", "/me/", "/api/me/", "/c/", "/api/c/", "/static/fonts/", "/static/icons/", "/manifest.webmanifest", "/sw.js", "/favicon.ico")
 
 
 def _is_local():
@@ -885,7 +892,7 @@ def _sec_headers(resp):
     if path.startswith("/brand/") or re.fullmatch(r"/api/c/[\w-]+/logo", path):
         h["Content-Security-Policy"] = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox"
     elif resp.mimetype == "text/html":
-        personal = path.startswith(("/me/", "/c/", "/up/", "/studio/", "/shoot/"))
+        personal = path.startswith(("/me/", "/c/", "/studio/", "/shoot/"))
         # the team opens its pages inside Telegram; Telegram's web version shows them in a frame
         frames = "'self' https://web.telegram.org https://*.telegram.org" if personal else "'self'"
         h["Content-Security-Policy"] = (
@@ -2314,10 +2321,6 @@ def auto_send_due():
     except Exception as e:  # noqa: BLE001
         print("tg backup:", type(e).__name__, e)
     try:
-        video_cleanup()
-    except Exception as e:  # noqa: BLE001
-        print("video cleanup:", type(e).__name__, e)
-    try:
         voice_cleanup()
     except Exception as e:  # noqa: BLE001
         print("voice cleanup:", type(e).__name__, e)
@@ -2333,10 +2336,6 @@ def auto_send_due():
         scenario_news()
     except Exception as e:  # noqa: BLE001
         print("scenario news:", type(e).__name__, e)
-    try:
-        video_backfill()
-    except Exception as e:  # noqa: BLE001
-        print("video backfill:", type(e).__name__, e)
 
 
 def client_change_news(now=None, settle=600):
@@ -3502,8 +3501,6 @@ def _me_payload(db, mem, days_ahead=7, all_done=True):
     since = _mem_since(db, mem, ts)
     hi = fmt(today + timedelta(days=days_ahead))
     out = []
-    can_up = _can_vup(mem)
-    arch_up = bool(_arch_of(mem))
     proj = {}                                       # per project: this person's tasks in its live months → the progress bars
     win_lo, win_hi = fmt(today - timedelta(days=40)), fmt(today + timedelta(days=40))
     for e in agenda.all_events(db):
@@ -3557,12 +3554,9 @@ def _me_payload(db, mem, days_ahead=7, all_done=True):
         if e.get("code") and re.match(r"(edit|send|pub)\.\d+$", str(e["key"])):
             p = _proj(db, e["pid"])
             m = next((x for x in p["months"] if x["month"] == e["month"]), None)
-            vv = _video_view(db["settings"], ((m or {}).get("videos") or {}).get(e["code"]),
-                             f"/api/me/{mem['me_token']}/video/{e['pid']}/{e['month']}/{e['code']}")
+            vv = _video_view(((m or {}).get("videos") or {}).get(e["code"]))
             if vv:
                 out[-1]["video"] = vv
-            if can_up and re.match(r"(edit|send)\.", str(e["key"])) and m:
-                out[-1]["vup"] = "ok" if (p.get("telegram") or {}).get("chat_id") or arch_up else "nolink"
                 out[-1]["chat"] = bool((p.get("telegram") or {}).get("chat_id"))
     reps = [r for r in db["settings"].get("reports") or [] if r.get("mid") == mem["id"]][:14]
     mname = _mgr_name(db)
@@ -3574,7 +3568,7 @@ def _me_payload(db, mem, days_ahead=7, all_done=True):
     projects = sorted(proj.values(), key=lambda g: (g["pid"] == agenda.IN_PID, -g["late"], g["next"] or "9", g["name"]))
     return {"member": {"id": mem["id"], "name": mem["name"], "roles": mem.get("roles") or [], "title": _clean_title(mem.get("chat_title")),
                        "photo": to_int(mem.get("photo"), 0), "since": mem.get("since") or "", "boss": _is_boss(db, mem)},
-            "support": _is_sup(mem) or _is_boss(db, mem), "projects": projects, "since": since, "can_vup": can_up,
+            "support": _is_sup(mem) or _is_boss(db, mem), "projects": projects, "since": since,
             "days": [{"d": fmt(today + timedelta(days=i)), "wd": engine.wd(today + timedelta(days=i)), "nice": agenda.nice(today + timedelta(days=i)),
                       "fri": engine.is_friday(today + timedelta(days=i))} for i in range(0, 62)],
             "revisions": _scn_revisions_for(db, mem) + _video_revisions_for(db, mem), "today": ts, "today_label": f"{engine.wd(today)} {agenda.nice(today)}", "events": out, "reports": reps,
@@ -4517,8 +4511,7 @@ def _client_payload(db, p):
                                  "type": "اسلاید" if e["ctype"] == "اسلاید" else "ریل", "title": e.get("ctitle") or "",
                                  "published": bool(e["done"]) or e["date"] < since, "link": link,
                                  "scenario": _scn_view((m.get("scenarios") or {}).get(e["code"]), client=True),
-                                 "video": _video_view(db["settings"], (m.get("videos") or {}).get(e["code"]),
-                                                      f"/api/c/{p['client_token']}/video/{m['month']}/{e['code']}", client=True),
+                                 "video": _video_view((m.get("videos") or {}).get(e["code"]), client=True),
                                  "comments": [{k: c.get(k) for k in ("by", "at", "text")}
                                               for c in (m.get("client_comments") or {}).get(e["code"], [])][-10:]})
             else:
@@ -6171,10 +6164,8 @@ def shoot_mark(pid, month, key):
     return _shoot_mark(None, pid, month, key)
 
 
-# ----------------------------------------------------------------- videos: the edit lives in the project's Telegram group, plays in Ritm
-tgvideo.SESSION_PATH = os.path.join(DATA_DIR, "data", "tg_video.session")
+# ----------------------------------------------------------------- videos: the edit lives in Telegram; Ritm only points at it
 _LATIN = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
-VIDEO_SAFE = ("video/mp4", "video/webm")
 
 
 def _video_file(msg):
@@ -6193,74 +6184,7 @@ def _video_file(msg):
            "fuid": v.get("file_unique_id", ""), "size": int(v.get("file_size") or 0), "mime": mime,
            "dur": int(v.get("duration") or 0), "w": int(v.get("width") or 0), "h": int(v.get("height") or 0),
            "thumb": th.get("file_id", ""), "name": name[:120], "as": kind}
-    if out["size"] > tgvideo.BOTAPI_MAX:
-        alt = tgvideo.pick_quality(v.get("qualities"))
-        if alt:
-            out["alt"] = alt
     return out
-
-
-# A big video's lighter qualities are sometimes made by Telegram a little after the message arrives. Forwarding the
-# message (silently, to the manager's own chat, deleted at once) returns it again — now with its qualities.
-_ALT_TRIED = {}
-
-
-def _iso_ts(s):
-    try:
-        return datetime.fromisoformat(str(s)).timestamp()
-    except (TypeError, ValueError):
-        return 0
-
-
-def video_fetch_alt(settings, f):
-    chat = _mgr_chat(settings)
-    cfg = tg.config(settings)
-    if not chat or not cfg["token"] or not f.get("chat") or not f.get("msg"):
-        return None
-    try:
-        r = tg.call(cfg, "forwardMessage", {"chat_id": chat, "from_chat_id": f["chat"], "message_id": f["msg"],
-                                            "disable_notification": True}, timeout=20)
-    except tg.TgError as e:
-        print("video alt:", e)
-        return None
-    try:
-        if r.get("message_id"):
-            tg.call(cfg, "deleteMessage", {"chat_id": chat, "message_id": r["message_id"]}, timeout=15)
-    except tg.TgError:
-        pass
-    return tgvideo.pick_quality((r.get("video") or {}).get("qualities"))
-
-
-def _store_alt(pid, month, code, msg_id, alt):
-    with _lock:
-        db = load()
-        v = _video_of(_proj(db, pid), month, code)
-        if v and v.get("cur") and v["cur"].get("msg") == msg_id:
-            v["cur"]["alt"] = alt
-            save(db)
-            return True
-    return False
-
-
-def video_alt_later(pid, month, code, f, delays=(20, 90, 300, 900), on_fail=None):
-    """Background: try a few times over ~20 minutes to find a lighter quality for a big video."""
-    def run():
-        for d in delays:
-            time.sleep(d)
-            v = _video_of(_proj(load(), pid), month, code)
-            if not v or (v.get("cur") or {}).get("msg") != f["msg"]:
-                return                                   # replaced or unlinked meanwhile
-            if v["cur"].get("alt"):
-                return
-            if _local_ok(v["cur"]):
-                return                                   # the editor uploaded it meanwhile
-            alt = video_fetch_alt(load()["settings"], f)
-            if alt and _store_alt(pid, month, code, f["msg"], alt):
-                video_fetch_local(pid, month, code, {**f, "alt": alt})
-                return
-        if on_fail:
-            on_fail()
-    threading.Thread(target=run, daemon=True, name="video-alt").start()
 
 
 def _projects_in_chat(db, chat_id, thread):
@@ -6417,33 +6341,6 @@ def video_unlink(chat_id, msg_id):
         return p["id"], m["month"], code
 
 
-def _video_warn(settings, f):
-    w = []
-    if f["mime"] not in VIDEO_SAFE or f["name"].lower().endswith((".mov", ".mkv")):
-        w.append(T("vid.w_mp4"))
-    if not tgvideo.playable(settings, f["size"], f.get("alt")):
-        if f.get("as") == "file":
-            w.append(T("vid.w_file"))
-        elif not _mgr_chat(settings):          # nobody to ask Telegram again later → say it now, in the same message
-            w.append(T("vid.w_big"))
-    return w
-
-
-BIG_AS_FILE = ("⚠️ این ویدیو به‌صورت «فایل» فرستاده شده و بیشتر از ۲۰ مگابایته، پس در ریتم پخش نمی‌شه. "
-               "لطفاً همین رو دوباره به‌صورت «ویدیو» بفرستین (نه فایل)؛ تلگرام خودش یک نسخه سبک‌تر می‌سازد و همون در ریتم پخش می‌شه.")
-BIG_NO_ALT = ("⚠️ این ویدیو بیشتر از ۲۰ مگابایته و تلگرام نسخه سبک‌تری از اون نساخت، پس در ریتم پخش نمی‌شه. "
-              "لطفاً خروجی سبک‌تر بفرستین (مثلاً 720p یا بیت‌ریت کمتر، زیر ۲۰ مگ).")
-
-
-# ---- edits live on the server until the client approves them; then only the Telegram message remains
-def _vpath(name):
-    return os.path.join(VIDEOS, os.path.basename(name or "x"))
-
-
-def _local_ok(f):
-    return bool(f and f.get("local") and os.path.isfile(_vpath(f["local"])))
-
-
 def tg_msg_link(f):
     """t.me link of the video's message (supergroups only; the viewer must be a member of the group)."""
     chat, msg = str((f or {}).get("chat") or ""), (f or {}).get("msg")
@@ -6452,630 +6349,14 @@ def tg_msg_link(f):
     return f"https://t.me/c/{chat[4:]}/{msg}"
 
 
-def _set_local(pid, month, code, msg_id, name, size):
-    """Attach a file in VIDEOS to the content's current version. False (and the file is removed) if it no longer fits."""
-    with _lock:
-        db = load()
-        v = _video_of(_proj(db, pid), month, code)
-        if v and v.get("cur") and v["cur"].get("msg") == msg_id and v.get("state") != "approved":
-            old = v["cur"].get("local")
-            v["cur"].update(local=os.path.basename(name), lsize=int(size), lat=datetime.now().isoformat(timespec="seconds"))
-            save(db)
-            if old and old != os.path.basename(name):
-                try:
-                    os.remove(_vpath(old))
-                except OSError:
-                    pass
-            return True
-    try:
-        os.remove(_vpath(name))
-    except OSError:
-        pass
-    return False
-
-
-_FETCHING = set()
-_fetch_lock = threading.Lock()
-
-
-def video_fetch_local(pid, month, code, f):
-    """Copy the edit from Telegram to the server, by itself — nobody uploads anything. Up to 20 MB through the bot;
-    bigger ones in full quality through the bot's MTProto login (settings → ویدیو), else Telegram's lighter copy."""
-    with _fetch_lock:
-        k = f"{pid}|{month}|{code}|{f.get('msg')}"
-        if k in _FETCHING:
-            return False
-        _FETCHING.add(k)
-    try:
-        return _video_fetch(pid, month, code, f)
-    finally:
-        with _fetch_lock:
-            _FETCHING.discard(k)
-
-
-def _video_fetch(pid, month, code, f):
-    settings = load()["settings"]
-    size = int(f.get("size") or 0)
-    mt = False
-    if 0 < size <= tgvideo.BOTAPI_MAX:
-        fid = f["fid"]
-    elif size > 0 and f.get("chat") and f.get("msg") and tgvideo.mt_ready(settings):
-        fid, mt = None, True
-    elif (f.get("alt") or {}).get("fid"):
-        fid, size = f["alt"]["fid"], int(f["alt"]["size"])
-    else:
-        return False
-    os.makedirs(VIDEOS, exist_ok=True)
-    try:
-        if shutil.disk_usage(VIDEOS).free < size + 300 * 1024 ** 2:   # never fill the disk: 300 MB stays free
-            print("video copy: not enough disk space")
-            return False
-    except OSError:
-        pass
-    name = f"{pid}-{month}-{code}-{f.get('msg')}.mp4"
-    tmp = _vpath(name) + ".part"
-    try:
-        with open(tmp, "wb") as out:
-            if mt:
-                try:
-                    chunks = tgvideo._mt_chunks(tgvideo.mt_config(settings), f["chat"], f["msg"], 0, size - 1)
-                except tgvideo.VideoError:
-                    if not (f.get("alt") or {}).get("fid"):
-                        raise
-                    mt, fid, size = False, f["alt"]["fid"], int(f["alt"]["size"])
-            if not mt:
-                chunks = tgvideo._bot_chunks(tg.config(settings), fid, 0, size - 1)
-            for b in chunks:
-                out.write(b)
-        if os.path.getsize(tmp) < size:
-            raise tgvideo.VideoError("ناقص رسید")
-        os.replace(tmp, _vpath(name))
-    except (tgvideo.VideoError, OSError) as e:
-        print("video copy:", e)
-        try:
-            os.remove(tmp)
-        except OSError:
-            pass
-        return False
-    return _set_local(pid, month, code, f.get("msg"), name, size)
-
-
-def video_fetch_local_bg(pid, month, code, f):
-    threading.Thread(target=video_fetch_local, args=(pid, month, code, f), daemon=True, name="video-copy").start()
-
-
-_BACKFILL = {"at": 0.0}
-
-
-def video_backfill(force=False):
-    """Every waiting edit that has no server copy yet gets one (e.g. right after big videos were switched on,
-    or after a copy failed). One at a time, in the background; approved ones are left alone."""
-    if not force and time.time() - _BACKFILL["at"] < 1800:
-        return
-    _BACKFILL["at"] = time.time()
-    db = load()
-    todo = []
-    for p in db["projects"]:
-        for m in p["months"]:
-            for code, v in (m.get("videos") or {}).items():
-                cur = v.get("cur") or {}
-                if cur.get("msg") and v.get("state") != "approved" and not _local_ok(cur) \
-                        and (tgvideo.mt_ready(db["settings"]) or int(cur.get("size") or 0) <= tgvideo.BOTAPI_MAX
-                             or (cur.get("alt") or {}).get("fid")):
-                    todo.append((p["id"], m["month"], code, cur))
-    if todo:
-        threading.Thread(target=lambda: [video_fetch_local(*x) for x in todo[:30]], daemon=True, name="video-backfill").start()
-
-
-def video_cleanup():
-    """Approved → the server copy goes (the Telegram message stays). Replaced versions and strays go too."""
-    keep, dropped = set(), 0
-    with _lock:
-        db = load()
-        for p in db["projects"]:
-            for m in p["months"]:
-                for v in (m.get("videos") or {}).values():
-                    cur = v.get("cur") or {}
-                    for h in v.get("hist") or []:
-                        if h.get("local"):
-                            h.pop("local", None)
-                            dropped += 1
-                    if cur.get("local"):
-                        if v.get("state") == "approved":
-                            cur.pop("local", None)
-                            cur["dropped_at"] = datetime.now().isoformat(timespec="seconds")
-                            dropped += 1
-                        else:
-                            keep.add(cur["local"])
-        if dropped:
-            save(db)
-    removed = 0
-    if os.path.isdir(VIDEOS):
-        for n in os.listdir(VIDEOS):
-            full = os.path.join(VIDEOS, n)
-            if n in keep:
-                continue
-            if n.endswith(".part") and time.time() - os.path.getmtime(full) < 2 * 86400:
-                continue                                      # an upload or copy still in progress
-            try:
-                os.remove(full)
-                removed += 1
-            except OSError:
-                pass
-    return removed
-
-
-def video_cleanup_bg():
-    threading.Thread(target=lambda: video_cleanup(), daemon=True, name="video-clean").start()
-
-
-# ---- big edits: one button under the video → a tiny page where the editor drops the same file
-UPLOAD_MAX = 1536 * 1024 * 1024
-CHUNK_MAX = 8 * 1024 * 1024
-
-
-def upload_link(pid, month, code, f):
-    pub = SERVER_URL if SERVER else remote.public_url()
-    if not pub.startswith("https://"):
-        return ""
-    key = uuid.uuid4().hex[:10] + uuid.uuid4().hex[:14]
-    with _tg_lock:
-        ups = {k: u for k, u in (INBOX_STATE.get("uploads") or {}).items() if u.get("exp", 0) > time.time()}
-        ups[key] = {"pid": pid, "month": month, "code": code, "msg": f.get("msg"), "exp": time.time() + 7 * 86400}
-        INBOX_STATE["uploads"] = ups
-        _save_tg_state()
-    return f"{pub}/up/{key}"
-
-
-def _upload(key):
-    u = (INBOX_STATE.get("uploads") or {}).get(key)
-    if not u or u.get("exp", 0) < time.time() or not re.fullmatch(r"[0-9a-f]{24}", key):
-        abort(404)
-    return u
-
-
-def _upload_state(u):
-    db = load()
-    p = _proj(db, u["pid"])
-    v = _video_of(p, u["month"], u["code"])
-    if u.get("kind") == "new":                    # uploaded in Ritm first; the bot then posts it in the group
-        return p, v, u.get("st") or "wait"
-    cur = (v or {}).get("cur") or {}
-    if not v or cur.get("msg") != u["msg"]:
-        return p, v, "replaced"
-    if v.get("state") == "approved":
-        return p, v, "approved"
-    if _local_ok(cur):
-        return p, v, "done"
-    return p, v, "wait"
-
-
-@app.get("/up/<key>")
-def upload_page(key):
-    if not (INBOX_STATE.get("uploads") or {}).get(key):
-        return _notice("این لینک گذاشتن فایل دیگه معتبر نیست.<br>اگه هنوز لازمه، ویدیو رو دوباره در گروه بفرستین تا دکمه تازه بیاد.")
-    r = send_from_directory(app.static_folder, "up.html")
-    r.headers["Cache-Control"] = "no-store"
-    return r
-
-
-@app.get("/api/up/<key>")
-def upload_info(key):
-    u = _upload(key)
-    p, v, st = _upload_state(u)
-    m = next((x for x in (p or {"months": []})["months"] if x["month"] == u["month"]), None)
-    part = _vpath(f"up-{key}.part")
-    return jsonify({"project": (p or {}).get("name", ""), "code": engine.clabel(u["code"]), "v": (v or {}).get("v", 1),
-                    "title": ((m or {}).get("titles") or {}).get(u["code"], ""), "state": st,
-                    "have": os.path.getsize(part) if os.path.exists(part) else 0, "chunk": 1 * 1024 * 1024,
-                    "max": UPLOAD_MAX, "tg": tg_msg_link((v or {}).get("cur")) if u.get("kind") != "new" else
-                    tg_msg_link({"chat": u.get("chat"), "msg": u.get("msg")}),
-                    "kind": u.get("kind") or "", "err": u.get("err") or "", "pct": u.get("pct") or 0, "arch_err": u.get("arch_err") or ""})
-
-
-@app.post("/api/up/<key>/cancel")
-def upload_cancel(key):
-    u = _upload(key)
-    with _tg_lock:
-        u["cancel"] = True
-        _save_tg_state()
-    try:
-        os.remove(_vpath(f"up-{key}.part"))
-    except OSError:
-        pass
-    return jsonify({"ok": True})
-
-
-@app.put("/api/up/<key>/chunk")
-def upload_chunk(key):
-    u = _upload(key)
-    if _upload_state(u)[2] != "wait":
-        return jsonify({"error": "دیگه لازم نیست ✓"}), 409
-    off = to_int(request.args.get("offset"), -1)
-    data = request.get_data(cache=False)
-    if len(data) > CHUNK_MAX:
-        raise PlanError("تکه بزرگ‌تر از حده.")
-    os.makedirs(VIDEOS, exist_ok=True)
-    part = _vpath(f"up-{key}.part")
-    have = os.path.getsize(part) if os.path.exists(part) else 0
-    if off != have:
-        return jsonify({"have": have}), 409                   # resume from where the server really is
-    if have + len(data) > UPLOAD_MAX:
-        raise PlanError("فایل بزرگ‌تر از ۱.۵ گیگابایته.")
-    with open(part, "ab") as f:
-        f.write(data)
-    return jsonify({"have": have + len(data)})
-
-
-def _looks_like_video(path):
-    with open(path, "rb") as f:
-        head = f.read(16)
-    return head[4:8] in (b"ftyp", b"moov", b"mdat", b"wide", b"free") or head[:4] == b"\x1a\x45\xdf\xa3"
-
-
-@app.post("/api/up/<key>/done")
-def upload_done(key):
-    u = _upload(key)
-    if u.get("kind") == "new":
-        return _vup_done(key, u)
-    part = _vpath(f"up-{key}.part")
-    if not os.path.exists(part) or os.path.getsize(part) < 1024:
-        raise PlanError("فایلی نرسید؛ دوباره انتخاب کنین.")
-    if not _looks_like_video(part):
-        os.remove(part)
-        raise PlanError("این فایل ویدیو نیست (MP4 یا MOV بفرستین).")
-    size = os.path.getsize(part)
-    name = f"{u['pid']}-{u['month']}-{u['code']}-{u['msg']}-up.mp4"
-    os.replace(part, _vpath(name))
-    if not _set_local(u["pid"], u["month"], u["code"], u["msg"], name, size):
-        return jsonify({"state": _upload_state(u)[2]})
-    return jsonify({"state": "done", "mb": round(size / 1048576, 1)})
-
-
-# ---- round 39: the editor uploads the edit in Ritm; the bot posts that very file (original quality) in the group
-BOT_UP_MAX = 49 * 1024 * 1024          # Bot API sendVideo stops at 50 MB; above that the bot's own MTProto login sends it
-
-
-def _prune_upload_parts():
-    """Incomplete uploads abandoned mid-way (crashed browser, killed app): their .part files would sit
-    on the disk forever and eventually choke new uploads. Anything untouched for 3 days goes."""
-    try:
-        now = time.time()
-        for n in os.listdir(VIDEOS):
-            if n.startswith("up-") and n.endswith(".part"):
-                pp = _vpath(n)
-                if now - os.path.getmtime(pp) > 3 * 86400:
-                    os.remove(pp)
-    except OSError:
-        pass
-
-
-def _vup_new(db, pid, month, code, who, mid=""):
-    _prune_upload_parts()
-    p = _proj(db, pid)
-    m = next((x for x in (p or {"months": []})["months"] if x["month"] == month), None)
-    if not p or not m or not any(e["kind"] == "publish" and e["code"] == code for e in agenda.month_events(db, p, m)):
-        raise PlanError("این محتوا در برنامه پیدا نشد.")
-    v = (m.get("videos") or {}).get(code) or {}
-    st = db["settings"]
-    mem = next((x for x in st.get("team") or [] if x.get("id") == mid), None)
-    arch = _arch_of(mem)
-    if not (p.get("telegram") or {}).get("chat_id") and not arch:
-        raise PlanError("این پروژه هنوز به گروه تلگرام کارفرما وصل نیست؛ به مدیر بگو وصلش کنه." if not mid else
-                        "نه گروه کارفرما وصل است نه گروه آرشیو شما؛ به مدیر بگو یکیش رو وصل کنه.")
-    if not tg.config(st)["token"]:
-        raise PlanError("ربات تلگرام هنوز تنظیم نشده.")
-    key = uuid.uuid4().hex[:10] + uuid.uuid4().hex[:14]
-    with _tg_lock:
-        ups = {k: u for k, u in (INBOX_STATE.get("uploads") or {}).items() if u.get("exp", 0) > time.time()}
-        ups[key] = {"kind": "new", "pid": pid, "month": month, "code": code, "by": who, "mid": mid, "st": "wait",
-                    "arch": {"chat": arch["chat"], "thread": arch["thread"]} if arch else None,
-                    "exp": time.time() + 2 * 86400}
-        INBOX_STATE["uploads"] = ups
-        _save_tg_state()
-    return {"key": key, "chunk": 1 * 1024 * 1024, "max": UPLOAD_MAX, "bot_max": BOT_UP_MAX, "big_ok": tgvideo.mt_ready(st),
-            "v": v.get("v", 0) + 1}
-
-
 def _can_vup(mem):
-    """Who uploads the final video of a content from /me: editors, and پشتیبان / مدیرپروژه."""
+    """Who hands the final video of a content: editors, and پشتیبان / مدیرپروژه."""
     return _is_sup(mem) or any("ادیتور" in r for r in (mem.get("roles") or []))
-
-
-def _vup_big_text(size):
-    return (f"این ویدیو {fa_digits(round(size / 1048576))} مگابایته. ربات بدون «ویدیوهای بزرگ» فقط تا ۵۰ مگ می‌فرستد؛ "
-            "خروجی سبک‌تر بگیر، یا مدیر یک بار «ویدیوهای بزرگ» رو در تنظیمات ← تلگرام روشن کنه.")
-
-
-def _vup_done(key, u):
-    if u.get("st") != "wait":
-        return jsonify({"state": u.get("st")})
-    if u.get("cancel"):
-        raise PlanError("لغو شد.")
-    part = _vpath(f"up-{key}.part")
-    if not os.path.exists(part) or os.path.getsize(part) < 1024:
-        raise PlanError("فایلی نرسید؛ دوباره انتخاب کن.")
-    with open(part, "rb") as fh:
-        head = fh.read(16)
-    if head[4:8] not in (b"ftyp", b"moov", b"mdat", b"wide", b"free"):
-        os.remove(part)
-        raise PlanError("این فایل MP4 یا MOV نیست؛ خروجی MP4 بگیر و دوباره بذار.")
-    size = os.path.getsize(part)
-    if size > BOT_UP_MAX and not tgvideo.mt_ready(load()["settings"]):
-        os.remove(part)
-        raise PlanError(_vup_big_text(size))
-    brand = head[8:12]
-    name = f"{u['pid']}-{u['month']}-{u['code']}-n{key[:10]}" + (".mov" if brand == b"qt  " else ".mp4")
-    os.replace(part, _vpath(name))
-    with _tg_lock:
-        u.update(st="posting", file=name, size=size, pct=0)
-        _save_tg_state()
-    threading.Thread(target=_vup_post, args=(key,), daemon=True, name="vup").start()
-    return jsonify({"state": "posting", "mb": round(size / 1048576, 1)})
 
 
 def _topicish(e):
     s = str(e)
     return "تاپیک" in s or any(w in s.lower() for w in ("thread", "topic", "repl", "msgid"))
-
-
-def _vup_send(cfg, st, chat, thread, default_thread, path, f, cap, kb, u):
-    """sendVideo (≤ 50 MB) or the MTProto login (bigger). Tries: in reply → plain in the topic → the main topic.
-    -> (message, thread used)."""
-    def bot(th, rt):
-        params = {"chat_id": chat, "message_thread_id": th, "caption": cap,
-                  "supports_streaming": "true", "width": f["w"] or None, "height": f["h"] or None, "duration": f["dur"] or None}
-        if kb is not None:
-            params["reply_markup"] = json.dumps(kb, ensure_ascii=False)
-        if rt:
-            params["reply_parameters"] = json.dumps({"message_id": rt, "allow_sending_without_reply": True})
-        with open(path, "rb") as fh:
-            data = fh.read()
-        return tg.call(cfg, "sendVideo", params, files={"video": (f["name"], data)}, timeout=900)
-
-    def mt(th, rt):
-        def prog(done, total):
-            u["pct"] = int(done * 100 / total) if total else 0
-        mid = tgvideo.mt_send_video(st, chat, path, cap, f["w"], f["h"], f["dur"], reply_to=rt or th, progress=prog)
-        if kb is None:
-            return {"message_id": mid}
-        try:                                        # the buttons (and the Bot API's own file id) come with this edit
-            return tg.call(cfg, "editMessageCaption", {"chat_id": chat, "message_id": mid, "caption": cap, "reply_markup": kb},
-                           timeout=30)
-        except tg.TgError as e:
-            print("vup caption:", e)
-            return {"message_id": mid}
-
-    send = bot if f["size"] <= BOT_UP_MAX else mt
-    tries = [(thread, f.get("rt"))] if f.get("rt") else []
-    tries.append((thread, None))
-    if thread != default_thread:
-        tries.append((default_thread, None))
-    err = None
-    for th, rt in tries:
-        try:
-            return send(th, rt), th
-        except (tg.TgError, tgvideo.VideoError) as e:
-            err = e
-            if not _topicish(e):
-                break
-    raise err
-
-
-def _arch_name(p, code, ver, ext):
-    """«Project - code - version»: the archive's file has no caption, so its name carries everything."""
-    base = (p.get("slug") or "").strip() or re.sub(r"\s*\(.*?\)\s*", " ", p["name"]).strip()
-    return re.sub(r'[<>:"/\\|?*\n\r]', "_", f"{base} - {code} - {ver}{ext}").strip()
-
-
-def _arch_send(cfg, st, p, code, ver, path, f, arch, u):
-    """The uploader's archive copy: the file itself (Bot API ≤ 50 MB, else the MTProto login),
-    named «project - code - version», no caption, no buttons. -> (r, used), shaped like _vup_send."""
-    achat, ath = arch["chat"], arch.get("thread") or None
-    fname = _arch_name(p, code, ver, os.path.splitext(path)[1])
-    if f["size"] <= BOT_UP_MAX:
-        with open(path, "rb") as fh:
-            data = fh.read()
-        return tg.call(cfg, "sendDocument", {"chat_id": achat, "message_thread_id": ath},
-                       files={"document": (fname, data)}, timeout=900), ath
-
-    def prog(done, total):
-        u["pct"] = int(done * 100 / total) if total else 0
-    mid = tgvideo.mt_send_video(st, achat, path, "", f["w"], f["h"], f["dur"], reply_to=ath, progress=prog,
-                                document=True, filename=fname)
-    return {"message_id": mid}, ath
-
-
-def _vup_post(key):
-    u = (INBOX_STATE.get("uploads") or {}).get(key)
-    if not u:
-        return
-    path = _vpath(u["file"])
-
-    def fail(msg):
-        with _tg_lock:
-            u.update(st="error", err=msg)
-            _save_tg_state()
-        try:
-            os.remove(path)
-        except OSError:
-            pass
-
-    code = u["code"]
-    try:
-        db = load()
-        st = db["settings"]
-        cfg = tg.config(st)
-        p = _proj(db, u["pid"])
-        m = next((x for x in (p or {"months": []})["months"] if x["month"] == u["month"]), None)
-        if not p or not m:
-            return fail("این محتوا دیگه در برنامه نیست.")
-        link = p.get("telegram") or {}
-        chat = link.get("chat_id")
-        arch = u.get("arch") or None
-        if not chat and not arch:
-            return fail("نه گروه کارفرما وصل است نه گروه آرشیو؛ به مدیر بگو یکیش رو وصل کنه.")
-        v0 = (m.get("videos") or {}).get(code) or {}
-        meta = vmeta.info(path)
-        ext = os.path.splitext(path)[1]
-        thread = _client_thread(p, "vid")
-        now = datetime.now().isoformat(timespec="seconds")
-        f = {"fid": "", "size": u["size"], "mime": "video/quicktime" if ext == ".mov" else "video/mp4", "name": f"{code}{ext}",
-             "as": "video", "w": meta["w"], "h": meta["h"], "dur": meta["dur"], "thread": thread, "by": u["by"], "by_id": None,
-             "at": now, "note": "", "rt": _reply_anchor(v0, chat), "via": "ritm"}
-        ver = v0.get("v", 0) + 1
-        cap, kb = _vcard(st, db, p, m, code, {"v": ver, "state": "sent", "cur": f}, f)
-    except tgvideo.VideoError as e:
-        return fail(str(e))
-    except tg.TgError as e:
-        return fail(f"تلگرام نپذیرفت: {e}")
-    except Exception as e:  # noqa: BLE001
-        print("vup:", type(e).__name__, e)
-        return fail("گذاشتن در گروه نشد؛ دوباره امتحان کن.")
-    if u.get("cancel"):
-        return fail("لغو شد.")
-    cres = ares = None
-    errs = []
-    if chat:
-        try:
-            cres, cused = _vup_send(cfg, st, chat, thread, link.get("thread_id") or None, path, f, cap, kb, u)
-        except Exception as e:  # noqa: BLE001 — one target failing must not take the other with it
-            print("vup client:", type(e).__name__, e)
-            errs.append(f"کارفرما: {e}")
-    if arch:
-        try:
-            ares = _arch_send(cfg, st, p, code, ver, path, f, arch, u)
-        except Exception as e:  # noqa: BLE001 — one target failing must not take the other with it
-            print("vup arch:", type(e).__name__, e)
-            errs.append(f"آرشیو: {e}")
-    if not cres and not ares:
-        return fail("؛ ".join(errs) or "گذاشتن در گروه نشد؛ دوباره امتحان کن.")
-    if errs:
-        with _tg_lock:
-            u["arch_err"] = "؛ ".join(errs)
-            _save_tg_state()
-    if u.get("cancel"):
-        if cres:
-            tg.delete_message(cfg, chat, cres["message_id"])
-        if ares:
-            tg.delete_message(cfg, arch["chat"], ares[0]["message_id"])
-        return fail("لغو شد.")
-    (r, used), here = (cres, cused) if cres else ares, chat if cres else arch["chat"]
-    nv = r.get("video") or r.get("document") or {}
-    cid = int(here) if re.fullmatch(r"-?\d+", str(here)) else here
-    f.update(chat=cid, msg=r["message_id"], thread=used, post=True, local=u["file"], lsize=u["size"], lat=now)
-    if nv.get("file_id"):
-        f["fid"] = nv["file_id"]
-    th = nv.get("thumbnail") or nv.get("thumb") or {}
-    if th.get("file_id"):
-        f["thumb"] = th["file_id"]
-    if f["size"] > tgvideo.BOTAPI_MAX:
-        alt = tgvideo.pick_quality(nv.get("qualities"))
-        if alt:
-            f["alt"] = alt
-    if cres:
-        f["card"] = {"msg": f["msg"], "cap": True}
-    with _tg_lock:
-        vids = {k: x for k, x in (INBOX_STATE.get("vids") or {}).items() if x.get("exp", 0) > time.time()}
-        vids[f"{cid}:{f['msg']}"] = {**f, "pids": [u["pid"]], "exp": time.time() + 14 * 86400}
-        INBOX_STATE["vids"] = vids
-        _save_tg_state()
-    rr = video_register(u["pid"], u["month"], code, f, u["by"])
-    if not rr:
-        if cres:
-            tg.delete_message(cfg, cid, f["msg"])
-        if ares:
-            tg.delete_message(cfg, arch["chat"], ares[0]["message_id"])
-        return fail("این محتوا دیگه در برنامه نیست.")
-    p, m, v = rr
-    db = load()
-    cm = _content_meta(db, p, m, code)
-    name = f"«{cm['title']}»" if cm["title"] else " ".join(x for x in (cm["type"], cm["when"]) if x)
-    push_client(p, "vid", T("push.vid_next_t" if v.get("v", 1) > 1 else "push.vid_t"),
-                T("push.vid_b", label=name).translate(FA), tag=f"vid{code}", open_=f"{m['month']}:{code}")
-    try:
-        if cres:
-            video_card_refresh(p["id"], m["month"], code, cur=False, old=True)
-    except Exception as e:  # noqa: BLE001 — the post is already there; an old card not updating is not a failure
-        print("vup cards:", e)
-    with _tg_lock:
-        u.update(st="done", chat=cid, msg=f["msg"], v=v.get("v", 1))
-        _save_tg_state()
-
-
-def _month_live(m, evs, ts):
-    """Same «not over» as the client's page: last publish ahead, or a session still to come."""
-    s = m.get("summary") or {}
-    last_pub = (s.get("last_publish") or {}).get("date") or ""
-    if not last_pub:
-        pubs = [e["date"] for e in evs if e["kind"] == "publish"]
-        last_pub = max(pubs) if pubs else ""
-    if last_pub >= ts:
-        return True
-    return any(e["date"] >= ts for e in evs if e["kind"] in ("recording", "report", "meeting"))
-
-
-def _vups_payload(db, mem):
-    """«آپلود ادیت»: my projects (tasks in the live window) → live months → all publish contents."""
-    today = agenda.today()
-    ts = fmt(today)
-    since = _mem_since(db, mem, ts)
-    win_lo, win_hi = fmt(today - timedelta(days=40)), fmt(today + timedelta(days=40))
-    pids = set()
-    for e in agenda.all_events(db):
-        if e["pid"] == agenda.IN_PID or not _mine(mem, e):
-            continue
-        if win_lo <= e["date"] <= win_hi or (not e["done"] and since <= e["date"] < ts):
-            pids.add(e["pid"])
-    out = []
-    for pid in pids:
-        p = _proj(db, pid)
-        if not p:
-            continue
-        months = []
-        for m in p.get("months") or []:
-            evs = agenda.month_events(db, p, m)
-            if not _month_live(m, evs, ts):
-                continue
-            pubs = sorted((e for e in evs if e["kind"] == "publish" and e.get("code")), key=lambda e: e["date"])
-            if not pubs:
-                continue
-            vids = m.get("videos") or {}
-            months.append({"month": m["month"], "label": f"ماه {int(m['month'])}",
-                           "contents": [{"code": e["code"], "clabel": engine.clabel(e["code"]), "title": e.get("ctitle") or "",
-                                         "type": "اسلاید" if e["ctype"] == "اسلاید" else "ریل",
-                                         "date": e["date"], "wd": engine.wd(parse_jdate(e["date"])),
-                                         "nice": agenda.nice(parse_jdate(e["date"])),
-                                         "video": {"state": (vids.get(e["code"]) or {}).get("state") or "",
-                                                   "v": (vids.get(e["code"]) or {}).get("v", 0)}} for e in pubs]})
-        if months:
-            out.append({"pid": pid, "name": p["name"], "group": p.get("group") or "",
-                        "chat": bool((p.get("telegram") or {}).get("chat_id")), "months": months})
-    return {"projects": sorted(out, key=lambda g: g["name"]), "arch": bool(_arch_of(mem))}
-
-
-@app.get("/api/me/<token>/vups")
-def member_vups(token):
-    db, mem = _me_auth(token)
-    if not _can_vup(mem):
-        raise PlanError("گذاشتن ویدیوی نهایی با ادیتوره.")
-    return jsonify(_vups_payload(db, mem))
-
-
-@app.post("/api/me/<token>/vup")
-def member_vup(token):
-    db, mem = _me_auth(token)
-    if not _can_vup(mem):
-        raise PlanError("گذاشتن ویدیوی نهایی با ادیتوره.")
-    b = request.get_json(force=True)
-    return jsonify(_vup_new(db, str(b.get("pid") or ""), str(b.get("month") or ""), str(b.get("code") or ""), mem["name"], mem["id"]))
-
-
-@app.post("/api/projects/<pid>/months/<month>/vup")
-def manager_vup(pid, month):
-    db = load()
-    b = request.get_json(force=True)
-    return jsonify(_vup_new(db, pid, month, str(b.get("code") or ""), "مدیر"))
 
 
 # ================= the client's group shows only what the client needs; the team's side lives in private and in Ritm
@@ -7147,9 +6428,6 @@ def _video_place(cfg, c, f, who, src, ask=None, tok=None):
     link = p0.get("telegram") or {}
     gchat, gthread = link.get("chat_id"), _client_thread(p0, "vid")
     same_group = src["kind"] == "group" and str(src["chat"]) == str(gchat)
-    big = not tgvideo.playable(st, f["size"], f.get("alt"))
-    if big and not f.get("up"):
-        f["up"] = upload_link(c["pid"], c["month"], c["code"], f)
     repick = bool(f.get("post"))           # another content for a post that is already there: same post, new caption
     posted, card_needed = repick, False
     if not repick and gchat:
@@ -7166,8 +6444,6 @@ def _video_place(cfg, c, f, who, src, ask=None, tok=None):
             _clean_hint(st)
         if nf:
             f, posted = nf, True
-            if f.get("up"):
-                _upload_retarget(f["up"], f["msg"])
         elif same_group:
             card_needed = True
     if posted:
@@ -7208,26 +6484,6 @@ def _video_place(cfg, c, f, who, src, ask=None, tok=None):
     if ask and ask.get("where") == "group" and posted:
         tg.delete_message(cfg, ask["chat"], ask["msg"])
     _video_receipt(cfg, st, p, m, c, v, f, link, posted or card_needed, ask, tok)
-    label = T("lbl.content", code=engine.clabel(c["code"]), title=c["title"])
-    if not big:
-        video_fetch_local_bg(c["pid"], c["month"], c["code"], f)
-    elif f.get("up"):
-        if _mgr_chat(st) and f.get("as") != "file":   # Telegram's lighter copy may still turn up first
-            video_alt_later(c["pid"], c["month"], c["code"], f)
-    else:
-        def failed(tell=True):
-            if tell and f.get("by_id"):
-                try:
-                    tg.send_text(cfg, f["by_id"], None, f"{label} · {p['name']}\n{T('vid.w_big')}".translate(FA))
-                except tg.TgError as e:
-                    print("video big:", e)
-            NOTIFIER.deliver(load()["settings"], T("mgr.vbig_title"), T("mgr.vbig", project=p["name"], label=label), NOTIFIER.url(""))
-        if f.get("as") == "file":
-            NOTIFIER.deliver(st, T("mgr.vfile_title"), T("mgr.vfile", project=p["name"], label=label), NOTIFIER.url(""))
-        elif _mgr_chat(st):
-            video_alt_later(c["pid"], c["month"], c["code"], f, on_fail=failed)
-        else:
-            failed()
 
 
 def _video_receipt(cfg, st, p, m, c, v, f, link, in_group, ask, tok):
@@ -7241,20 +6497,15 @@ def _video_receipt(cfg, st, p, m, c, v, f, link, in_group, ask, tok):
         where = T("vid.r_page")
     lines = [T("vid.r_head", label=label, project=p["name"]) + (T("vid.r_ver", ver=v["v"]) if v.get("v", 1) > 1 else ""), where]
     rows = []
-    if f.get("up") and not _local_ok(f):
-        lines.append("\n" + T("vid.r_upload"))
-        rows.append([{"text": T("btn.v_upload"), "url": f["up"]}])
     if tok:
         rows.append([{"text": T("btn.v_wrong"), "callback_data": f"vq|{tok}|r"}])
     text = "\n".join(lines).translate(FA)
-    warn = [] if f.get("up") else _video_warn(st, f)
-    text = "\n\n".join([text] + warn) if warn else text          # «MP4» in the warnings keeps its Latin digit
     kb = {"inline_keyboard": rows}
     try:
         if ask and ask.get("where") == "dm":
             tg.call(cfg, "editMessageText", {"chat_id": ask["chat"], "message_id": ask["msg"], "text": text, "reply_markup": kb}, timeout=15)
             _remember_vreply(ask["chat"], ask["msg"], p["id"], m["month"], c["code"])
-        elif f.get("by_id") and (warn or rows):    # asked in the group (the editor never opened the bot): try private
+        elif f.get("by_id") and rows:    # asked in the group (the editor never opened the bot): try private
             r = tg.send_text(cfg, f["by_id"], None, text, kb if rows else None)
             _remember_vreply(f["by_id"], r.get("message_id"), p["id"], m["month"], c["code"])
     except tg.TgError as e:
@@ -7346,43 +6597,7 @@ def _video_repost(cfg, chat_id, thread, f, caption, kb, delete=True):
     th = nv.get("thumbnail") or nv.get("thumb") or {}
     if th.get("file_id"):
         nf["thumb"] = th["file_id"]
-    if int(nf.get("size") or 0) > tgvideo.BOTAPI_MAX and not nf.get("alt"):
-        alt = tgvideo.pick_quality(nv.get("qualities"))
-        if alt:
-            nf["alt"] = alt
     return nf
-
-
-def _upload_retarget(url, msg_id):
-    key = str(url).rsplit("/", 1)[-1]
-    with _tg_lock:
-        u = (INBOX_STATE.get("uploads") or {}).get(key)
-        if u:
-            u["msg"] = msg_id
-            _save_tg_state()
-
-
-def _video_set_card(pid, month, code, msg_id, card_id):
-    if not card_id:
-        return
-    with _lock:
-        db = load()
-        v = _video_of(_proj(db, pid), month, code)
-        if v and (v.get("cur") or {}).get("msg") == msg_id:
-            v["cur"]["card"] = {"msg": card_id, "cap": False}
-            save(db)
-
-
-def _clean_hint(settings):
-    """Once a week: the manager learns why a video posted in the group still comes with a separate card."""
-    with _tg_lock:
-        if time.time() - float(INBOX_STATE.get("clean_hint") or 0) < 7 * 86400:
-            return
-        INBOX_STATE["clean_hint"] = time.time()
-        _save_tg_state()
-    threading.Thread(target=lambda: NOTIFIER.deliver(
-        settings, T("mgr.vdel_title"), T("mgr.vdel"),
-        NOTIFIER.url("")), daemon=True).start()
 
 
 def _vcard_edit(cfg, settings, db, p, m, code, v, f):
@@ -7535,31 +6750,6 @@ def _video_meta(msg, f, who, thread):
              note=re.sub(r"\s+", " ", msg.get("caption") or "").strip()[:300])
 
 
-def _video_via_ritm(cfg, db, msg, chat_id, thread=None, in_group=False):
-    """Round 39: edits come in through Ritm (original quality, posted by the bot). A video sent to the bot is not placed;
-    the sender is told — in private if possible (with their page), else as a short-lived reply in the team's topic."""
-    user = msg.get("from") or {}
-    mem = _member_by_chat(db, user.get("id"))
-    pub = remote.public_url()
-    kb = None
-    if mem and mem.get("me_token") and pub.startswith("https://"):
-        kb = {"inline_keyboard": [[{"text": T("btn.vup_page"), "web_app": {"url": f"{pub}/me/{mem['me_token']}"}}]]}
-    text = T("vid.via_ritm")
-    try:
-        if in_group:
-            try:
-                tg.send_text(cfg, user["id"], None, text, kb)
-                return
-            except tg.TgError:
-                pass                     # never started the bot in private
-            r = tg.send_text(cfg, chat_id, thread, text, reply_to=msg.get("message_id"))
-            _ephemeral(cfg, chat_id, (r or {}).get("message_id"), after=90)
-        else:
-            tg.send_text(cfg, chat_id, None, text, kb, reply_to=msg.get("message_id"))
-    except tg.TgError as e:
-        print("via ritm:", e)
-
-
 def video_in(cfg, msg, chat, thread, f):
     """A video in a project group. Round 39: a team member's video is no longer placed — edits are uploaded in Ritm."""
     db = load()
@@ -7569,8 +6759,6 @@ def video_in(cfg, msg, chat, thread, f):
     who = _video_sender(db, cfg, chat["id"], msg.get("from"))
     if not who and not in_edit:          # in the group itself only the team counts; the edit topic is for edits only
         return
-    if not db["settings"].get("tg_video_intake"):
-        return _video_via_ritm(cfg, db, msg, chat["id"], thread, in_group=True)
     _video_meta(msg, f, who or tg.user_name(msg.get("from")), thread)
     rt = (msg.get("reply_to_message") or {}).get("message_id")
     f["rt"] = rt
@@ -7594,9 +6782,6 @@ def video_dm_in(cfg, msg, chat, f):
     mem = _member_by_chat(db, user.get("id"))
     if not mem and not _is_mgr_user(db, user):
         return False
-    if not db["settings"].get("tg_video_intake"):
-        _video_via_ritm(cfg, db, msg, chat["id"])
-        return True
     _video_meta(msg, f, mem["name"] if mem else "مدیر", None)
     f["rt"] = None
     ps = db["projects"]
@@ -7951,24 +7136,16 @@ def mgr_video_team_note(pid, month, code):
     threading.Thread(target=_video_tell, args=(
         p, m, code, T("vid.ed_note", label=label, ver=ver, project=p["name"], at=at, note=note[:900])), daemon=True).start()
     db = load()
-    return jsonify({"video": _video_view(db["settings"], _video_of(_proj(db, pid), month, code), f"/api/video/{pid}/{month}/{code}")})
+    return jsonify({"video": _video_view(_video_of(_proj(db, pid), month, code))})
 
 
-def _video_view(settings, v, src, client=False):
-    """One content's video for a page: what plays, which version, what the client said."""
+def _video_view(v, client=False):
+    """One content's video for a page: which version, what was said, where to watch it (Telegram keeps the file)."""
     if not v or not v.get("cur"):
         return None
     f, req = v["cur"], _video_open_req(v)
-    local = _local_ok(f)
-    archived = v.get("state") == "approved" and not local
     out = {"v": v.get("v", 1), "state": v.get("state", "sent"), "at": f.get("at"), "dur": f.get("dur", 0),
-           "w": f.get("w", 0), "h": f.get("h", 0), "src": f"{src}?v={v.get('v', 1)}",
-           "poster": f"{src}/thumb?v={v.get('v', 1)}" if f.get("thumb") else "",
-           "ok": v.get("ok"), "local": local, "archived": archived, "tg": tg_msg_link(f),
-           "playable": not archived and (local or tgvideo.playable(settings, f.get("size", 0), f.get("alt"))),
-           "q": 0 if local else min((f.get("alt") or {}).get("h", 0), (f.get("alt") or {}).get("w", 0) or 99999) if tgvideo.source(settings, f)[0] == "alt" else 0,
-           "pending": not local and not archived and tgvideo.source(settings, f)[0] is None and time.time() - _iso_ts(f.get("at")) < 7 * 86400,
-           "risky": f.get("mime") not in VIDEO_SAFE, "mb": round((f.get("size") or 0) / 1048576, 1),
+           "ok": v.get("ok"), "tg": tg_msg_link(f), "mb": round((f.get("size") or 0) / 1048576, 1),
            "req": {k: req.get(k) for k in ("note", "t", "by", "at", "voice")} if req else None}
     if not client:
         out.update(by=f.get("by", ""), reqs=[{k: r.get(k) for k in ("note", "t", "by", "at", "v", "done", "voice")} for r in (v.get("reqs") or [])[-6:]],
@@ -7977,102 +7154,15 @@ def _video_view(settings, v, src, client=False):
     return out
 
 
-_THUMBS = {}
-
-
-def _video_send(settings, v, thumb=False):
-    if not v or not v.get("cur"):
-        abort(404)
-    f = v["cur"]
-    if thumb:
-        if not f.get("thumb"):
-            abort(404)
-        data = _THUMBS.get(f["thumb"])
-        if data is None:
-            try:
-                data = tgvideo.small_file(settings, f["thumb"])
-            except tgvideo.VideoError:
-                abort(404)
-            if len(_THUMBS) > 150:
-                _THUMBS.clear()
-            _THUMBS[f["thumb"]] = data
-        return Response(data, mimetype="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
-    if v.get("state") == "approved" and not _local_ok(f):
-        return jsonify({"error": "این ویدیو تأیید شده و فقط در گروه تلگرام پروژه‌ست.", "tg": tg_msg_link(f)}), 410
-    if _local_ok(f):
-        from flask import send_file
-        r = send_file(_vpath(f["local"]), mimetype="video/mp4", conditional=True, max_age=3600)
-        r.headers["Cache-Control"] = "private, max-age=3600"
-        return r
-    if tgvideo.source(settings, f)[0] is None and f.get("as") != "file":
-        k = f"{f.get('chat')}:{f.get('msg')}"
-        if time.time() - _ALT_TRIED.get(k, 0) > 120:
-            _ALT_TRIED[k] = time.time()
-            alt = video_fetch_alt(settings, f)
-            if alt:
-                f = {**f, "alt": alt}
-                for pp in load()["projects"]:
-                    for mm in pp["months"]:
-                        for code, vv in (mm.get("videos") or {}).items():
-                            if (vv.get("cur") or {}).get("msg") == f.get("msg") and str(vv["cur"].get("chat")) == str(f.get("chat")):
-                                _store_alt(pp["id"], mm["month"], code, f["msg"], alt)
-    try:
-        status, head, body = tgvideo.stream(settings, f, request.headers.get("Range"))
-    except tgvideo.VideoError as e:
-        big = str(e) == "too_big"
-        return jsonify({"error": "این ویدیو بیشتر از ۲۰ مگابایته و نسخه سبک‌تری در تلگرام نداره؛ از ادیتور بخواین خروجی سبک‌تر بفرسته."
-                        if big else str(e)}), 409 if big else 502
-    return Response(body, status=status, headers=head, direct_passthrough=True)
-
-
 def _video_of(p, month, code):
     m = next((x for x in (p or {"months": []})["months"] if x["month"] == month), None)
     return ((m or {}).get("videos") or {}).get(code)
 
 
-@app.get("/api/c/<token>/video/<month>/<code>")
-def client_video(token, month, code):
-    db = load()
-    return _video_send(db["settings"], _video_of(_client_project(db, token) or abort(404), month, code))
-
-
-@app.get("/api/c/<token>/video/<month>/<code>/thumb")
-def client_video_thumb(token, month, code):
-    db = load()
-    return _video_send(db["settings"], _video_of(_client_project(db, token) or abort(404), month, code), thumb=True)
-
-
-@app.get("/api/me/<token>/video/<pid>/<month>/<code>")
-def me_video(token, pid, month, code):
-    db = load()
-    _me_member(db, token) or abort(404)
-    return _video_send(db["settings"], _video_of(_proj(db, pid), month, code))
-
-
-@app.get("/api/me/<token>/video/<pid>/<month>/<code>/thumb")
-def me_video_thumb(token, pid, month, code):
-    db = load()
-    _me_member(db, token) or abort(404)
-    return _video_send(db["settings"], _video_of(_proj(db, pid), month, code), thumb=True)
-
-
-@app.get("/api/video/<pid>/<month>/<code>")
-def mgr_video(pid, month, code):
-    db = load()
-    return _video_send(db["settings"], _video_of(_proj(db, pid), month, code))
-
-
-@app.get("/api/video/<pid>/<month>/<code>/thumb")
-def mgr_video_thumb(pid, month, code):
-    db = load()
-    return _video_send(db["settings"], _video_of(_proj(db, pid), month, code), thumb=True)
-
-
 @app.get("/api/video/<pid>/<month>/<code>/info")
 def mgr_video_info(pid, month, code):
     db = load()
-    return jsonify({"video": _video_view(db["settings"], _video_of(_proj(db, pid) or abort(404), month, code),
-                                         f"/api/video/{pid}/{month}/{code}")})
+    return jsonify({"video": _video_view(_video_of(_proj(db, pid) or abort(404), month, code))})
 
 
 def _tclock(t):
@@ -8130,7 +7220,6 @@ def client_ok_by_phone(pid, month):
     if what == "vid":
         label = T("lbl.content", code=engine.clabel(code), title=title)
         threading.Thread(target=_video_tell, args=(p, m, code, T("vid.ed_phone", label=label, project=p["name"])), daemon=True).start()
-        video_cleanup_bg()
         video_card_bg(pid, month, code)
     db = load()
     return jsonify(project_view(db, find(db, pid)))
@@ -8189,7 +7278,6 @@ def _video_answer(pid, month, code, action, who, note="", t=None, vo=None, via="
                          daemon=True).start()
         tt = T("mgr.v_ok_title", label=label)
         body = T("mgr.v_ok_body_tg" if via == "tg" else "mgr.v_ok_body", who=who, project=p["name"], month=int(month))
-        video_cleanup_bg()
     else:
         at = f"⏱ {_tclock(t)} — " if t is not None else ""
         threading.Thread(target=_video_tell, args=(
@@ -8215,79 +7303,15 @@ def _video_revisions_for(db, mem):
                 mine = (e and _mine(mem, e)) or str((v.get("cur") or {}).get("by_id") or "") == str(mem.get("chat_id") or "-")
                 if not mine:
                     continue
-                view = _video_view(db["settings"], v, f"/api/me/{mem['me_token']}/video/{p['id']}/{m['month']}/{code}")
+                view = _video_view(v)
                 for x, team in ((r, False), (tn, True)):
                     if x:
                         out.append({"kind": "video", "pid": p["id"], "project": p["name"], "month": m["month"], "key": f"edit.{engine.cnum(code)}",
                                     "code": code, "n": engine.cnum(code), "title": (m.get("titles") or {}).get(code, ""), "team": team,
                                     "note": x.get("note", ""), "t": x.get("t"), "by": "تیم" if team else x.get("by", ""), "at": x.get("at", ""),
-                                    "voice": x.get("voice"), "video": view,
-                                    "vup": ("ok" if (p.get("telegram") or {}).get("chat_id") or _arch_of(mem) else "nolink") if _can_vup(mem) else None,
-                                    "chat": bool((p.get("telegram") or {}).get("chat_id"))})
+                                    "voice": x.get("voice"), "video": view})
     out.sort(key=lambda x: x["at"])
     return out
-
-
-@app.post("/api/telegram/video")
-def tg_video_setup():
-    """Turn on big-video playback: save api_id/api_hash and log the bot in once to prove they work."""
-    b = request.get_json(force=True)
-    if b.get("off"):
-        with _lock:
-            db = load()
-            db["settings"]["telegram"].pop("api_id", None)
-            db["settings"]["telegram"].pop("api_hash", None)
-            save(db)
-        return jsonify({"ok": True, "video": tgvideo.status(load()["settings"])})
-    api_id = re.sub(r"\D", "", str(b.get("api_id") or "").translate(_LATIN))
-    api_hash = re.sub(r"[^0-9a-fA-F]", "", str(b.get("api_hash") or ""))
-    if not api_id or len(api_hash) != 32:
-        raise PlanError("api_id یک عدده و api_hash یک رشته ۳۲ حرفی؛ هر دو رو از my.telegram.org کپی کنین.")
-    trial = json.loads(json.dumps(load()["settings"]))
-    trial["telegram"].update(api_id=api_id, api_hash=api_hash.lower())
-    try:
-        me = tgvideo.mt_check(trial)
-    except tgvideo.VideoError as e:
-        raise PlanError(str(e))
-    with _lock:
-        db = load()
-        db["settings"]["telegram"].update(api_id=api_id, api_hash=api_hash.lower())
-        save(db)
-    video_backfill(force=True)
-    return jsonify({"ok": True, "me": me, "video": tgvideo.status(load()["settings"])})
-
-
-@app.post("/api/telegram/video/code")
-def tg_video_code():
-    """Big videos, the easy way, step 1: Telegram sends a code to the manager's Telegram app."""
-    b = request.get_json(force=True)
-    try:
-        phone = tgapp.send_code(b.get("phone"))
-    except tgapp.AppError as e:
-        raise PlanError(str(e))
-    return jsonify({"ok": True, "phone": phone})
-
-
-@app.post("/api/telegram/video/login")
-def tg_video_login():
-    """Step 2: the code → Ritm fetches its own key from my.telegram.org, tests it, turns big videos on."""
-    b = request.get_json(force=True)
-    try:
-        keys = tgapp.login(b.get("phone"), b.get("code"))
-    except tgapp.AppError as e:
-        raise PlanError(str(e))
-    trial = json.loads(json.dumps(load()["settings"]))
-    trial["telegram"].update(keys)
-    try:
-        me = tgvideo.mt_check(trial)
-    except tgvideo.VideoError as e:
-        raise PlanError(str(e))
-    with _lock:
-        db = load()
-        db["settings"]["telegram"].update(keys)
-        save(db)
-    video_backfill(force=True)
-    return jsonify({"ok": True, "me": me, "video": tgvideo.status(load()["settings"])})
 
 
 # ----------------------------------------------------------------- decisions: «not now» / «on purpose»

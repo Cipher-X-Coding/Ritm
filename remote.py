@@ -21,7 +21,7 @@ import time
 import urllib.request
 from datetime import datetime
 
-PUBLIC_PREFIXES = ("/api/pulse", "/me/", "/api/me/", "/c/", "/api/c/", "/up/", "/api/up/", "/static/fonts/", "/static/icons/", "/favicon.ico")
+PUBLIC_PREFIXES = ("/api/pulse", "/me/", "/api/me/", "/c/", "/api/c/", "/static/fonts/", "/static/icons/", "/favicon.ico")
 STATE = {"status": "off", "url": "", "error": "", "since": "", "progress": 0}
 _lock = threading.RLock()
 _proc = None
