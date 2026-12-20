@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f2f6f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -34,7 +34,7 @@
     --red:#ff453a;--red-soft:rgba(255,69,58,.14);--shadow:0 1px 0 rgba(255,255,255,.04);--shadow-lg:0 30px 80px rgba(0,0,0,.6)}
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+html,body{margin:0;touch-action:pan-x pan-y;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 input{font:inherit;color:inherit}
 ::selection{background:var(--accent-soft)}
@@ -1300,6 +1300,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div class="undo" id="undo"></div>
 
 <script>
+/* zoom stays locked: iOS ignores the viewport's user-scalable, so the pinch is stopped here */
+addEventListener("gesturestart", e => e.preventDefault());
 /* ============ Jalali calendar math ============ */
 const div=(a,b)=>~~(a/b);
 function g2d(gy,gm,gd){let d=div((gy+div(gm-8,6)+100100)*1461,4)+div(153*((gm+9)%12)+2,5)+gd-34840408;return d-div(div(gy+100100+div(gm-8,6),100)*3,4)+752}

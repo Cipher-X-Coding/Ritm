@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/static/icons/icon-192.png?v=41">
 <title>گذاشتن فایل ادیت</title>
@@ -14,7 +14,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#000;--surface:#1c1c1e;--ink:#f5f5f7;--muted:#8e8e93;--line:rgba(255,255,255,.10);--accent:#2bab70;
   --accent-soft:rgba(43,171,112,.14);--green:#30d158;--green-soft:rgba(48,209,88,.14);--red:#ff453a;--orange:#ff9f0a;--shadow:none}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased}
+html,body{margin:0;touch-action:pan-x pan-y;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased}
 main{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 40px) 20px 60px}
 .k{color:var(--muted);font-size:14px;font-weight:500}
 h1{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.25;margin:4px 0 6px}
@@ -45,6 +45,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <div class="card" id="card"></div>
 </main>
 <script>
+/* zoom stays locked: iOS ignores the viewport's user-scalable, so the pinch is stopped here */
+addEventListener("gesturestart", e => e.preventDefault());
 const KEY = location.pathname.split("/").filter(Boolean).pop();
 const fa = s => String(s).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
 const $ = s => document.querySelector(s);
