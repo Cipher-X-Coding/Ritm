@@ -477,20 +477,6 @@ function calmHTML() {
   return `<div class="card state ok fade"><div class="ic">✓</div><div><b>همه‌چیز به‌روزه</b><span>کاری منتظر شما نیست. هر وقت چیزی آماده شد، همین‌جا میاد.</span></div></div>`;
 }
 
-/* the rows of one month, with a quiet divider where the calendar month turns (آبان → آذر) */
-const openDone = new Set();
-function listHTML(m, all) {
-  const groups = [];
-  let items = itemsOf(m), head = "";
-  const gone = items.filter(x => x.past);
-  if (!all && gone.length >= 3 && !openDone.has(m.month)) {       // what already happened folds into one line; the page starts at «now»
-    items = items.filter(x => !x.past);
-    const np = gone.filter(x => x.published).length;
-    head = `<button class="pm fold" data-act="donefold" data-month="${esc(m.month)}"><div><b>${fa(gone.length)} مورد گذشته</b><span>${np ? `${fa(np)} محتوا منتشر شد ✓` : "برای دیدن بزنین"}</span></div><i class="chev">‹</i></button>`;
-  }
-  items.forEach(x => { const mn = monOf(x); if (!groups.length || groups[groups.length - 1].mn !== mn) groups.push({mn, list: []}); groups[groups.length - 1].list.push(x); });
-  return `<div class="card">${head}${groups.map(g => `<div class="sep">${esc(g.mn)}</div>${g.list.map(x => rowHTML(x, m)).join("")}`).join("")}</div>`;
-}
 
 function monthHead(m, lite) {
   const a = m.approval || {}, n = (m.changes || []).length;
@@ -785,7 +771,6 @@ document.addEventListener("click", async ev => {
     } catch (e) { a.disabled = false; toast(e.message); }
   }
   else if (act === "changes") openChanges(month);
-  else if (act === "donefold") { openDone.add(month); render(); }
   else if (act === "past") { openPast.has(month) ? openPast.delete(month) : openPast.add(month); render(); }
   else if (act === "hello-x") { try { localStorage.setItem("c-hello-" + TOKEN, "1"); } catch (_) {} render(); }
   else if (act === "push-on") pushOn(a);

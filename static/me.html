@@ -491,8 +491,6 @@ button.m41-pj{display:block;width:100%;text-align:start;padding:12px 14px 11px;m
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 <div class="toast" id="toast"></div>
 <button class="cfab" id="cfab" hidden aria-label="پیام‌ها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/></svg><i id="cfabN"></i><span class="cfab-tip" id="cfabTip">پیام‌ها اینجاست</span></button>
-<script src="/static/voice.js?v=33"></script>
-<script src="/static/chat.js?v=38"></script>
 <script>
 "use strict";
 const MGR = (location.hash.match(/mgr=([\w-]+)/) || [])[1] || "";
@@ -502,7 +500,7 @@ const API = TOKEN ? "/api/me/" + TOKEN : "/api/team/" + MGR + "/me";
 const RO = !!MGR;                       // manager preview is read-only
 const $ = s => document.querySelector(s);
 const fa = s => String(s ?? "").replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
-const vSaid = (note, vo) => note ? `«${esc(note)}»${vo ? " 🎙" : ""}` : vo ? `🎙 پیام صوتی ${RitmVoice.clock(vo.dur)}` : "";
+const vSaid = (note, vo) => note ? `«${esc(note)}»${vo ? " 🎙" : ""}` : vo ? `🎙 پیام صوتی${window.RitmVoice ? ` ${RitmVoice.clock(vo.dur)}` : ""}` : "";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shortUrl = u => { const m = u.match(/^https?:\/\/(?:www\.)?([^\/?#]+)(.*)$/); return m ? m[1] + (m[2] && m[2] !== "/" ? "/…" : "") : u; };
 const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer" dir="ltr">🔗 ${shortUrl(u)}</a>`);
@@ -1630,7 +1628,14 @@ function chatStart() {
   RitmChat.init({base: `/api/me/${TOKEN}/chat`, sw: "/me/sw.js", swScope: "/me/", arm: () => OV.arm(), disarm: () => OV.disarm(),
     onUnread: c => { n.textContent = c ? fa(c > 99 ? "99+" : c) : ""; fab.setAttribute("aria-label", c ? `پیام‌ها، ${fa(c)} پیام تازه` : "پیام‌ها"); }});
 }
-chatStart();
+/* chat + voice arrive after the first paint: ~150KB off the critical path. Absence is already guarded (vPlay/vSaid/chatStart). */
+function chatLazy() {
+  if (window.RitmChat || chatLazy.on) return; chatLazy.on = 1;
+  const js = (s, ok) => { const e = document.createElement("script"); e.src = s; e.onload = ok;
+    e.onerror = () => { chatLazy.on = 0; addEventListener("online", chatLazy, {once: true}) }; document.head.appendChild(e) };
+  js("/static/voice.js?v=33", () => js("/static/chat.js?v=38", chatStart));
+}
+chatLazy();
 /* back here from the studio / recording page without a reload: open what it asked for, keep Back honest */
 addEventListener("pageshow", ev => { if (!ev.persisted) return;
   try { const w = sessionStorage.getItem("ritm-open-task"); if (w && D) { sessionStorage.removeItem("ritm-open-task"); const x = find(w); if (x) openTask(x); } } catch (_) {}
