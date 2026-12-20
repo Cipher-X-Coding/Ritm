@@ -118,6 +118,71 @@ DARK_SHARED = ["--bg", "--surface", "--ink", "--ink-2", "--muted", "--line", "--
                "--accent", "--accent-soft", "--green", "--green-soft", "--orange",
                "--orange-soft", "--red", "--red-soft", "--shadow", "--g-brand", "--g-go",
                "--g-rec", "--g-cover", "--g-paper"]
+# pinned against the pre-split palette (ce13068 index, modulo #fff spelling):
+# a generator slip here once shipped light values into the dark block.
+LIGHT_WANT = {
+    '--bg': '#f2f6f3',
+    '--surface': '#fff',
+    '--ink': '#1d1d1f',
+    '--ink-2': '#424245',
+    '--muted': '#86868b',
+    '--line': 'rgba(0,0,0,.08)',
+    '--line-2': 'rgba(0,0,0,.05)',
+    '--accent': '#0b7a52',
+    '--accent-ink': '#fff',
+    '--accent-soft': 'rgba(11,122,82,.09)',
+    '--green': '#1d9a5b',
+    '--green-soft': 'rgba(29,154,91,.10)',
+    '--orange': '#c46a00',
+    '--orange-soft': 'rgba(232,140,20,.12)',
+    '--red': '#d70015',
+    '--red-soft': 'rgba(215,0,21,.08)',
+    '--shadow': '0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.06)',
+    '--font': '"Vazirmatn",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif',
+    '--sab': 'env(safe-area-inset-bottom,0px)',
+    '--sat': 'env(safe-area-inset-top,0px)',
+    '--g-brand': 'linear-gradient(135deg,#12a06a,#0b6b4c)',
+    '--g-go': 'linear-gradient(135deg,#1d9a5b,#0b7d8c)',
+    '--g-rec': 'linear-gradient(135deg,#e0313f,#ff7a45)',
+    '--g-cover': 'radial-gradient(130% 160% at 100% 0,#1fb57a 0,#0b7a52 55%,#064e3b 100%)',
+    '--g-progress': 'linear-gradient(90deg,var(--accent),var(--green))',
+    '--g-rise': 'linear-gradient(to top,var(--accent),var(--green))',
+    '--g-paper': 'linear-gradient(160deg,#d9e6c8,#b9d1a6)',
+    '--m-out': 'cubic-bezier(.2,.8,.2,1)',
+    '--m-spring': 'cubic-bezier(.34,1.42,.52,1)',
+    '--m-ios': 'cubic-bezier(.32,.72,0,1)',
+    '--t-tap': '.15s',
+    '--t-ui': '.2s',
+    '--t-soft': '.25s',
+    '--t-move': '.3s',
+    '--t-flow': '.4s',
+    '--t-enter': '.45s',
+    '--t-slow': '.6s',
+    '--t-hero': '.8s',
+}
+DARK_WANT = {
+    '--bg': '#000',
+    '--surface': '#1c1c1e',
+    '--ink': '#f5f5f7',
+    '--ink-2': '#d1d1d6',
+    '--muted': '#8e8e93',
+    '--line': 'rgba(255,255,255,.10)',
+    '--line-2': 'rgba(255,255,255,.06)',
+    '--accent': '#2bab70',
+    '--accent-soft': 'rgba(43,171,112,.14)',
+    '--green': '#30d158',
+    '--green-soft': 'rgba(48,209,88,.14)',
+    '--orange': '#ff9f0a',
+    '--orange-soft': 'rgba(255,159,10,.14)',
+    '--red': '#ff453a',
+    '--red-soft': 'rgba(255,69,58,.14)',
+    '--shadow': '0 1px 0 rgba(255,255,255,.04)',
+    '--g-brand': 'linear-gradient(135deg,#2bab70,#0d6b4c)',
+    '--g-go': 'linear-gradient(135deg,#30d158,#0b7d8c)',
+    '--g-rec': 'linear-gradient(135deg,#ff453a,#ff7a45)',
+    '--g-cover': 'radial-gradient(130% 160% at 100% 0,#2bab70 0,#0e6b4b 55%,#04382a 100%)',
+    '--g-paper': 'linear-gradient(160deg,#1f2b22,#14201a)',
+}
 _tl, _td = roots_of(TOK)[:1], roots_of(TOK)[1:2]
 _tld = tokdict(_tl[0]) if _tl else {}
 _tdd = tokdict(_td[0]) if _td else {}
@@ -210,6 +275,14 @@ ok("T6. emptied roots are gone",
    not roots_of(STYLE["c"]) and len(roots_of(STYLE["index"])) == 2 and
    all("--ink" not in b or "#f5f5f7" not in b for b in roots_of(STYLE["me"])))
 
+ok("T7. tokens.css values pinned (light + dark)",
+   _tld == LIGHT_WANT and _tdd == DARK_WANT,
+   [t for t in LIGHT_WANT if _tld.get(t) != LIGHT_WANT[t]][:3] +
+   [t for t in DARK_WANT if _tdd.get(t) != DARK_WANT[t]][:3])
+for _p in ["shoot", "studio"]:
+    _ds = [tokdict(b) for o, b in _proots(STYLE[_p]) if any(a <= o < bb for a, bb in _dark_spans(STYLE[_p]))]
+    _got = [d.get("--shadow") for d in _ds]
+    ok(f"T8-{_p}. dark root re-asserts the shared shadow", _got == [_tdd["--shadow"]], _got)
 # ---------------------------------------------------------------- W: workers + server
 _sw = (ROOT / "static" / "sw.js").read_text(encoding="utf8")
 _csw = (ROOT / "static" / "csw.js").read_text(encoding="utf8")
