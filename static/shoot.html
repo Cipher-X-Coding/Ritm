@@ -15,7 +15,7 @@
 @font-face{font-family:"Vazirmatn";src:url("/static/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:light dark;
   --bg:#f2f6f3;--surface:#fff;--ink:#1d1d1f;--ink-2:#424245;--muted:#86868b;--line:rgba(0,0,0,.08);--line-2:rgba(0,0,0,.05);
-  --accent:#0b7a52;--accent-soft:rgba(11,122,82,.09);--green:#1d9a5b;--green-soft:rgba(29,154,91,.11);--red:#d70015;
+  --accent:#0b7a52;--accent-ink:#fff;--accent-soft:rgba(11,122,82,.09);--green:#1d9a5b;--green-soft:rgba(29,154,91,.11);--red:#d70015;
   --orange:#c46a00;--orange-soft:rgba(232,140,20,.13);--violet:#0e8f63;--violet-soft:rgba(110,86,207,.10);
   --shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.06);
   --font:"Vazirmatn",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;
@@ -80,7 +80,7 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.7px;line-height:1.15;margin:4
 .b.changes{background:var(--orange-soft);color:var(--orange)} .b.draft{background:var(--violet-soft);color:var(--violet)} .b.none{color:var(--red);background:color-mix(in srgb,var(--red) 9%,transparent)}
 .tick{width:66px;flex:none;display:grid;place-items:center;border-inline-start:1px solid var(--line-2)}
 .tick i{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;transition:background var(--t-soft) ease,border-color var(--t-soft) ease,box-shadow var(--t-soft) ease,color var(--t-soft) ease,opacity var(--t-soft) ease,transform var(--t-soft) ease}
-.tick svg{width:18px;height:18px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.tick svg{width:18px;height:18px;stroke:var(--accent-ink);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
 .card.shot .tick i{background:var(--green);border-color:var(--green)} .card.shot .tick svg{opacity:1}
 
 /* reader */
@@ -103,7 +103,7 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.7px;line-height:1.15;margin:4
 .ln{display:block;min-height:1em;white-space:pre-wrap;word-break:break-word}
 .ln.sc{cursor:pointer;border-radius:14px;padding:8px 14px;padding-inline-end:52px;margin:12px 0 4px;background:var(--surface);box-shadow:var(--shadow);position:relative;transition:background var(--t-ui)}
 .ln.sc::before{content:"";position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:2px solid var(--line);transition:background var(--t-ui) ease,border-color var(--t-ui) ease,box-shadow var(--t-ui) ease,color var(--t-ui) ease,opacity var(--t-ui) ease,transform var(--t-ui) ease}
-.ln.sc::after{content:"";position:absolute;inset-inline-end:22px;top:50%;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-62%) rotate(45deg);opacity:0}
+.ln.sc::after{content:"";position:absolute;inset-inline-end:22px;top:50%;width:6px;height:11px;border:solid var(--accent-ink);border-width:0 2.5px 2.5px 0;transform:translateY(-62%) rotate(45deg);opacity:0}
 .ln.sc.x::after{opacity:1}
 .ln.gap{min-height:0;height:6px}
 .ln.sc.x{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent);box-shadow:none;background:var(--line-2)}
@@ -118,7 +118,7 @@ details.cap div{white-space:pre-wrap;color:var(--ink-2);margin-top:6px;font-size
 .rd-foot{display:flex;gap:10px;padding:12px 16px calc(var(--sab) + 12px);border-top:1px solid var(--line-2);background:color-mix(in srgb,var(--bg) 90%,transparent)}
 .nav{width:54px;height:56px;border-radius:16px;background:var(--line-2);font-size:24px;color:var(--ink-2);flex:none}
 .nav:disabled{opacity:.3}
-.done{flex:1;height:56px;border-radius:16px;background:var(--g-brand);color:#fff;font-weight:800;font-size:17px;transition:background var(--t-move),transform var(--t-tap)}
+.done{flex:1;height:56px;border-radius:16px;background:var(--g-brand);color:var(--accent-ink);font-weight:800;font-size:17px;transition:background var(--t-move),transform var(--t-tap)}
 .done:active{transform:scale(.98)}
 .done.on{background:var(--g-go)}
 .toast{position:fixed;left:50%;bottom:calc(var(--sab) + 96px);transform:translate(-50%,calc(100% + 140px));z-index:40;background:var(--ink);color:var(--bg);border-radius:999px;
@@ -144,7 +144,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pwa div{font-size:13px;line-height:1.5;min-width:0}
 .pwa b{display:block;font-size:13.5px}
 .pwa span{opacity:.72;font-size:12px}
-.pwa [data-p="go"]{flex:none;height:34px;padding:0 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;font-size:14px}
+.pwa [data-p="go"]{flex:none;height:34px;padding:0 18px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px}
 .pwa [data-p="x"]{flex:none;width:30px;height:30px;border-radius:50%;opacity:.6;font-size:18px;line-height:1}
 
 /* lux, Apple-cut: near-flat. A whisper of brand light up top, a breath of gold that swells once in a blue moon. */
