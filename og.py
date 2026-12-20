@@ -7,6 +7,7 @@ Pillow>=9 API only (Ubuntu 22.04 ships 9.0).
 import os
 
 W, H = 1200, 630
+RENDER = 2  # bump when the renderer changes: app.py abandons cached cards of older renders
 BASE = os.path.dirname(os.path.abspath(__file__))
 F_REG = os.path.join(BASE, "static", "fonts", "Vazirmatn-Regular.ttf")
 F_BOLD = os.path.join(BASE, "static", "fonts", "Vazirmatn-Bold.ttf")
@@ -33,6 +34,17 @@ def _shape(s):
     return get_display(arabic_reshaper.reshape(str(s)))
 
 
+def _font(path, size):
+    """Vazirmatn pinned to the basic engine: our text is already shaped (reshape+bidi), and a complex-text
+    engine (libraqm, bundled with stock Pillow on Windows) would shape it a second time — Persian comes out
+    backwards and jumbled. Same pixels on every machine, with or without raqm."""
+    from PIL import ImageFont
+    try:
+        return ImageFont.truetype(path, size, layout_engine=ImageFont.Layout.BASIC)
+    except TypeError:                       # Pillow < 8: no layout engines at all, plain drawing is basic
+        return ImageFont.truetype(path, size)
+
+
 def _fit(draw, s, font, max_w):
     s = str(s)
     if draw.textlength(s, font=font) <= max_w:
@@ -45,9 +57,9 @@ def _fit(draw, s, font, max_w):
 def render(kind, title, subtitle, stats):
     """kind: 'me' | 'c'. stats: [str] chips. -> PNG bytes."""
     from PIL import Image, ImageDraw, ImageFilter, ImageFont
-    fb, fr = ImageFont.truetype(F_BOLD, 72), ImageFont.truetype(F_REG, 36)
-    fb30, fb34 = ImageFont.truetype(F_BOLD, 30), ImageFont.truetype(F_BOLD, 34)
-    fr26 = ImageFont.truetype(F_REG, 26)
+    fb, fr = _font(F_BOLD, 72), _font(F_REG, 36)
+    fb30, fb34 = _font(F_BOLD, 30), _font(F_BOLD, 34)
+    fr26 = _font(F_REG, 26)
 
     # deep-green gradient + glow (the family's cover feel)
     g = Image.new("RGB", (24, 120))
@@ -66,7 +78,7 @@ def render(kind, title, subtitle, stats):
     d = ImageDraw.Draw(ov)
     for r, a in ((560, 16), (660, 11), (760, 7)):
         d.arc([-260 - r, H - 260 - r, -260 + r, H - 260 + r], 270, 360, fill=(255, 255, 255, a), width=3)
-    d.text((120, 450), _shape("ر"), font=ImageFont.truetype(F_BOLD, 420), fill=(255, 255, 255, 12), anchor="lm")
+    d.text((120, 450), _shape("ر"), font=_font(F_BOLD, 420), fill=(255, 255, 255, 12), anchor="lm")
     R = 1090  # right margin (RTL)
 
     # kind chip
