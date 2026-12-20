@@ -406,8 +406,36 @@ body.has-cfab #app{padding-bottom:calc(var(--sab) + 96px)}
 .m41-fls>h4{margin:0 2px 4px;font-size:12.5px;font-weight:700;color:var(--muted)}
 .m41-fls.tm{border:1.5px solid var(--line);border-radius:14px;padding:8px 10px 10px;margin:8px 0}
 .m41-fld2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
-.m41-fld2 label{display:block;font-size:12px;font-weight:700;color:var(--muted)}
-.m41-fld2 input{width:100%;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font:inherit;font-size:14px;color:var(--ink);outline:none;margin-top:3px}
+.m41-fls select{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font:inherit;font-size:14.5px;color:var(--ink);outline:none}
+.m41-fld{display:flex;align-items:center;gap:8px;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;min-height:58px;text-align:start;font:inherit;color:var(--ink)}
+.m41-fld span{flex:1;min-width:0}
+.m41-fld small{display:block;font-size:11.5px;font-weight:700;color:var(--muted)}
+.m41-fld b{display:block;font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m41-fld i{font-style:normal;font-size:20px}
+.m41-fldx{display:block;margin:6px auto 0;color:var(--red);font:inherit;font-weight:700;font-size:13px;padding:6px 12px}
+.cal{padding:2px 2px 10px}
+.cal-end{display:flex;align-items:stretch;gap:6px;margin-bottom:10px}
+.cal-end>button{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:14px;padding:7px 10px;background:var(--bg);text-align:start;font:inherit;color:var(--ink)}
+.cal-end>button small{display:block;font-size:11.5px;font-weight:700;color:var(--muted)}
+.cal-end>button b{font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.cal-end>button.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.cal-end .arr{align-self:center;color:var(--muted);font-size:20px}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cal-nav b{font-size:17px;font-weight:800}
+.cal-nav button{width:40px;height:40px;border-radius:12px;background:var(--line-2);font-size:20px;color:var(--ink-2);font:inherit}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px 0}
+.cal-grid .wd{text-align:center;font-size:11.5px;font-weight:700;color:var(--muted);padding:4px 0}
+.cal-grid .cd{aspect-ratio:1/1;border-radius:50%;font:inherit;font-size:15px;font-weight:600;color:var(--ink)}
+.cal-grid .cd.o{opacity:.3}
+.cal-grid .cd.t{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.cal-grid .cd.r{background:var(--accent-soft);border-radius:0}
+.cal-grid .cd.rs{border-radius:0 14px 14px 0}
+.cal-grid .cd.re{border-radius:14px 0 0 14px}
+.cal-grid .cd.s{background:var(--accent);color:#fff;font-weight:800}
+.cal-foot{display:flex;gap:8px;margin-top:12px}
+.cal-foot .ok{flex:1;height:48px;border-radius:14px;background:var(--accent);color:#fff;font:inherit;font-weight:800;font-size:16px}
+.cal-foot .ok:disabled{opacity:.4}
+.cal-foot .clr{height:48px;padding:0 18px;border-radius:14px;color:var(--red);font:inherit;font-weight:700;font-size:15px}
 .m41-fldh{font-size:12.5px;color:var(--muted);margin-top:6px}
 .m41-flsel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:2px}
 .m41-flsel select,.m41-flsel input{width:100%;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font:inherit;font-size:14px;color:var(--ink);outline:none}
@@ -835,14 +863,99 @@ function pjCard(g) {
         ${g.next ? `<span>بعدی: ${esc(g.next_rel || "")}</span>` : g.done === g.total ? `<span class="g">تموم شد ✓</span>` : ""}</div></button>`;
 }
 
+/* ---- Jalali calendar: the date-range picker (compact port of the standard jalaali algorithm) ---- */
+const JG = (() => {
+  const div = (a, b) => ~~(a / b), mod = (a, b) => a - ~~(a / b) * b;
+  const BRK = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+  function jalCal(jy, noLeap) {
+    const gy = jy + 621;
+    let leapJ = -14, jp = BRK[0], jump = 0;
+    for (let i = 1; i < BRK.length; i++) { const jm = BRK[i]; jump = jm - jp; if (jy < jm) break; leapJ += div(jump, 33) * 8 + div(mod(jump, 33), 4); jp = jm; }
+    const n = jy - jp;
+    leapJ += div(n, 33) * 8 + div(mod(n, 33) + 3, 4);
+    if (mod(jump, 33) === 4 && jump - n === 4) leapJ++;
+    const march = 20 + leapJ - (div(gy, 4) - div((div(gy, 100) + 1) * 3, 4) - 150);
+    if (noLeap) return { gy, march };
+    const nn = jump - n < 6 ? n - jump + div(jump + 4, 33) * 33 : n;
+    let leap = mod(mod(nn + 1, 33) - 1, 4);
+    return { leap: leap === -1 ? 4 : leap, gy, march };
+  }
+  const g2d = (gy, gm, gd) => {
+    const d = div((gy + div(gm - 8, 6) + 100100) * 1461, 4) + div(153 * mod(gm + 9, 12) + 2, 5) + gd - 34840408;
+    return d - div(div(gy + 100100 + div(gm - 8, 6), 100) * 3, 4) + 752;
+  };
+  const d2g = jdn => {
+    let j = 4 * jdn + 139361631;
+    j += div(div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+    const i = div(mod(j, 1461), 4) * 5 + 308, gm = mod(div(i, 153), 12) + 1;
+    return { gy: div(j, 1461) - 100100 + div(8 - gm, 6), gm, gd: div(mod(i, 153), 5) + 1 };
+  };
+  const j2d = (jy, jm, jd) => { const r = jalCal(jy, true); return g2d(r.gy, 3, r.march) + (jm - 1) * 31 - div(jm, 7) * (jm - 7) + jd - 1; };
+  const d2j = jdn => {
+    const gy = d2g(jdn).gy;
+    let jy = gy - 621;
+    const r = jalCal(jy, false), k0 = jdn - g2d(gy, 3, r.march);
+    if (k0 >= 0) { if (k0 <= 185) return { jy, jm: 1 + div(k0, 31), jd: mod(k0, 31) + 1 }; const k = k0 - 186; return { jy, jm: 7 + div(k, 30), jd: mod(k, 30) + 1 }; }
+    jy--;
+    const k = k0 + 179 + (r.leap === 1 ? 1 : 0);
+    return { jy, jm: 7 + div(k, 30), jd: mod(k, 30) + 1 };
+  };
+  const p2 = n => String(n).padStart(2, "0");
+  return {
+    fromISO(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? d2j(g2d(+m[1], +m[2], +m[3])) : null; },
+    toISO(jy, jm, jd) { const g = d2g(j2d(jy, jm, jd)); return `${g.gy}-${p2(g.gm)}-${p2(g.gd)}`; },
+    monthLen(jy, jm) { return jm <= 6 ? 31 : jm <= 11 ? 30 : jalCal(jy, false).leap === 0 ? 30 : 29; },
+  };
+})();
+const JM = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
+const jD = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+const jfmt = iso => { const d = jD(iso); return d ? d.toLocaleDateString("fa-IR", { day: "numeric", month: "long", year: "numeric" }) : ""; };
+const todayISO = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
+let CAL = null;
+function openCal(end) {
+  const j = JG.fromISO(FL.df || FL.dt) || JG.fromISO(todayISO());
+  CAL = { jy: j.jy, jm: j.jm, df: FL.df || "", dt: FL.dt || "", end: end || (FL.df && !FL.dt ? "dt" : "df") };
+  openSheet(calHTML());
+}
+function calNav(o) { CAL.jm += o; if (CAL.jm < 1) { CAL.jm = 12; CAL.jy--; } if (CAL.jm > 12) { CAL.jm = 1; CAL.jy++; } }
+function calTap(iso) {
+  if (CAL.end === "df") { CAL.df = iso; if (CAL.dt && CAL.dt < iso) CAL.dt = ""; CAL.end = "dt"; }
+  else if (CAL.df && iso < CAL.df) { CAL.df = iso; CAL.dt = ""; }
+  else CAL.dt = iso;
+}
+function calHTML() {
+  const { jy, jm, df, dt, end } = CAL, len = JG.monthLen(jy, jm);
+  const off = (jD(JG.toISO(jy, jm, 1)).getDay() + 1) % 7;   // Saturday-first
+  const pm = jm === 1 ? 12 : jm - 1, py = jm === 1 ? jy - 1 : jy, plen = JG.monthLen(py, pm);
+  const nm = jm === 12 ? 1 : jm + 1, ny = jm === 12 ? jy + 1 : jy, today = todayISO();
+  let cells = "";
+  for (let i = 0; i < 42; i++) {
+    const dn = i - off + 1;
+    const c = dn < 1 ? [py, pm, plen + dn] : dn > len ? [ny, nm, dn - len] : [jy, jm, dn];
+    const iso = JG.toISO(c[0], c[1], c[2]);
+    const cls = "cd" + (dn < 1 || dn > len ? " o" : "") + (iso === today ? " t" : "")
+      + (df && dt && iso > df && iso < dt ? " r" + (i % 7 === 0 ? " rs" : i % 7 === 6 ? " re" : "") : "")
+      + (iso === df || iso === dt ? " s" : "");
+    cells += `<button class="${cls}" data-act="cal-day" data-d="${iso}" aria-label="${jfmt(iso)}">${fa(c[2])}</button>`;
+  }
+  const pill = (v, l, val) => `<button class="${v === end ? "on" : ""}" data-act="cal-end" data-v="${v}"><small>${l}</small><b>${val ? esc(jfmt(val)) : "—"}</b></button>`;
+  return `<div class="cal"><div class="cal-end">${pill("df", "از", df)}<span class="arr">‹</span>${pill("dt", "تا", dt)}</div>
+    <div class="cal-nav"><button data-act="cal-nav" data-o="-1" aria-label="ماه قبل">›</button><b>${JM[jm - 1]} ${fa(jy)}</b><button data-act="cal-nav" data-o="1" aria-label="ماه بعد">‹</button></div>
+    <div class="cal-grid">${WDS.map(w => `<span class="wd">${w}</span>`).join("")}${cells}</div>
+    <div class="cal-foot"><button class="clr" data-act="cal-c">پاک</button><button class="ok" data-act="cal-ok"${df || dt ? "" : " disabled"}>اعمال بازه</button></div></div>`;
+}
 function filterBox() {
   const ch = (k, v, l) => `<button class="chip${FL[k] === v ? " on" : ""}" data-act="fl" data-k="${k}" data-v="${v}">${l}</button>`;
   const kinds = [...new Set(D.events.map(e => e.pid === IN ? "internal" : e.kind))];
   const pjs = D.projects || [];
+  const stSel = (v, l) => `<option value="${v}"${FL.st === v ? " selected" : ""}>${l}</option>`;
   return `<div class="m41-fl">
-    <div class="m41-fls"><h4>وضعیت</h4><div class="m41-flr">${ch("st", "", "همه")}${ch("st", "open", "انجام نشده")}${ch("st", "done", "انجام شده")}${ch("st", "late", "عقب افتاده")}</div></div>
+    <div class="m41-fls"><h4>وضعیت</h4><select id="flSt" aria-label="وضعیت">${stSel("", "همه")}${stSel("open", "انجام نشده")}${stSel("done", "انجام شده")}${stSel("late", "عقب افتاده")}</select></div>
     <div class="m41-fls tm"><h4>بازه زمانی</h4><div class="m41-flr">${ch("tm", "", "هر وقت")}${ch("tm", "today", "امروز")}${ch("tm", "week", "این هفته")}${ch("tm", "past", "روزهای قبل")}${ch("tm", "custom", "دلخواه")}</div>
-    ${FL.tm === "custom" ? `<div class="m41-fld2"><label>از<input type="date" id="flDf" value="${esc(FL.df)}"></label><label>تا<input type="date" id="flDt" value="${esc(FL.dt)}"></label></div>${!(FL.df || FL.dt) ? `<div class="m41-fldh">از و تا رو انتخاب کن — هر کدوم خالی باشه، اون سمت بازه</div>` : ""}` : ""}</div>
+    ${FL.tm === "custom" ? `<div class="m41-fld2">
+      <button class="m41-fld" data-act="cal" data-end="df"><span><small>از</small><b>${jfmt(FL.df) || "انتخاب"}</b></span><i>📅</i></button>
+      <button class="m41-fld" data-act="cal" data-end="dt"><span><small>تا</small><b>${jfmt(FL.dt) || "انتخاب"}</b></span><i>📅</i></button></div>
+      ${!(FL.df || FL.dt) ? `<div class="m41-fldh">بازه‌ت رو از تقویم انتخاب کن — هر سمت خالی باشه، اون سمت بازه</div>` : `<button class="m41-fldx" data-act="cal-clear">حذف بازه</button>`}` : ""}</div>
     <div class="m41-flsel"><select id="flPj" aria-label="پروژه"><option value="">همه پروژه‌ها</option>${pjs.map(g => `<option value="${esc(g.pid)}"${FL.pj === g.pid ? " selected" : ""}>${esc(g.name)}</option>`).join("")}</select>
       <select id="flKind" aria-label="نوع کار"><option value="">همه نوع کارها</option>${kinds.map(k => `<option value="${esc(k)}"${FL.kind === k ? " selected" : ""}>${esc(k === "internal" ? "کار داخلی" : (D.kinds || {})[k] || k)}</option>`).join("")}</select>
       <input id="flQ" type="search" value="${esc(FL.q)}" placeholder="جستجو در اسم کار، پروژه یا عنوان محتوا" enterkeyhint="search"></div>
@@ -938,8 +1051,7 @@ function render() {
   const q = $("#flQ"); if (q) { q.oninput = () => { FL.q = q.value; flSave(); clearTimeout(q._t); q._t = setTimeout(() => { const at = q.selectionStart; render(); const n = $("#flQ"); if (n) { n.focus(); try { n.setSelectionRange(at, at); } catch (_) {} } }, 350); }; }
   const fp = $("#flPj"); if (fp) fp.onchange = () => { FL.pj = fp.value; flSave(); render(); };
   const fk = $("#flKind"); if (fk) fk.onchange = () => { FL.kind = fk.value; flSave(); render(); };
-  const fd = $("#flDf"); if (fd) fd.onchange = () => { FL.df = fd.value; flSave(); render(); };
-  const ft = $("#flDt"); if (ft) ft.onchange = () => { FL.dt = ft.value; flSave(); render(); };
+  const fs = $("#flSt"); if (fs) fs.onchange = () => { FL.st = fs.value; flSave(); render(); };
   marqCheck();
 }
 
@@ -1531,6 +1643,13 @@ document.addEventListener("click", async ev => {
   if (act === "pg-back") { pageBack(); return; }
   if (act === "fl") { FL[a.dataset.k] = a.dataset.v; flSave(); render(); return; }
   if (act === "fl-x") { FL = {st: "", pj: "", kind: "", tm: "", q: "", df: "", dt: ""}; flSave(); render(); return; }
+  if (act === "cal") { openCal(a.dataset.end); return; }
+  if (act === "cal-nav") { calNav(+a.dataset.o); openSheet(calHTML()); return; }
+  if (act === "cal-end") { CAL.end = a.dataset.v; openSheet(calHTML()); return; }
+  if (act === "cal-day") { calTap(a.dataset.d); openSheet(calHTML()); return; }
+  if (act === "cal-c") { CAL.df = CAL.dt = ""; openSheet(calHTML()); return; }
+  if (act === "cal-ok") { FL.df = CAL.df; FL.dt = CAL.dt; flSave(); CAL = null; closeSheet(); render(); return; }
+  if (act === "cal-clear") { FL.df = FL.dt = ""; flSave(); render(); return; }
   if (act === "hub") { hubChoose(true); return; }
   if (act === "studio") { const e = se(); if (e) openStudio(e); }
   else if (act === "shoot") { const e = find(a.dataset.k); if (e) openShoot(e); }
