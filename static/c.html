@@ -206,14 +206,12 @@ textarea:focus,input.txt:focus{border-color:var(--accent);box-shadow:0 0 0 4px c
 .pm.on .chev{transform:rotate(-90deg)}
 .pm-in{padding:4px 10px 14px;background:var(--bg)}
 .pm-in .mh{margin-top:10px}
-/* the edit itself: plays here, straight from the team's Telegram group */
+/* the edit itself: Telegram keeps it; this box only points at it */
 .vid{margin:14px 0 4px}
 .vid-box{position:relative;margin:0 auto;border-radius:20px;overflow:hidden;background:#000;max-height:66vh;aspect-ratio:var(--ar,9/16);
   box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.vid-box.tg{aspect-ratio:auto;min-height:150px;display:grid;place-items:center;text-align:center;color:#fff;padding:24px;font-size:14.5px;line-height:1.8}
 .vid-box .tgbtn{display:inline-block;margin-top:14px;padding:10px 22px;border-radius:999px;background:#fff;color:#000;font-weight:700;text-decoration:none;font-size:15px}
-.vid-box video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
-.vid-box .off{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;padding:24px;font-size:14.5px;line-height:1.8;
-  background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.65)) center/cover}
 .vid-h{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--muted);margin:0 2px 8px}
 .vid-h em{font-style:normal;margin-inline-start:auto;font-weight:500}
 .vid .hint{color:var(--muted);font-size:12.5px;margin-top:6px;text-align:center}
@@ -433,31 +431,28 @@ let fixT = null;
 function videoHTML(m, x) {
   const v = x.video;
   if (!v) return "";
-  const ar = v.w && v.h ? `${v.w}/${v.h}` : "9/16";
-  const bg = v.poster ? `style="background-image:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.7)),url('${esc(v.poster)}')"` : "";
-  const player = v.archived
-    ? `<div class="off" ${bg}><div><b style="font-size:17px">تأیید شد ✓</b><br>نسخه نهایی در گروه تلگرام پروژه‌ست.
-        ${v.tg ? `<br><a class="tgbtn" href="${esc(v.tg)}" target="_blank" rel="noopener">دیدن در تلگرام</a>` : ""}</div></div>`
-    : v.playable
-    ? `<video id="vd" controls playsinline preload="metadata" ${v.poster ? `poster="${esc(v.poster)}"` : ""} src="${esc(v.src)}"></video>`
-    : `<div class="off" ${v.poster ? `style="background-image:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.7)),url('${esc(v.poster)}')"` : ""}><div><b style="font-size:17px">ویدیو رسیده ✓</b><br>${v.pending ? "به‌زودی همین‌جا پخش می‌شه." : "نسخه قابل پخش به‌زودی این‌جا میاد."}</div></div>`;
   let h = `<div class="vid"><div class="vid-h">🎬 ویدیو${v.v > 1 ? ` · نسخه ${fa(v.v)}` : ""}<em>${esc(when(v.at))}</em></div>
-    <div class="vid-box" style="--ar:${ar}">${player}</div>${v.risky && v.playable ? `<div class="hint">اگه پخش نشد، در مرورگر دیگری باز کنین.</div>` : ""}</div>`;
+    <div class="vid-box tg"><div><b style="font-size:17px">نسخه ${fa(v.v)} در گروه تلگرامه 🎬</b><br>با کیفیت اصلی اون‌جاست.
+        ${v.tg ? `<br><a class="tgbtn" href="${esc(v.tg)}" target="_blank" rel="noopener">دیدن در تلگرام</a>` : ""}</div></div></div>`;
   if (v.state === "approved") h += `<div class="scn-st ok">✓ ${v.ok && v.ok.by && v.ok.by !== "کارفرما" ? esc(v.ok.by) + " تأیید کرد" : "تأیید کردین"}، ${esc(when(v.ok && v.ok.at))}</div>
     ${x.published ? "" : `<button class="lnk" data-act="vid-fix" style="margin-top:10px">اصلاحیه لازمه؟</button>`}`;
   else if (v.state === "changes" && v.req) h += `<div class="scn-st wait"><div><b>نظرتون رسید؛ در حال اصلاحه</b>
-    <span class="q">${v.req.t != null ? `<button class="tjump" data-act="vid-jump" data-t="${v.req.t}">⏱ ${clock(v.req.t)}</button> ` : ""}${quote(v.req.note, v.req.voice)}</span></div></div>`;
+    <span class="q">${v.req.t != null ? `⏱ ${clock(v.req.t)} ` : ""}${quote(v.req.note, v.req.voice)}</span></div></div>`;
   /* waiting: no buttons here anymore — they live in the sticky bar (actbarHTML), with the due tag */
   h += `<div id="vidFix" style="display:none"><div class="lab">چی در ویدیو عوض بشه؟</div><div id="tWrap"></div><div id="vfRec"></div>
     <div class="lab">یا بنویسین</div><textarea id="vfTx" placeholder="مثلاً «متن روی تصویر اشتباه‌ست» یا «موزیک آرام‌تر باشه»"></textarea>
     <button class="btn" data-act="vid-send" style="margin-top:14px">فرستادن</button></div>`;
   return h;
 }
+const parseT = v => { const m = String(v || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).trim().match(/^(?:(\d+):)?([0-5]?\d)$/);
+  if (!m) return null; const t = (+m[1] || 0) * 60 + (+m[2]); return t > 0 ? t : null; };
 function tChip() {
   const w = $("#tWrap");
   if (!w) return;
   w.innerHTML = fixT != null ? `<span class="tchip">⏱ در لحظه ${clock(fixT)} <button data-act="vid-t-x" aria-label="بدون زمان">×</button></span>`
-    : `<span class="tchip none">بدون زمان خاص · <button data-act="vid-t-now" style="font-size:13.5px;opacity:1;color:var(--accent);font-weight:700">زمان فعلی ویدیو</button></span>`;
+    : `<span class="tchip none">بدون زمان خاص · <input id="tIn" inputmode="numeric" placeholder="لحظه، مثلاً ۰:۱۲" style="width:120px;font:inherit;color:inherit;background:none;border:0;border-bottom:1px dashed currentColor;outline:none"></span>`;
+  const ti = $("#tIn");
+  if (ti) ti.onchange = () => { const t = parseT(ti.value); if (t != null) { fixT = t; tChip(); } };
 }
 const scWaiting = () => D.months.filter(m => !m.over).flatMap(m => m.contents.filter(x => x.scenario && x.scenario.state === "sent" && !x.published).map(x => ({m, x})));
 /* «صحنه ۱:» / «نریشن:» at the start of a line get a quiet emphasis, so the script reads like a script */
@@ -681,9 +676,6 @@ function openContent(month, code) {
   const sh = $("#sheet");
   sh.dataset.month = month; sh.dataset.code = code;
   fixT = null;
-  const vd = $("#vd");
-  if (vd) vd.addEventListener("error", () => { const b = vd.closest(".vid-box"); if (b && !b.querySelector(".off")) b.insertAdjacentHTML("beforeend",
-    `<div class="off"><div><b style="font-size:17px">پخش نشد</b><br>اینترنت رو بررسی کنین و دوباره باز کنین؛ اگه باز هم نشد به تیم خبر بدین.</div></div>`); });
   $("#cmtGo").onclick = async () => {
     const text = $("#cmt").value.trim();
     if (!text) { $("#cmt").focus(); toast("لطفاً نظرتون رو بنویسین"); return; }
@@ -762,13 +754,10 @@ document.addEventListener("click", async ev => {
     if (w.t === "cal") { PG_MONTH = w.m.month; goPage("contents"); }
     else openContent(w.m.month, w.x.code); }
   else if (act === "vid-fix") {
-    const vd = $("#vd"); if (vd) { try { vd.pause(); } catch (_) {} fixT = vd.currentTime > 0.5 ? Math.floor(vd.currentTime) : null; }
     const f = $("#vidFix"); f.style.display = "block"; (a.closest(".actbar") || a).style.display = "none"; tChip();
-    recIn("#vfRec", () => { const v2 = $("#vd"); if (v2 && !v2.paused) { try { v2.pause(); } catch (_) {} if (fixT == null && v2.currentTime > 0.5) { fixT = Math.floor(v2.currentTime); tChip(); } } });
+    recIn("#vfRec");
     setTimeout(() => f.scrollIntoView({block: "center", behavior: "smooth"}), 60); }
   else if (act === "vid-t-x") { fixT = null; tChip(); }
-  else if (act === "vid-t-now") { const vd = $("#vd"); fixT = vd ? Math.floor(vd.currentTime || 0) : 0; tChip(); }
-  else if (act === "vid-jump") { const vd = $("#vd"); if (vd) { vd.currentTime = +a.dataset.t; vd.scrollIntoView({block: "center", behavior: "smooth"}); vd.play().catch(() => {}); } }
   else if (act === "vid-ok" || act === "vid-send") {
     const sh = $("#sheet"), mo = sh.dataset.month, code = sh.dataset.code;
     const note = act === "vid-send" ? $("#vfTx").value.trim() : "";

@@ -1182,7 +1182,7 @@ html[data-nav=side]::view-transition-new(page){animation:vtRise .3s var(--out) b
 .vmgr>small{display:flex;gap:8px;align-items:center;color:var(--muted);font-weight:700;font-size:12.5px;margin:0 2px 8px}
 .vmgr>small em{font-style:normal;margin-inline-start:auto;font-weight:600}
 .vmgr .vp{margin:0 auto;border-radius:14px;overflow:hidden;background:#000;max-height:52vh;aspect-ratio:var(--ar,9/16)}
-.vmgr .vp video{display:block;width:100%;height:100%;object-fit:contain}
+.vmgr .vp.tg{aspect-ratio:auto;min-height:110px;display:grid;place-items:center;text-align:center;color:#fff;padding:22px 16px;font-size:14px;line-height:1.9}
 .vmgr .vst{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
 .vmgr .vst.approved{background:var(--green-soft);color:var(--green)} .vmgr .vst.changes{background:var(--orange-soft,rgba(232,140,20,.12));color:var(--orange,#c46a00)}
 .vmgr .vrq{font-size:14px;line-height:1.8;margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--orange-soft,rgba(232,140,20,.12))}
@@ -1967,9 +1967,9 @@ const SH={stack:[],cur:null,pend:null,back:false};
 function sheetBack(){const p=SH.stack.pop();if(!p)return closeSheet();SH.back=true;window[p.n](...p.a)}
 /* who opened the sheet: every sheet-making function is wrapped once, so openSheet knows how to rebuild it later.
    rep = a result that takes the place of the step it closes; tr = a question that is never returned to */
-{const KIND={resultSheet:"rep",shiftDone:"rep",askSheet:"tr",inForm:"tr",backupLockSheet:"tr"},BYNAME=new Set(["openSettings","textsSheet","newProject","shortcutsSheet","allLinks","botSetup","videoSetup","teamEdit","teamInvite"]);
+{const KIND={resultSheet:"rep",shiftDone:"rep",askSheet:"tr",inForm:"tr",backupLockSheet:"tr"},BYNAME=new Set(["openSettings","textsSheet","newProject","shortcutsSheet","allLinks","botSetup","teamEdit","teamInvite"]);
  ["overdueSheet","pairSheet","newProject","monthDetails","contentSheet","teamEdit","teamInvite","memberView","allLinks","memberLink","editProject",
-  "shortcutsSheet","crewSheet","customNext","taskSheet","conflictSheet","clientLink","linkTelegram","linkedSheet","botSetup","videoSetup","openSettings",
+  "shortcutsSheet","crewSheet","customNext","taskSheet","conflictSheet","clientLink","linkTelegram","linkedSheet","botSetup","openSettings",
   "resultSheet","shiftDone","askSheet","inListSheet","inTaskSheet","inForm","secLogSheet","backupLockSheet","textsSheet","textEdit"].forEach(n=>{const f=window[n];if(typeof f!=="function")return;
    window[n]=function(...a){const k=BYNAME.has(n)?n:n+"|"+a.slice(0,3).map(x=>x&&typeof x==="object"||typeof x==="function"?typeof x:String(x)).join("|");
      SH.pend={n,a,key:k,t:Date.now(),rep:KIND[n]==="rep",tr:KIND[n]==="tr"};return f.apply(this,a)}})}
@@ -3901,6 +3901,7 @@ function crewSheet(pid,month){
 /* the edit's video (posted in the project's Telegram group): play it, see what the client said */
 function videoMgrSlot(pid,month,key){return /^(edit|send|pub)\.\d+$/.test(key)?`<div class="vmgr" id="vidMgr" data-pid="${esc(pid)}" data-month="${esc(month)}" data-key="${esc(key)}"><small>🎬 ویدیو</small><div class="none">…</div></div>`:""}
 const vclock=t=>{t=Math.max(0,Math.floor(+t||0));return faNum(Math.floor(t/60)+":"+String(t%60).padStart(2,"0"))};
+const parseT=v=>{const m=String(v||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).trim().match(/^(?:(\d+):)?([0-5]?\d)$/);if(!m)return null;const t=(+m[1]||0)*60+(+m[2]);return t>0?t:null};
 async function videoMgrFill(){
   const b=$("#vidMgr");if(!b)return;
   const {pid,month,key}=b.dataset, code=month+String(key.split(".")[1]).padStart(2,"0"), p=PROJECTS.find(x=>x.id===pid);
@@ -3908,19 +3909,15 @@ async function videoMgrFill(){
   if(!document.body.contains(b))return;
   if(!v){b.innerHTML=`<small>🎬 ویدیو</small><div class="none">${p&&p.telegram&&p.telegram.chat_id?"هنوز نرسیده. ادیتور ویدیو رو در پی‌وی ربات (یا گروه پروژه) می‌فرستد و کد محتوا رو انتخاب می‌کنه؛ همین‌جا، در صفحه کارفرما و با یک پست مرتب در گروه می‌نشیند.":"برای این‌که ویدیوها خودشان این‌جا بنشینند، اول گروه تلگرام پروژه رو وصل کنین."}</div>`;return}
   const st={sent:"منتظر نظر کارفرما",approved:"تأیید کارفرما ✓",changes:"اصلاحیه کارفرما"}[v.state]||"";
-  const ar=v.w&&v.h?`${v.w}/${v.h}`:"9/16";
   b.innerHTML=`<small>🎬 ویدیو${v.v>1?" · نسخه "+faNum(v.v):""}<span class="vst ${esc(v.state)}">${st}</span><em>${esc(v.by||"")}${v.mb?" · "+faNum(v.mb)+" مگ":""}</em></small>
-    <div class="vp${v.playable&&!v.archived?"":" msg"}" style="--ar:${ar}">${v.archived?`<div class="none" style="color:#fff;padding:30px 16px;text-align:center">تأیید شد ✓ — از روی سرور برداشته شد و در گروه تلگرام هست.${v.tg?`<br><a href="${esc(v.tg)}" target="_blank" rel="noopener" style="color:#fff;font-weight:700">دیدن در تلگرام ↗</a>`:""}</div>`:v.playable?`<video id="vdM" controls playsinline preload="metadata" ${v.poster?`poster="${esc(v.poster)}"`:""} src="${esc(v.src)}"></video>`:`<div class="none" style="color:#fff;padding:30px 16px;text-align:center">${v.pending?"فایل بزرگه؛ منتظره ادیتور با دکمه «📤 گذاشتن فایل» در پی‌وی ربات، اون رو برای کارفرما بذاره.":"بیشتر از ۲۰ مگه و پخش نمی‌شه. از ادیتور بخواین با دکمه «📤» در پی‌وی ربات اون رو بذاره یا خروجی سبک‌تر بفرسته."}</div>`}</div>
-    ${v.q?`<div class="hint" style="margin-top:6px">پخش با کیفیت سبک‌ترِ تلگرام (${faNum(v.q)}p)؛ فایل اصلی دست‌نخورده در گروه‌ست.</div>`:""}
-    ${(v.reqs||[]).slice().reverse().map(r=>`<div class="vrq${r.done?" done":""}">${r.t!=null?`<b data-t="${r.t}">⏱ ${vclock(r.t)}</b> `:""}${r.note?`«${esc(r.note)}» `:""}<span class="hint" style="display:inline">${esc(r.by||"")}${r.done?" · نسخه "+faNum(r.v)+"، انجام شد":""}</span>${vPlay(r.voice)}</div>`).join("")}
-    ${(v.tnotes||[]).slice().reverse().map(r=>`<div class="vrq tn${r.done?" done":""}">${r.t!=null?`<b data-t="${r.t}">⏱ ${vclock(r.t)}</b> `:""}«${esc(r.note)}» <span class="hint" style="display:inline">نکته تیم${r.done?" · نسخه "+faNum(r.v)+"، انجام شد":""}</span></div>`).join("")}
+    <div class="vp tg">${v.tg?`🎬 نسخه ${faNum(v.v)} در گروه تلگرامه.<br><a href="${esc(v.tg)}" target="_blank" rel="noopener" style="color:#fff;font-weight:700">دیدن در تلگرام ↗</a>`:`نسخه ${faNum(v.v)} رسیده ✓ — در گروه تلگرام پروژه‌ست.`}</div>
+    ${(v.reqs||[]).slice().reverse().map(r=>`<div class="vrq${r.done?" done":""}">${r.t!=null?`<b>⏱ ${vclock(r.t)}</b> `:""}${r.note?`«${esc(r.note)}» `:""}<span class="hint" style="display:inline">${esc(r.by||"")}${r.done?" · نسخه "+faNum(r.v)+"، انجام شد":""}</span>${vPlay(r.voice)}</div>`).join("")}
+    ${(v.tnotes||[]).slice().reverse().map(r=>`<div class="vrq tn${r.done?" done":""}">${r.t!=null?`<b>⏱ ${vclock(r.t)}</b> `:""}«${esc(r.note)}» <span class="hint" style="display:inline">نکته تیم${r.done?" · نسخه "+faNum(r.v)+"، انجام شد":""}</span></div>`).join("")}
     <div class="tnf"><textarea class="txt" id="tnTx" rows="2" placeholder="نکته تیم برای ادیتور… (کارفرما نمی‌بینه)"></textarea>
-      <div class="tnr"><label class="hint" id="tnAtL"><input type="checkbox" id="tnAt"> از لحظه <b id="tnClock">۰:۰۰</b> ویدیو</label><span class="grow"></span><button class="pill" id="tnGo">فرستادن برای ادیتور</button></div></div>`;
-  b.querySelectorAll("[data-t]").forEach(x=>x.onclick=()=>{const vd=$("#vdM");if(vd){vd.currentTime=+x.dataset.t;vd.play().catch(()=>{})}});
-  { const go=$("#tnGo"),vd=$("#vdM"),ck=$("#tnAt"),cl=$("#tnClock");
-    if(vd){const tick=()=>{cl.textContent=vclock(vd.currentTime)};vd.addEventListener("timeupdate",tick);vd.addEventListener("pause",()=>{if(vd.currentTime>0)ck.checked=true;tick()})}else $("#tnAtL").hidden=true;
+      <div class="tnr"><input class="txt" id="tnT" inputmode="numeric" placeholder="لحظه، مثلاً ۰:۱۲ (اختیاری)" style="max-width:180px"><span class="grow"></span><button class="pill" id="tnGo">فرستادن برای ادیتور</button></div></div>`;
+  { const go=$("#tnGo");
     go.onclick=async()=>{const tx=$("#tnTx"),note=tx.value.trim();if(!note){tx.focus();return}go.disabled=true;
-      try{await api(`/api/video/${encodeURIComponent(pid)}/${month}/${code}/team-note`,{method:"POST",body:JSON.stringify({note,t:vd&&ck.checked?Math.floor(vd.currentTime):null})});toast("برای ادیتور رفت ✓ کارفرما نمی‌بینه");videoMgrFill()}
+      try{await api(`/api/video/${encodeURIComponent(pid)}/${month}/${code}/team-note`,{method:"POST",body:JSON.stringify({note,t:parseT($("#tnT").value)})});toast("برای ادیتور رفت ✓ کارفرما نمی‌بینه");videoMgrFill()}
       catch(e){toast(e.message);go.disabled=false}}; }
 }
 function shootCardMgr(pid,month,key){
@@ -4342,7 +4339,7 @@ async function linkTelegram(pid){
       <div class="hint">پیام‌هایی که ربات برای کارفرما در این گروه می‌فرستد. هر کدام رو که دست نزنید، به تاپیک اصلی می‌ره${l.topic_name?` («${esc(l.topic_name)}»)`:""}.</div>
       <div id="tpList" class="tpl"><div class="hint">…</div></div>
       <div class="hint" id="tpMiss" style="margin-top:8px">تاپیکی در فهرست نیست؟ یک پیام در اون تاپیک بنویسین؛ چند ثانیه بعد این‌جا میاد.</div></div>`:""}
-    ${l.chat_id&&SETTINGS.tg_video_intake?`<div class="edsec"><h3>🎬 تاپیک فایل‌های ادیت</h3>
+    ${l.chat_id?`<div class="edsec"><h3>🎬 تاپیک فایل‌های ادیت</h3>
       <div class="hint">ادیتور فایل نهایی (ویدیو یا MP4) رو در این تاپیک می‌فرستد؛ ربات بعد از هر فایل می‌پرسد کد کدام محتواست، با دکمه «این اصلاً محتوا نیست».</div>
       <div id="eList" class="tlist"><div class="hint">…</div></div>
       <div class="cmdrow" style="margin-top:10px"><span>یا داخل همون تاپیک بنویسین</span><code dir="ltr" id="eCmd">/edits</code><button class="link" id="eCp">کپی</button></div>
@@ -4454,47 +4451,6 @@ function botSetup(onDone,onCancel){
     toast(`ربات \u2066@${r.username}\u2069 وصل شد ✓${r.auto_proxy?" (از طریق فیلترشکن)":""}`);onDone&&onDone()};
 }
 
-/* big videos: the bot reads files from Telegram with the full protocol, which needs an app key once.
-   The easy way: the manager's phone number + the code Telegram sends; Ritm fetches the key itself. */
-function videoSetup(onDone,onCancel){
-  openSheet(`<h2>ویدیوهای بزرگ، خودکار</h2><div class="sub">هر ویدیویی که به ربات داده بشه، با هر حجمی خودش روی سرور می‌ره و در صفحه کارفرما پخش می‌شه؛ کسی چیزی آپلود نمی‌کنه. فقط یک بار:</div>
-    <div class="box" style="padding:14px 16px">
-      <div class="field"><label>شماره تلگرام شما</label><input class="txt" id="vPhone" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="+98 912 123 4567"></div>
-      <div class="field" id="vCodeF" style="display:none"><label>کدی که «Telegram» در خود تلگرام فرستاد</label><input class="txt" id="vCode" dir="ltr" inputmode="text" autocomplete="one-time-code" placeholder="مثلاً aB3dE9kQ"></div>
-      <div class="hint">ریتم با این کد فقط یک «کلید برنامه» از my.telegram.org می‌گیره تا ربات خودش بتواند ویدیوهای بزرگ رو بخونه؛ به پیام‌ها و حساب شما دسترسی نداره و چیزی ذخیره نمی‌کنه جز همون کلید.</div>
-    </div>
-    <details class="box" style="padding:10px 16px;margin-top:10px"><summary style="cursor:pointer;font-weight:600">یا دستی وارد کنین</summary>
-      <ol class="steps-list" style="margin-top:10px">
-      <li>در مرورگر <b dir="ltr">my.telegram.org</b> رو باز کنین و با شماره تلگرام خودتون وارد بشین.</li>
-      <li><b>API development tools</b> رو بزنین. اگه فرم خواست: یک نام دلخواه (مثلاً Ritm) بنویسین و ذخیره کنین.</li>
-      <li>دو مقدار <b dir="ltr">api_id</b> و <b dir="ltr">api_hash</b> رو این‌جا بذارین.</li></ol>
-      <div class="field" style="margin-top:10px"><input class="txt" id="vApiId" dir="ltr" inputmode="numeric" placeholder="api_id — مثلاً 1234567"></div>
-      <div class="field"><input class="txt" id="vApiHash" dir="ltr" placeholder="api_hash — ۳۲ حرف و عدد"></div>
-      <button class="pill ghost" id="vManual">روشن کن با همین دو مقدار</button>
-    </details>
-    <div class="err" id="err"></div>
-    <div class="foot"><button class="pill big" id="go">فرستادن کد</button><button class="pill big ghost" id="cancel">انصراف</button></div>`);
-  let phone="";
-  const err=m=>{$("#err").textContent=m;$("#err").style.display=m?"block":"none"};
-  const done=async()=>{SETTINGS=await api("/api/settings");toast("روشن شد ✓ از این به بعد هر ویدیویی خودش روی سرور می‌ره");onDone&&onDone()};
-  $("#cancel").onclick=()=>onCancel?onCancel():closeSheet();
-  $("#go").onclick=async e=>{const btn=e.target;err("");
-    if(!phone){const v=$("#vPhone").value.trim();if(!v){$("#vPhone").focus();return}
-      btn.disabled=true;btn.textContent="در حال فرستادن…";
-      try{const r=await api("/api/telegram/video/code",{method:"POST",body:JSON.stringify({phone:v})});phone=r.phone;
-        $("#vPhone").value=phone;$("#vPhone").disabled=true;$("#vCodeF").style.display="";$("#vCode").focus();btn.textContent="روشن کن"}
-      catch(er){err(er.message);btn.textContent="فرستادن کد"}
-      btn.disabled=false;return}
-    const c=$("#vCode").value.trim();if(!c){$("#vCode").focus();return}
-    btn.disabled=true;btn.textContent="در حال گرفتن کلید از تلگرام…";
-    try{await api("/api/telegram/video/login",{method:"POST",body:JSON.stringify({phone,code:c})});await done()}
-    catch(er){err(er.message);btn.disabled=false;btn.textContent="روشن کن";if(/منقضی/.test(er.message)){phone="";$("#vPhone").disabled=false;$("#vCodeF").style.display="none";btn.textContent="فرستادن کد"}}};
-  $("#vManual").onclick=async e=>{const id=$("#vApiId").value.trim(),h=$("#vApiHash").value.trim();if(!id||!h){$("#vApiId").focus();return}
-    e.target.disabled=true;e.target.textContent="در حال اتصال به تلگرام…";err("");
-    try{await api("/api/telegram/video",{method:"POST",body:JSON.stringify({api_id:id,api_hash:h})});await done()}
-    catch(er){err(er.message);e.target.disabled=false;e.target.textContent="روشن کن با همین دو مقدار"}};
-}
-
 /* ============ settings ============ */
 async function saveSettings(patch,quiet){
   try{SETTINGS=await api("/api/settings",{method:"PUT",body:JSON.stringify(patch)});if(!quiet)toast("ذخیره شد");return true}
@@ -4570,8 +4526,6 @@ function renderSettings(focus){
      <div class="opt"><div class="l"><b>ربات</b>${conn}</div>${t.effective?`<button class="link" id="tgChange">تغییر ربات</button>`:`<button class="pill" id="tgSetup">تنظیم ربات</button>`}</div>
      <div class="opt"><div class="l"><b>اعلان‌ها روی گوشی</b><span>${tgPaired?`وصله ✓ — هر صبح خلاصه روز و کارهای خودتون با دکمه ✅، هشدارها، و هر شب یک نسخه پشتیبان${(NSTATUS.tg_backup||{}).at?` (آخرین: ${esc(agoFa(NSTATUS.tg_backup.at))})`:""}`:"خلاصه صبح با دکمه ✅، هشدارها و پشتیبان شبانه، در تلگرام شما"}</span></div>
        ${tgPaired?`<button class="link" id="tBot">آزمایش</button>${sw("nBot",b.enabled)}`:`<button class="pill ${t.effective?"":"ghost"}" id="pair">اتصال به تلگرام من</button>`}</div>
-     ${t.effective?`<div class="opt"><div class="l"><b>ویدیوهای بزرگ</b><span>${t.video&&t.video.ready?"روشن ✓ — هر ویدیویی که به ربات داده بشه، با هر حجمی خودش روی سرور می‌ره":"ویدیوهای تا ۲۰ مگ خودشان روی سرور می‌روند؛ برای بزرگ‌ترها (با کیفیت اصلی)، یک بار روشن کنین:"}</span></div>
-       ${t.video&&t.video.ready?`<button class="link" id="vidOff">خاموش</button>`:`<button class="pill ghost" id="vidOn">روشن کردن</button>`}</div>`:""}
      ${t.effective?`<div class="opt"><div class="l"><b>خبر برای کارفرما</b><span>در گروه هر پروژه: جمع‌بندی هفتگی محتواهای منتشرشده (پنجشنبه‌ها)، گزارش آماده، یادآوری روز قبل ضبط، تغییر تاریخ بعد از تأیید. کارفرمایی که صفحه‌اش رو به گوشی اضافه کنه، لحظه‌های مهم رو اعلان هم می‌گیره.</span></div>${sw("cnOn",(st.client_notify||{}).enabled!==false)}</div>`:""}
      <button class="opt txrow" id="txOpen"><div class="l"><b>متن پیام‌ها</b><span>هر چیزی که ربات به کارفرما، تیم و شما می‌گه؛ ببینین و به زبان خودتون بنویسین</span></div><span class="chev">‹</span></button>
    </div></div>
@@ -4647,9 +4601,6 @@ ${st.server?"":`     <div class="opt"><div class="l"><b>اعلان روی صفح
     try{await api("/api/shutdown",{method:"POST",body:"{}"})}catch(e){toast(e.message);return}
     document.body.innerHTML=`<div style="display:grid;place-items:center;height:100vh;font:16px Vazirmatn,system-ui;color:#86868b;text-align:center">برنامه خاموش شد.<br>برای اجرای دوباره، Ritm.exe (یا فایل start) رو باز کنین.</div>`};
   const ts=$("#tgSetup")||$("#tgChange");if(ts)ts.onclick=()=>botSetup(reopen,reopen);
-  if($("#vidOn"))$("#vidOn").onclick=()=>videoSetup(reopen,reopen);
-  if($("#vidOff"))$("#vidOff").onclick=async()=>{if(!await askSheet("ویدیوهای بزرگ خاموش بشه؟","ویدیوهای تا ۲۰ مگ همچنان خودشان روی سرور می‌روند.","خاموش کردن",true))return reopen();
-    try{await api("/api/telegram/video",{method:"POST",body:JSON.stringify({off:true})});SETTINGS=await api("/api/settings");toast("خاموش شد")}catch(e){toast(e.message)}reopen()};
   const pr=$("#pair");if(pr)pr.onclick=async e=>{
     if(!t.effective) return botSetup(reopen,reopen);
     e.target.disabled=true;
