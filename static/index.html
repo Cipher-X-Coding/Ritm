@@ -636,6 +636,9 @@ details.pastdays summary::-webkit-details-marker{display:none} details.pastdays 
 @media (pointer:coarse){
   .chk{width:28px;height:28px;position:relative}
   .chk::after{content:"";position:absolute;inset:-9px}
+  .wnav{position:relative}
+  .week>.wnav:first-child::after{content:"";position:absolute;inset:-8px -14px -8px -2px}
+  .week>.wnav:last-child::after{content:"";position:absolute;inset:-8px -2px -8px -14px}
   .icon-btn{width:44px;height:44px}
   .qbtn{height:40px;padding:0 16px;font-size:14px}
   .nav button{height:36px}
@@ -1614,7 +1617,7 @@ function recClash(d,ctx){
 function overdueEvents(pid){const s=since();return AGENDA.events.filter(e=>KIND[e.kind]&&!e.done&&e.d<TODAY&&e.d>=s&&e.d>=TODAY-14&&(!pid||e.pid===pid)).sort((a,b)=>a.d-b.d)}
 function dismissed(k){const v=(SETTINGS.dismissed||{})[k];return !!v&&(v==="always"||parseJ(v)>TODAY)}
 const cfKey=c=>`cf:${c.date}:${c.kind}`;
-function upcomingConflicts(pid){return AGENDA.conflicts.filter(c=>c.d>=TODAY&&c.d<=TODAY+45&&!dismissed(cfKey(c))&&(!pid||c.items.some(i=>i.pid===pid)))}
+function upcomingConflicts(pid){return AGENDA.conflicts.filter(c=>c.d>=TODAY&&c.d<=TODAY+10&&!dismissed(cfKey(c))&&(!pid||c.items.some(i=>i.pid===pid)))}
 function approvalsOf(p){
   const out=[];p.months.slice(-2).forEach(m=>{const a=m.approval||{},c=m.calendar_sent;
     if(a.status==="changes_requested"&&!a.resolved) out.push({p,m,a,k:"chg"});
@@ -1735,9 +1738,15 @@ function decisionsOf(pid,noDue){
 let DECS=[];
 function decisionsHTML(pid,noDue){
   DECS=decisionsOf(pid,noDue);
-  return DECS.length?`<div class="decs">${DECS.map((d,i)=>`<div class="dec ${d.cls}"><div class="top"><div class="ic">${d.ic}</div>
+  if(!DECS.length) return "";
+  const one=(d,i)=>`<div class="dec ${d.cls}"><div class="top"><div class="ic">${d.ic}</div>
     <div class="tx"><b>${esc(d.t)}</b>${d.s?`<span>${esc(d.s)}</span>`:""}</div></div>
-    <div class="acts"><button class="pill" onclick="decAct(${i},1,this)">${esc(d.a1[0])}</button><button class="pill ghost" onclick="decAct(${i},2,this)">${esc(d.a2[0])}</button></div></div>`).join("")}</div>`:"";
+    <div class="acts"><button class="pill" onclick="decAct(${i},1,this)">${esc(d.a1[0])}</button><button class="pill ghost" onclick="decAct(${i},2,this)">${esc(d.a2[0])}</button></div></div>`;
+  const MAX=4;
+  if(DECS.length<=MAX) return `<div class="decs">${DECS.map(one).join("")}</div>`;
+  return `<div class="decs">${DECS.slice(0,MAX).map(one).join("")}`
+    +`<button class="link" style="align-self:center;padding:2px 12px 6px" onclick="this.nextElementSibling.style.display='flex';this.remove()">بقیه (${faNum(DECS.length-MAX)}) ⌄</button>`
+    +`<div class="decs" style="display:none">${DECS.slice(MAX).map((d,k)=>one(d,k+MAX)).join("")}</div></div>`;
 }
 function decAct(i,w,btn){const d=DECS[i];if(!d)return;haptic(8);(w===1?d.a1:d.a2)[1](btn)}
 function attentionHTML(pid,noDue){return decisionsHTML(pid,noDue)}
@@ -3523,20 +3532,12 @@ function cmdRun(i){const x=CMD&&CMD.flat&&CMD.flat[i];if(!x)return;srRemember(x.
 
 /* ============ the morning sentence ============ */
 function greeting(){const h=new Date().getHours();return h<5?"شب بخیر.":h<12?"صبح بخیر.":h<16?"ظهر بخیر.":h<20?"عصر بخیر.":"شب بخیر."}
+/* the morning sentence: today's shape only. Problems live in the decisions list below, with buttons. */
 function briefing(evs){
   const parts=[];
   [["recording","جلسه ضبط"],["meeting","جلسه تحلیل"],["publish","انتشار"],["send","ارسال فایل"],["report","گزارش"],["planning","برنامه‌ریزی"],["calendar","تقویم کارفرما"]]
     .forEach(([k,l])=>{const c=evs.filter(e=>e.kind===k).length;if(c)parts.push(`${faNum(c)} ${l}`)});
-  const first=parts.length?`امروز ${joinFa(parts)} داریم.`:evs.length?`امروز سبکه؛ فقط ${faNum(evs.length)} کار روزمره.`:"امروز کاری ثبت نشده.";
-  const c=[];
-  PROJECTS.forEach(p=>approvalsOf(p).forEach(a=>{if(a.k==="chg")c.push(`«${p.name}» تغییر تقویم خواسته؛ اول سراغ اون برو.`)}));
-  delaysOf().forEach(x=>c.push(`${x.dl.by} گفته «${faNum(x.dl.title)}» عقب می‌افتد.`));
-  const cf=AGENDA.conflicts.filter(x=>x.d>=TODAY&&x.d<=TODAY+10&&!dismissed(cfKey(x)))[0];
-  if(cf) c.push(`حواست به تداخل ${cf.kind==="recording"?"ضبط":"جلسه"} ${wname(cf.d)} ${nice(cf.d)} باشه.`);
-  const od=overdueEvents().length; if(od) c.push(`${faNum(od)} کار از روزهای قبل تیک نخورده.`);
-  PROJECTS.forEach(p=>{const s=stateOf(p);if(s.k!=="wait")c.push(`وقت ساخت ماه ${faNum(p.next.month)} «${p.name}» هست.`)});
-  PROJECTS.forEach(p=>approvalsOf(p).forEach(a=>{if(a.k==="wait")c.push(`تأیید تقویم «${p.name}» هنوز نیامده.`)}));
-  return `${first} ${c.length?c.slice(0,2).join(" "):"همه‌چیز روبه‌راه‌ست."}`;
+  return parts.length?`امروز ${joinFa(parts)} داریم.`:evs.length?`امروز سبکه؛ فقط ${faNum(evs.length)} کار روزمره.`:"امروز کاری ثبت نشده.";
 }
 function delaysOf(pid){const out=[];PROJECTS.filter(p=>!pid||p.id===pid).forEach(p=>p.months.slice(-2).forEach(m=>
   Object.entries(m.delays||{}).forEach(([key,dl])=>{if(!dl.resolved&&findEv(p.id,m.month,key))out.push({p,m,key,dl})})));return out}
