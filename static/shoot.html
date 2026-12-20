@@ -28,6 +28,11 @@
   --g-progress:linear-gradient(90deg,var(--accent),var(--green));
   --g-rise:linear-gradient(to top,var(--accent),var(--green));
   --g-paper:linear-gradient(160deg,#d9e6c8,#b9d1a6);
+  /* motion: 3 easings + time scale (one language, all pages) */
+  --m-out:cubic-bezier(.2,.8,.2,1);
+  --m-spring:cubic-bezier(.34,1.42,.52,1);
+  --m-ios:cubic-bezier(.32,.72,0,1);
+  --t-tap:.15s;--t-ui:.2s;--t-soft:.25s;--t-move:.3s;--t-flow:.4s;--t-enter:.45s;--t-slow:.6s;--t-hero:.8s;
 }
 @media (prefers-color-scheme:dark){:root{--bg:#000;--surface:#1c1c1e;--ink:#f5f5f7;--ink-2:#d1d1d6;--muted:#8e8e93;--line:rgba(255,255,255,.11);
   --line-2:rgba(255,255,255,.06);--accent:#2bab70;--accent-soft:rgba(43,171,112,.15);--green:#30d158;--green-soft:rgba(48,209,88,.15);--red:#ff453a;
@@ -53,7 +58,7 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.7px;line-height:1.15;margin:4
 .ring{width:86px;height:86px;flex:none;position:relative}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:8;stroke-linecap:round}
-.ring .bgc{stroke:var(--line)} .ring .fg{stroke:var(--green);transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.ring .bgc{stroke:var(--line)} .ring .fg{stroke:var(--green);transition:stroke-dashoffset var(--t-hero) var(--m-out)}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1;font-size:22px;font-weight:800}
 .ring b small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
 .note{border-radius:16px;background:var(--orange-soft);padding:11px 14px;font-size:14.5px;margin-bottom:12px}
@@ -61,7 +66,7 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.7px;line-height:1.15;margin:4
 .crew span{background:var(--line-2);color:var(--ink-2);font-weight:600;border-radius:999px;padding:2px 10px}
 
 .list{display:flex;flex-direction:column;gap:10px}
-.card{display:flex;align-items:stretch;background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;transition:opacity .3s}
+.card{display:flex;align-items:stretch;background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;transition:opacity var(--t-move)}
 .card.shot{opacity:.62}
 .card .open{flex:1;min-width:0;display:flex;gap:13px;align-items:center;text-align:start;padding:14px 14px 14px 6px}
 .no{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:19px;background:var(--accent-soft);color:var(--accent)}
@@ -74,12 +79,12 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.7px;line-height:1.15;margin:4
 .b.approved{background:var(--green-soft);color:var(--green)} .b.sent{background:var(--accent-soft);color:var(--accent)}
 .b.changes{background:var(--orange-soft);color:var(--orange)} .b.draft{background:var(--violet-soft);color:var(--violet)} .b.none{color:var(--red);background:color-mix(in srgb,var(--red) 9%,transparent)}
 .tick{width:66px;flex:none;display:grid;place-items:center;border-inline-start:1px solid var(--line-2)}
-.tick i{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;transition:all .25s}
+.tick i{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;transition:background var(--t-soft) ease,border-color var(--t-soft) ease,box-shadow var(--t-soft) ease,color var(--t-soft) ease,opacity var(--t-soft) ease,transform var(--t-soft) ease}
 .tick svg{width:18px;height:18px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
 .card.shot .tick i{background:var(--green);border-color:var(--green)} .card.shot .tick svg{opacity:1}
 
 /* reader */
-.rd{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;transform:translateX(-104%);transition:transform .42s cubic-bezier(.2,.9,.2,1)}
+.rd{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;transform:translateX(-104%);transition:transform var(--t-flow) var(--m-out)}
 .rd.open{transform:none}
 .rd-top{display:flex;align-items:center;gap:10px;padding:calc(var(--sat) + 10px) 16px 8px}
 .rd-top .pos{margin-inline-start:auto;color:var(--muted);font-size:14px;font-weight:650}
@@ -96,8 +101,8 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.7px;line-height:1.15;margin:4
 .hook{font-size:calc(var(--fs) + 6px);font-weight:800;line-height:1.5;margin:6px 0 14px;letter-spacing:-.2px}
 .body{font-size:var(--fs);line-height:2}
 .ln{display:block;min-height:1em;white-space:pre-wrap;word-break:break-word}
-.ln.sc{cursor:pointer;border-radius:14px;padding:8px 14px;padding-inline-end:52px;margin:12px 0 4px;background:var(--surface);box-shadow:var(--shadow);position:relative;transition:background .2s}
-.ln.sc::before{content:"";position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:2px solid var(--line);transition:all .2s}
+.ln.sc{cursor:pointer;border-radius:14px;padding:8px 14px;padding-inline-end:52px;margin:12px 0 4px;background:var(--surface);box-shadow:var(--shadow);position:relative;transition:background var(--t-ui)}
+.ln.sc::before{content:"";position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:2px solid var(--line);transition:background var(--t-ui) ease,border-color var(--t-ui) ease,box-shadow var(--t-ui) ease,color var(--t-ui) ease,opacity var(--t-ui) ease,transform var(--t-ui) ease}
 .ln.sc::after{content:"";position:absolute;inset-inline-end:22px;top:50%;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-62%) rotate(45deg);opacity:0}
 .ln.sc.x::after{opacity:1}
 .ln.gap{min-height:0;height:6px}
@@ -113,15 +118,15 @@ details.cap div{white-space:pre-wrap;color:var(--ink-2);margin-top:6px;font-size
 .rd-foot{display:flex;gap:10px;padding:12px 16px calc(var(--sab) + 12px);border-top:1px solid var(--line-2);background:color-mix(in srgb,var(--bg) 90%,transparent)}
 .nav{width:54px;height:56px;border-radius:16px;background:var(--line-2);font-size:24px;color:var(--ink-2);flex:none}
 .nav:disabled{opacity:.3}
-.done{flex:1;height:56px;border-radius:16px;background:var(--g-brand);color:#fff;font-weight:800;font-size:17px;transition:background .3s,transform .15s}
+.done{flex:1;height:56px;border-radius:16px;background:var(--g-brand);color:#fff;font-weight:800;font-size:17px;transition:background var(--t-move),transform var(--t-tap)}
 .done:active{transform:scale(.98)}
 .done.on{background:var(--g-go)}
 .toast{position:fixed;left:50%;bottom:calc(var(--sab) + 96px);transform:translate(-50%,calc(100% + 140px));z-index:40;background:var(--ink);color:var(--bg);border-radius:999px;
-  padding:10px 18px;font-size:14.5px;font-weight:600;transition:transform .4s cubic-bezier(.2,.9,.2,1),opacity .3s;max-width:calc(100% - 32px);opacity:0;pointer-events:none}
+  padding:10px 18px;font-size:14.5px;font-weight:600;transition:transform var(--t-flow) var(--m-out),opacity var(--t-move);max-width:calc(100% - 32px);opacity:0;pointer-events:none}
 .toast.on{transform:translate(-50%,0);opacity:1}
 .err{min-height:70vh;display:grid;place-items:center;text-align:center;color:var(--muted)}
 .err b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
-.fade{animation:fade .45s both}
+.fade{animation:fade var(--t-enter) both}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}}
 @media (min-width:900px){.page{padding-top:16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -148,7 +153,7 @@ body{background:transparent}
 .lux i{position:absolute;inset:0}
 .lux i:nth-child(1){background:radial-gradient(115% 42% at 50% -8%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 70%)}
 .lux i:nth-child(2){background:radial-gradient(120% 90% at 50% 115%,color-mix(in srgb,var(--ink) 5%,transparent),transparent 60%)}
-.lux i:nth-child(3){background:radial-gradient(46% 30% at 82% 12%,color-mix(in srgb,#d8b45c 7%,transparent),transparent 70%);animation:luxBreathe 18s ease-in-out infinite alternate;will-change:transform,opacity}
+.lux i:nth-child(3){background:radial-gradient(46% 30% at 82% 12%,color-mix(in srgb,#d8b45c 7%,transparent),transparent 70%);animation:luxBreathe var(--t-tap) ease-in-out infinite alternate;will-change:transform,opacity}
 @keyframes luxBreathe{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.05)}}
 </style>
 </head>
