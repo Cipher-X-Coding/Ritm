@@ -677,9 +677,7 @@ function vupInner(x) {
   if (!u) return `<button class="vup-go" data-act="vup">${`<span class="vup-ic">${VUP_SVG}</span>`}<span class="vup-tx"><b>${nv > 1 ? "گذاشتن نسخه " + fa(nv) : "گذاشتن ویدیوی نهایی"}</b>
       <small>${archOnly ? "گروه کارفرما وصل نیست؛ فعلاً فقط در آرشیو تو می‌ره" : "همین فایل با کیفیت اصلی در گروه کارفرما می‌ره"}</small></span></button><input type="file" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" hidden>`;
   const pct = u.st === "up" ? Math.floor(u.have * 100 / (u.total || 1)) : u.st === "posting" ? (u.pct || 0) : 100;
-  const st = u.st === "up" ? `${mb(u.have)} از ${mb(u.total)} مگابایت${u.msg ? " · " + esc(u.msg) : ""}` :
-    u.st === "posting" ? `در حال گذاشتن در ${archOnly ? "آرشیو" : "گروه کارفرما"}…${u.pct ? ` ${fa(u.pct)}٪` : ""}` :
-    u.st === "done" ? `✓ نسخه ${fa(u.v || nv)} در ${archOnly ? "آرشیو" : "گروه کارفرما"} گذاشته شد` : esc(u.msg || "نشد");
+  const st = vupStText(u, nv);
   const acts = u.st === "up" ? `<div class="vup-acts"><button data-act="vup-stop">لغو</button></div>` :
     u.st === "done" ? `<div class="vup-acts">${u.tg ? `<a href="${esc(u.tg)}" target="_blank" rel="noopener" class="pri">دیدن در گروه</a>` : ""}<button data-act="vup-clear">باشه</button></div>` :
     u.st === "bad" ? `<div class="vup-acts"><button class="pri" data-act="vup-again">انتخاب دوباره</button><button data-act="vup-clear">بستن</button></div>` : "";
@@ -687,10 +685,23 @@ function vupInner(x) {
     ${u.st === "bad" || u.st === "done" ? "" : `<div class="vup-bar"><i style="width:${pct}%"></i></div>`}<div class="vup-st">${st}</div>${acts}
     ${u.st === "bad" ? `<input type="file" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" hidden>` : ""}</div>`;
 }
+function vupStText(u, nv) {
+  const ao = !!u.arch;
+  return u.st === "up" ? `${mb(u.have)} از ${mb(u.total)} مگابایت${u.msg ? " · " + esc(u.msg) : ""}` :
+    u.st === "posting" ? `در حال گذاشتن در ${ao ? "آرشیو" : "گروه کارفرما"}…${u.pct ? ` ${fa(u.pct)}٪` : ""}` :
+    u.st === "done" ? `✓ نسخه ${fa(u.v || nv)} در ${ao ? "آرشیو" : "گروه کارفرما"} گذاشته شد` : esc(u.msg || "نشد");
+}
 function vupPaint() {
   const box = $("#vup");
   if (!box || !VUP || box.dataset.vk !== VUP.k) return;
   const x = vupTarget(); box.innerHTML = vupInner(x || {pid: VUP.pid, month: VUP.month, code: VUP.code});
+}
+function vupProg() {   // progress ticks only touch the numbers: rebuilding the box here kills لغو under the finger
+  const box = $("#vup"); if (!box || !VUP) return;
+  const u = VUP, pct = u.st === "up" ? Math.floor(u.have * 100 / (u.total || 1)) : u.pct || 0;
+  const bar = box.querySelector(".vup-bar i"); if (bar) bar.style.width = pct + "%";
+  const em = box.querySelector(".vup-h em"); if (em) em.textContent = fa(pct) + "٪";
+  const st = box.querySelector(".vup-st"); if (st) st.innerHTML = vupStText(u, 0);
 }
 function vupTarget() {
   const x = $("#sheet")._vupx;
@@ -720,10 +731,10 @@ async function vupSend(x, file) {
       have = k.have; fails = 0; u.msg = "";
     } catch (err) {
       if (++fails > 30) return bad("اینترنت قطع شد؛ دوباره انتخاب کن.");
-      u.msg = "اینترنت قطع شد؛ دوباره تلاش…"; vupPaint();
+      u.msg = "اینترنت قطع شد؛ دوباره تلاش…"; vupProg();
       await new Promise(r => setTimeout(r, Math.min(15000, 1000 * fails)));
     }
-    u.have = have; vupPaint();
+    u.have = have; vupProg();
   }
   u.st = "posting"; u.pct = 0; vupPaint();
   try {
@@ -737,7 +748,7 @@ async function vupSend(x, file) {
     try { k = await (await fetch(`/api/up/${j.key}`, {cache: "no-store"})).json(); } catch (_) { continue; }
     if (k.state === "done") { VUPS = null; u.st = "done"; u.tg = k.tg; u.v = k.v; buzz && buzz(); vupPaint(); load(true); return; }
     if (k.state === "error") return bad(k.err || "گذاشتن در گروه نشد.");
-    if (k.pct !== u.pct) { u.pct = k.pct; vupPaint(); }
+    if (k.pct !== u.pct) { u.pct = k.pct; vupProg(); }
   }
 }
 function vupPaint2(x) { const box = $("#vup"); if (box) box.innerHTML = vupInner(x); }

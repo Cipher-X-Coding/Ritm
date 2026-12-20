@@ -255,9 +255,11 @@ def mt_check(settings):
     return me
 
 
-def mt_send_video(settings, chat_id, path, caption="", w=0, h=0, dur=0, reply_to=None, progress=None):
+def mt_send_video(settings, chat_id, path, caption="", w=0, h=0, dur=0, reply_to=None, progress=None, document=False,
+                  filename=""):
     """Upload a video from the server to a group as the bot itself, in its original quality (up to 2 GB — the Bot API
     stops at 50 MB). reply_to: a message id, or a forum topic's id (its first message) to post inside that topic.
+    document: a plain file (the archive's copy) instead of a streamable video; filename names it.
     -> the new message id. Buttons are added afterwards through the Bot API (editMessageCaption)."""
     cfg = mt_config(settings)
     if not mt_ready(settings):
@@ -272,12 +274,15 @@ def mt_send_video(settings, chat_id, path, caption="", w=0, h=0, dur=0, reply_to
                 pass
 
     async def go():
-        from telethon.tl.types import DocumentAttributeVideo
+        from telethon.tl.types import DocumentAttributeFilename, DocumentAttributeVideo
         c = await _client(cfg)
-        attrs = [DocumentAttributeVideo(duration=int(dur or 0), w=int(w or 0), h=int(h or 0), supports_streaming=True)]
-        m = await c.send_file(int(chat_id), path, caption=caption or None, attributes=attrs, supports_streaming=True,
-                              force_document=False, reply_to=int(reply_to) if reply_to else None, part_size_kb=512,
-                              progress_callback=tick)
+        if document:
+            attrs = [DocumentAttributeFilename(filename or os.path.basename(path))]
+        else:
+            attrs = [DocumentAttributeVideo(duration=int(dur or 0), w=int(w or 0), h=int(h or 0), supports_streaming=True)]
+        m = await c.send_file(int(chat_id), path, caption=None if document else (caption or None), attributes=attrs,
+                              supports_streaming=not document, force_document=document,
+                              reply_to=int(reply_to) if reply_to else None, part_size_kb=512, progress_callback=tick)
         return m.id
 
     _S["last"] = time.time()

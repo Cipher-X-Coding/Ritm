@@ -6832,26 +6832,28 @@ def _vup_send(cfg, st, chat, thread, default_thread, path, f, cap, kb, u):
     raise err
 
 
-def _arch_cap(p, cap):
-    """The archive spans projects, so it names its project; the card text stays the client's."""
-    name = re.sub(r"\s*\(.*?\)\s*", " ", p["name"]).strip()
-    return f"{name}\n{cap}"
+def _arch_name(p, code, ver, ext):
+    """«Project - code - version»: the archive's file has no caption, so its name carries everything."""
+    base = (p.get("slug") or "").strip() or re.sub(r"\s*\(.*?\)\s*", " ", p["name"]).strip()
+    return re.sub(r'[<>:"/\\|?*\n\r]', "_", f"{base} - {code} - {ver}{ext}").strip()
 
 
-def _arch_send(cfg, st, p, path, f, cap, arch, chat, cres, u):
-    """The uploader's archive copy: the client post's file_id when there is one (no second upload),
-    else a full send. -> (r, used), shaped like _vup_send."""
-    text = _arch_cap(p, cap)
+def _arch_send(cfg, st, p, code, ver, path, f, arch, u):
+    """The uploader's archive copy: the file itself (Bot API ≤ 50 MB, else the MTProto login),
+    named «project - code - version», no caption, no buttons. -> (r, used), shaped like _vup_send."""
     achat, ath = arch["chat"], arch.get("thread") or None
-    af = {**f, "rt": None}
-    if cres:
-        nv0 = cres.get("video") or cres.get("document") or {}
-        if nv0.get("file_id"):
-            nf = _video_repost(cfg, achat, ath, {**af, "fid": nv0["file_id"], "chat": chat, "msg": cres["message_id"]},
-                               text, None, delete=False)
-            if nf:
-                return {"message_id": nf["msg"], "video": {"file_id": nf.get("fid")}}, ath
-    return _vup_send(cfg, st, achat, ath, ath, path, af, text, None, u)
+    fname = _arch_name(p, code, ver, os.path.splitext(path)[1])
+    if f["size"] <= BOT_UP_MAX:
+        with open(path, "rb") as fh:
+            data = fh.read()
+        return tg.call(cfg, "sendDocument", {"chat_id": achat, "message_thread_id": ath},
+                       files={"document": (fname, data)}, timeout=900), ath
+
+    def prog(done, total):
+        u["pct"] = int(done * 100 / total) if total else 0
+    mid = tgvideo.mt_send_video(st, achat, path, "", f["w"], f["h"], f["dur"], reply_to=ath, progress=prog,
+                                document=True, filename=fname)
+    return {"message_id": mid}, ath
 
 
 def _vup_post(key):
@@ -6891,7 +6893,8 @@ def _vup_post(key):
         f = {"fid": "", "size": u["size"], "mime": "video/quicktime" if ext == ".mov" else "video/mp4", "name": f"{code}{ext}",
              "as": "video", "w": meta["w"], "h": meta["h"], "dur": meta["dur"], "thread": thread, "by": u["by"], "by_id": None,
              "at": now, "note": "", "rt": _reply_anchor(v0, chat), "via": "ritm"}
-        cap, kb = _vcard(st, db, p, m, code, {"v": v0.get("v", 0) + 1, "state": "sent", "cur": f}, f)
+        ver = v0.get("v", 0) + 1
+        cap, kb = _vcard(st, db, p, m, code, {"v": ver, "state": "sent", "cur": f}, f)
     except tgvideo.VideoError as e:
         return fail(str(e))
     except tg.TgError as e:
@@ -6909,7 +6912,7 @@ def _vup_post(key):
             errs.append(f"کارفرما: {e}")
     if arch:
         try:
-            ares = _arch_send(cfg, st, p, path, f, cap, arch, chat, cres, u)
+            ares = _arch_send(cfg, st, p, code, ver, path, f, arch, u)
         except Exception as e:  # noqa: BLE001 — one target failing must not take the other with it
             print("vup arch:", type(e).__name__, e)
             errs.append(f"آرشیو: {e}")
