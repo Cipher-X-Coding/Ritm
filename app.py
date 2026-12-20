@@ -3674,7 +3674,7 @@ def _og_file(kind, title, subtitle, stats):
     """This card from the cache (or freshly rendered); the static card when Pillow is missing."""
     key = hashlib.sha1(json.dumps([kind, title, subtitle, stats], ensure_ascii=False).encode()).hexdigest()[:16]
     os.makedirs(OGCACHE, exist_ok=True)
-    path = os.path.join(OGCACHE, f"{kind}-{key}.png")
+    path = os.path.join(OGCACHE, f"{kind}-r{og.RENDER}-{key}.png")
     if not os.path.isfile(path):
         try:
             data = og.render(kind, title, subtitle, stats) if og.available() else None
