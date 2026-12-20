@@ -31,7 +31,7 @@ case "${1:-help}" in
 import os, sys, zipfile, re
 out = sys.argv[1]
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-    for n in ("projects.json", "usage.json", "tg_state.json"):
+    for n in ("projects.json", "usage.json", "tg_state.json", "chat.json"):
         if os.path.exists(f"data/{n}"):
             z.write(f"data/{n}")
     for n in os.listdir("data"):
@@ -58,9 +58,16 @@ PY
     systemctl start ritm; echo "Restored. Ritm is running again." ;;
   update)
     need_root update
-    [ -f "${2:-}" ] || { echo "Usage:  sudo ritm update ritm.zip"; exit 1; }
+    if [ -d "$APP/.git" ] && [ ! -f "${2:-}" ]; then
+      # a git checkout updates with a pull: unzipping over it would dirty the tree and stall the next pull
+      [ -f "$APP/deploy/git_update.sh" ] || { echo "This server updates from git, but deploy/git_update.sh is missing. Fetch it first:"; echo "  cd $APP && git fetch origin && git checkout origin/main -- deploy/git_update.sh"; exit 1; }
+      exec bash "$APP/deploy/git_update.sh" ${2:+"$2"}
+    fi
+    [ -f "${2:-}" ] || { echo "Usage:  sudo ritm update [branch]   (on a git checkout)   or:  sudo ritm update ritm.zip"; exit 1; }
     tmp="$(mktemp -d)"; python3 -m zipfile -e "$2" "$tmp"
-    src="$(dirname "$(find "$tmp" -maxdepth 3 -name app.py | head -1)")"
+    found="$(find "$tmp" -maxdepth 3 -name app.py | head -1)"
+    [ -n "$found" ] || { echo "This is not a Ritm package (no app.py inside)."; rm -rf "$tmp"; exit 1; }
+    src="$(dirname "$found")"
     [ -f "$src/deploy/install.sh" ] || { echo "This is not a Ritm package."; rm -rf "$tmp"; exit 1; }
     "$0" backup-nightly
     bash "$src/deploy/install.sh"
@@ -218,7 +225,8 @@ Ritm on the server — $URL
   sudo ritm secure            firewall, fail2ban, automatic security updates (safe to run again)
   sudo ritm backup [folder]   make a backup file
   sudo ritm restore FILE.zip  bring data from a backup file
-  sudo ritm update ritm.zip   install a new version (data stays)
+  sudo ritm update [branch]   pull the new version from git (on a git checkout; data stays)
+  sudo ritm update ritm.zip   install from a file (data stays)
 Automatic backup every night: $BK (last 30)
 EOF
     ;;

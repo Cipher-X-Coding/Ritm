@@ -503,6 +503,20 @@ def _compress(resp):
     return resp
 
 
+@app.after_request
+def _immutable(resp):
+    """Versioned static files (?v=…) never change under the same URL: skip even the 304
+    roundtrip. Unversioned files (HTML shell, service workers, font) keep revalidating,
+    so updates still land fast. Discipline: bump ?v= every time the file changes."""
+    try:
+        if (request.method == "GET" and resp.status_code == 200 and request.path.startswith("/static/")
+                and request.args.get("v")):
+            resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    except Exception:
+        pass
+    return resp
+
+
 def _hash(tok):
     return hashlib.sha256(tok.encode()).hexdigest()
 

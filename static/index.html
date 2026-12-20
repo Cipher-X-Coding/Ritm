@@ -862,35 +862,6 @@ html[data-nav=side]::view-transition-new(page){animation:vtRise .3s var(--out) b
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
 }
-/* ===== the day dial: a halo you turn with one finger ===== */
-.dial{position:relative;height:var(--dh,190px);margin:14px auto 0;max-width:560px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline:none;
-  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 15%,#000 85%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 15%,#000 85%,transparent 100%)}
-.dial.grabbing{cursor:grabbing}
-.dial:focus-visible .dl-halo{box-shadow:0 10px 26px color-mix(in srgb,var(--accent) 40%,transparent),0 0 0 3px var(--surface),0 0 0 6px var(--accent)}
-.dl-track{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.dl-track .arc{fill:none;stroke:var(--line);stroke-width:1.5}
-.dl-track .tk{stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;opacity:.5}
-.dl-track .nd{fill:var(--accent)}
-.dl-halo{position:absolute;width:66px;height:66px;border-radius:50%;left:50%;top:var(--hy,38px);transform:translate(-50%,-50%);pointer-events:none;
-  background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--accent) 72%,#fff),var(--accent) 70%);
-  box-shadow:0 10px 26px color-mix(in srgb,var(--accent) 42%,transparent),0 0 0 8px color-mix(in srgb,var(--accent) 12%,transparent)}
-.dl-halo.pulse{animation:haloPulse .55s var(--spring)}
-@keyframes haloPulse{35%{transform:translate(-50%,-50%) scale(1.13)}}
-.dl-items{position:absolute;inset:0}
-.dl-it{position:absolute;left:0;top:0;width:52px;height:62px;margin:-31px 0 0 -26px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:none;border:0;padding:0;font:inherit;cursor:pointer;will-change:transform,opacity;-webkit-tap-highlight-color:transparent;
-  color:color-mix(in srgb,#fff calc(var(--p,0) * 100%),var(--ink))}
-.dl-it b{font-size:22px;font-weight:700;line-height:1.15}
-.dl-it small{font-size:12px;line-height:1.2;color:color-mix(in srgb,rgba(255,255,255,.88) calc(var(--p,0) * 100%),var(--muted))}
-.dl-it small.fri{color:color-mix(in srgb,#fff calc(var(--p,0) * 100%),var(--red))}
-.dl-it small.mo1{font-weight:700;color:color-mix(in srgb,#fff calc(var(--p,0) * 100%),var(--accent))}
-.dl-it.today b{color:color-mix(in srgb,#fff calc(var(--p,0) * 100%),var(--accent))}
-.dl-it .ring{display:block;width:15px;height:15px;margin:2px auto 0}
-.dl-it .ring .tr{stroke:color-mix(in srgb,rgba(255,255,255,.4) calc(var(--p,0) * 100%),var(--line))}
-.dl-it .ring .pr{stroke:color-mix(in srgb,#fff calc(var(--p,0) * 100%),var(--green))}
-.dl-it .ring-sp{display:block;height:17px}.dl-it .ring-dot{margin:6px auto 5px}
-.dl-it .cf{position:absolute;top:7px;right:9px;width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 0 1.5px var(--surface)}
-.dial+.weekfoot{margin-top:-6px}
 /* ================= SIGNATURE — circles and pulse: the language of ریتم ================= */
 /* --- launch: the pulse draws itself, then the tile flies into the bar --- */
 #launch{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;pointer-events:none}
@@ -932,19 +903,6 @@ html[data-nav=side]::view-transition-new(page){animation:vtRise .3s var(--out) b
 @media (prefers-color-scheme:dark){.island{background:#1c1c1e;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 6px 20px rgba(0,0,0,.5)}}
 @media (min-width:641px) and (max-width:1100px){.island:not(.open):not(.flash) .is-t{max-width:84px}}
 @media (max-width:360px){.island:not(.open):not(.flash) .is-t{max-width:120px}}
-/* --- rhythm rings: output, discipline, time --- */
-.rhythm{display:flex;align-items:center;gap:16px}
-.rings{flex:none;overflow:visible}
-.rings .rt{fill:none;opacity:.15}.rings .rf{fill:none;stroke-linecap:round}
-.rings .rf.full{filter:drop-shadow(0 0 4px currentColor)}
-.rhythm .rl{flex:1;min-width:0}
-.rhythm .rh{font-size:13px;color:var(--ink-2);margin-bottom:6px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.rhythm .vd{font-weight:700}.rhythm .vd.ok{color:var(--green)}.rhythm .vd.mid{color:var(--orange)}.rhythm .vd.bad{color:var(--red)}.rhythm .vd.wait{color:var(--muted)}
-.rhythm ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}
-.rhythm li{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
-.rhythm li i{width:8px;height:8px;border-radius:50%;flex:none}
-.rhythm li b{margin-inline-start:auto;color:var(--ink);font-weight:600}.rhythm li em{font-style:normal;color:var(--red);font-weight:600}
-.rhythm.big{gap:24px}.rhythm.big .rl{max-width:380px}.rhythm.big .rh{font-size:15px}.rhythm.big li{font-size:14.5px}
 /* --- the month's pulse: every publish is a heartbeat --- */
 .pulse{position:relative;margin:18px -4px 4px;min-height:118px}
 .pulse svg{display:block;overflow:visible}
@@ -1341,8 +1299,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div class="toast" id="toast"></div>
 <div class="undo" id="undo"></div>
 
-<script src="/static/voice.js?v=33"></script>
-<script src="/static/chat.js?v=38"></script>
 <script>
 /* ============ Jalali calendar math ============ */
 const div=(a,b)=>~~(a/b);
@@ -1386,8 +1342,8 @@ document.addEventListener("keydown",e=>{
     if(e.key==="/"){e.preventDefault();openCmd()}
     if(e.key.toLowerCase()==="n"||e.key==="د"){e.preventDefault();newProject()}
     if(e.key.toLowerCase()==="t"||e.key==="ف"){e.preventDefault();goDay(TODAY)}
-    if(VIEW==="today"&&e.key==="ArrowLeft"){e.preventDefault();goDay(dayNow()+1)}
-    if(VIEW==="today"&&e.key==="ArrowRight"){e.preventDefault();goDay(dayNow()-1)}
+    if(VIEW==="today"&&e.key==="ArrowLeft"){e.preventDefault();goDay(SEL+1)}
+    if(VIEW==="today"&&e.key==="ArrowRight"){e.preventDefault();goDay(SEL-1)}
   }
 });
 document.addEventListener("click",e=>{if(!e.target.closest(".menu"))document.querySelectorAll(".menu.open").forEach(m=>m.classList.remove("open"))});
@@ -1558,10 +1514,9 @@ function go(h,o={}){
 }
 function setView(v){go(v==="projects"?"#/projects":v==="team"?"#/team":"#/today",{tab:true})}
 function goDay(d){
-  if(DIAL&&DIAL.host.isConnected&&ROUTE.v==="today"&&!RM()&&Math.abs(d-DIAL.pos)<=45){DIAL.user=true;dialSpin(DIAL,d);return}
   _goDay(d);
 }
-function _goDay(d,fromDial){const o=SEL;SEL=d;if(ROUTE.v!=="today")go("#/today");else{renderToday();daySwap(Math.sign(d-o),false,fromDial)}if(!fromDial)window.scrollTo({top:0,behavior:"smooth"})}
+function _goDay(d){const o=SEL;SEL=d;if(ROUTE.v!=="today")go("#/today");else{renderToday();daySwap(Math.sign(d-o),false)}window.scrollTo({top:0,behavior:"smooth"})}
 function openProject(pid){go(`#/p/${pid}`)}
 function monthSheet(pid,month){go(`#/p/${pid}/${month}`)}
 const monthSummary=monthSheet;
@@ -2205,14 +2160,6 @@ async function unpair(id){
   try{SETTINGS=await api(`/api/devices/${id}`,{method:"DELETE"});toast("قطع شد")}catch(e){toast(e.message)}
   openSettings();
 }
-/* first visit on a phone: one quiet hint about the home screen */
-function installHint(){
-  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-  if(standalone||!PHONE()||localStorage.getItem("ihint")) return;
-  localStorage.setItem("ihint","1");
-  const ios=/iPhone|iPad/.test(navigator.userAgent);
-  setTimeout(()=>{if(document.body.classList.contains("sheet-open")){localStorage.removeItem("ihint");return}toastLong(ios?"برای باز کردن مثل یک اپ: دکمه Share ← Add to Home Screen":"برای باز کردن مثل یک اپ: منوی ⋮ ← Add to Home screen")},1500);
-}
 if("serviceWorker" in navigator&&window.isSecureContext) addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
 
 /* ================= MOTION engine ================= */
@@ -2249,9 +2196,9 @@ function animateRings(){
       {duration:old?650:900,delay:old?0:120+(+d%7)*40,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"})});
 }
 /* changing the day: later days arrive from the left (RTL), earlier from the right */
-function daySwap(dir,weekChanged,fromDial){
+function daySwap(dir,weekChanged){
   if(RM()||!dir) return;const x=dir>0?-30:30,E="cubic-bezier(.2,.8,.2,1)";
-  document.querySelectorAll(fromDial?".tmain":".tmain,.hero h1,.hero p").forEach(el=>el.animate([{opacity:0,transform:`translateX(${x}px)`},{opacity:1,transform:"none"}],{duration:340,easing:E}));
+  document.querySelectorAll(".tmain,.hero h1,.hero p").forEach(el=>el.animate([{opacity:0,transform:`translateX(${x}px)`},{opacity:1,transform:"none"}],{duration:340,easing:E}));
   if(weekChanged){const w=$(".week");w&&w.animate([{opacity:0,transform:`translateX(${x*1.6}px)`},{opacity:1,transform:"none"}],{duration:380,easing:E})}
   else{const s=$(".day.sel");s&&s.animate([{transform:"scale(.86)"},{transform:"scale(1.06)",offset:.6},{transform:"none"}],{duration:420,easing:"ease-out"})}
 }
@@ -2292,115 +2239,13 @@ function riverLand(key){
   el.classList.remove("land");void el.offsetWidth;el.classList.add("land");setTimeout(()=>el.classList.remove("land"),700);
 }
 
-/* ============ the day dial: a halo you turn with one finger ============
-   later days live on the left (RTL time).  drag، fling، tap a day، ←/→، trackpad. */
-let DIAL=null, DIAL_ENTRY=-1, DIAL_PULSE=false, ACX=null, _tickT=0;
-const dayNow=()=>DIAL&&DIAL.host.isConnected&&DIAL.mode==="spring"&&DIAL.target!=null?DIAL.target:SEL;
+let ACX=null, _tickT=0;
 function tickSound(){
   if(localStorage.getItem("chime")==="off") return;const n=performance.now();if(n-_tickT<35)return;_tickT=n;
   try{ACX=ACX||new(window.AudioContext||window.webkitAudioContext)();const t=ACX.currentTime,o=ACX.createOscillator(),g=ACX.createGain();
     o.type="triangle";o.frequency.value=2100;g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.0001,t+.018);
     o.connect(g).connect(ACX.destination);o.start(t);o.stop(t+.02)}catch(e){}
 }
-function dialItem(x){
-  const[,m,d]=d2j(x),w=wdi(x);
-  return `<small class="${w===6?"fri":""} ${d===1?"mo1":""}">${d===1?MONTHS[m-1]:WEEK[w][0]}</small><b>${faNum(d)}</b>${dayRing(x)}${conflictsOn(x).length?`<i class="cf"></i>`:""}`;
-}
-function dialGeom(D){
-  const W=D.host.clientWidth||360, maxA=74*Math.PI/180;
-  D.R=Math.max(118,Math.min(205,(W/2-30)/Math.sin(maxA)));
-  D.step=Math.max(18*Math.PI/180,2*Math.asin(Math.min(.9,46/(2*D.R))));
-  D.maxA=maxA;D.cx=W/2;D.hy=40;D.cy=D.hy+D.R;
-  const h=Math.round(D.hy+D.R*(1-Math.cos(maxA))+40);
-  D.host.style.setProperty("--dh",h+"px");D.host.style.setProperty("--hy",D.hy+"px");
-  const r=D.R-42,a0=-(maxA+.25),a1=maxA+.25,P=a=>`${(D.cx-r*Math.sin(a)).toFixed(1)} ${(D.cy-r*Math.cos(a)).toFixed(1)}`;
-  D.svg.innerHTML=`<path class="arc" d="M${P(a0)} A${r} ${r} 0 0 1 ${P(a1)}"/><g class="tks"></g><circle class="nd" cx="${D.cx}" cy="${D.cy-r}" r="2.6"/>`;
-  D.tks=D.svg.querySelector(".tks");D.tkN=0;
-}
-/* days spread a little wider around the halo so the chosen one can breathe */
-const dialAng=(D,t)=>D.step*(t+.42*Math.tanh(2*t));
-function dialDraw(D){
-  const span=Math.ceil(D.maxA/D.step)+1, base=Math.round(D.pos);
-  for(const[x,n]of D.nodes) if(Math.abs(x-D.pos)>span+.6){n.remove();D.nodes.delete(x)}
-  for(let x=base-span;x<=base+span;x++) if(!D.nodes.has(x)){
-    const n=document.createElement("button");n.type="button";n.tabIndex=-1;n.className="dl-it"+(x===TODAY?" today":"");n.dataset.d=x;
-    n.innerHTML=dialItem(x);n.setAttribute("aria-label",dayTitle(x));D.items.appendChild(n);D.nodes.set(x,n)}
-  for(const[x,n]of D.nodes){
-    const a=dialAng(D,x-D.pos),k=Math.min(1,Math.abs(a)/D.maxA),p=Math.max(0,1-Math.abs(x-D.pos));
-    const px=D.cx-D.R*Math.sin(a),py=D.cy-D.R*Math.cos(a),s=1+.24*p-.3*k;
-    n.style.transform=`translate(${px.toFixed(1)}px,${py.toFixed(1)}px) rotate(${(-a*.55).toFixed(4)}rad) scale(${s.toFixed(3)})`;
-    n.style.opacity=Math.abs(a)>D.maxA+D.step*.7?"0":(1-.5*k*k).toFixed(3);
-    n.style.setProperty("--p",p.toFixed(3))}
-  // ticks between the days turn with the dial
-  const r1=D.R-42,r2=D.R-49,L=2*span+2;
-  if(D.tkN!==L){D.tks.innerHTML=`<line class="tk"/>`.repeat(L);D.tkN=L}
-  const ls=D.tks.children;
-  for(let j=0;j<L;j++){const a=dialAng(D,base-span+j+.5-D.pos),l=ls[j];
-    if(Math.abs(a)>D.maxA+.2){l.setAttribute("x1",-99);l.setAttribute("x2",-99);continue}
-    const s=Math.sin(a),c=Math.cos(a);
-    l.setAttribute("x1",(D.cx-r1*s).toFixed(1));l.setAttribute("y1",(D.cy-r1*c).toFixed(1));
-    l.setAttribute("x2",(D.cx-r2*s).toFixed(1));l.setAttribute("y2",(D.cy-r2*c).toFixed(1))}
-}
-function dialLive(D,n){
-  D.host.setAttribute("aria-valuetext",dayTitle(n));
-  if(n===SEL){$("#today").textContent=D.hero[0];$("#headline").textContent=D.hero[1];$("#subline").textContent=D.hero[2];return}
-  const[y,m,d]=d2j(n);$("#today").textContent=`${WEEK[wdi(n)]} ${faNum(d)} ${MONTHS[m-1]} ${faNum(y)}`;
-  $("#headline").textContent=dayTitle(n);$("#subline").textContent=countLine(eventsOn(n));
-}
-function dialCross(D){const n=Math.round(D.pos);if(n===D.last)return;D.last=n;if(D.user){haptic(4);tickSound();dialLive(D,n)}}
-function dialRun(D){
-  if(D.raf)return;let last=performance.now();
-  const f=t=>{const dt=Math.min(.032,Math.max(.001,(t-last)/1000));last=t;
-    if(D.mode!=="spring"){D.raf=0;return}
-    const far=Math.abs(D.target-D.pos)>3,k=D.soft?95:far?120:230,c=D.soft?19:far?22:30;
-    D.v+=(-k*(D.pos-D.target)-c*D.v)*dt;D.pos+=D.v*dt;
-    if(Math.abs(D.pos-D.target)<.004&&Math.abs(D.v)<.03){D.pos=D.target;D.v=0;dialDraw(D);dialCross(D);D.raf=0;D.mode="idle";return dialSettle(D)}
-    dialDraw(D);dialCross(D);D.raf=requestAnimationFrame(f)};
-  D.raf=requestAnimationFrame(f);
-}
-function dialSpin(D,d,soft){D.target=d;D.mode="spring";D.soft=!!soft;dialRun(D)}
-function haloPulse(D){if(RM())return;D.halo.classList.remove("pulse");void D.halo.offsetWidth;D.halo.classList.add("pulse")}
-function dialSettle(D){
-  const d=D.target,user=D.user;D.user=false;
-  if(d!==SEL){DIAL_PULSE=true;_goDay(d,true)}
-  else{haloPulse(D);if(user)dialLive(D,d)}
-}
-function mountDial(){
-  const host=$("#dial");if(!host)return;
-  const prev=DIAL&&DIAL.host!==host&&DIAL.mode!=="idle"?DIAL:null;if(prev&&prev.raf)cancelAnimationFrame(prev.raf);
-  host.innerHTML=`<svg class="dl-track" aria-hidden="true"></svg><div class="dl-halo"></div><div class="dl-items"></div>`;
-  host.tabIndex=0;host.setAttribute("role","slider");host.setAttribute("aria-label","انتخاب روز — به چپ و راست بکشین");
-  const D={host,svg:host.querySelector("svg"),halo:host.querySelector(".dl-halo"),items:host.querySelector(".dl-items"),
-    nodes:new Map(),pos:SEL,v:0,target:SEL,mode:"idle",raf:0,user:false,last:SEL,
-    hero:[$("#today").textContent,$("#headline").textContent,$("#subline").textContent]};
-  DIAL=D;dialGeom(D);
-  if(prev&&prev.target!==SEL){D.pos=prev.pos;D.v=prev.v;D.user=prev.user;D.last=Math.round(D.pos);dialSpin(D,prev.target)}
-  else if(!RM()&&DIAL_ENTRY!==NAVSEQ){D.pos=SEL-2.4;D.last=Math.round(D.pos);dialSpin(D,SEL,true)}   // first entrance: the dial swings into place
-  DIAL_ENTRY=NAVSEQ;dialDraw(D);
-  if(DIAL_PULSE){DIAL_PULSE=false;haloPulse(D)}
-  // gestures
-  host.addEventListener("pointerdown",e=>{if(e.button>0)return;
-    D.drag={x0:e.clientX,y0:e.clientY,p0:D.pos,id:e.pointerId,on:false,s:[[e.timeStamp,D.pos]],tgt:e.target.closest(".dl-it")}});
-  host.addEventListener("pointermove",e=>{const g=D.drag;if(!g||g.id!==e.pointerId)return;
-    if(!g.on){const dx=e.clientX-g.x0,dy=e.clientY-g.y0;
-      if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){D.drag=null;return}
-      if(Math.abs(dx)<6)return;
-      g.on=true;g.x0=e.clientX;g.p0=D.pos;try{host.setPointerCapture(e.pointerId)}catch(_){}
-      host.classList.add("grabbing");D.mode="drag";D.user=true;if(D.raf){cancelAnimationFrame(D.raf);D.raf=0}}
-    let p=g.p0+(e.clientX-g.x0)/(D.R*D.step*1.3);
-    D.pos=p;g.s.push([e.timeStamp,p]);if(g.s.length>8)g.s.shift();dialDraw(D);dialCross(D)});
-  const up=e=>{const g=D.drag;if(!g||g.id!==e.pointerId)return;D.drag=null;host.classList.remove("grabbing");
-    if(!g.on){if(e.type==="pointerup"&&g.tgt){const d=+g.tgt.dataset.d;if(d!==D.target||D.mode!=="idle"){D.user=true;dialSpin(D,d)}}return}
-    const b=g.s[g.s.length-1],a=g.s.find(x=>b[0]-x[0]<=110)||g.s[0];
-    const v=b[0]>a[0]&&e.timeStamp-b[0]<70?(b[1]-a[1])/((b[0]-a[0])/1000):0;D.v=Math.max(-45,Math.min(45,v));
-    dialSpin(D,Math.round(D.pos+D.v*.22))};
-  host.addEventListener("pointerup",up);host.addEventListener("pointercancel",up);
-  host.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();
-    if(D.raf){cancelAnimationFrame(D.raf);D.raf=0}D.mode="drag";D.user=true;D.v=0;
-    D.pos-=e.deltaX/(D.R*D.step*1.3);dialDraw(D);dialCross(D);
-    clearTimeout(D.wt);D.wt=setTimeout(()=>dialSpin(D,Math.round(D.pos)),130)},{passive:false});
-}
-addEventListener("resize",()=>{if(DIAL&&DIAL.host.isConnected){dialGeom(DIAL);dialDraw(DIAL)}});
 
 /* ================= SIGNATURE pieces ================= */
 /* ---- launch ---- */
@@ -2415,33 +2260,11 @@ function launchOut(){
     setTimeout(()=>L.remove(),450)},wait);
 }
 setTimeout(()=>{const L=$("#launch");L&&L.remove()},3500);
-/* ---- rhythm rings ---- */
 function rhythmOf(p,m){
   const g=progressOf(p,m),s=since(),first=g.first,last=parseJ(m.summary.last_publish.date);
   const time=TODAY<first?0:Math.min(1,(TODAY-first+1)/Math.max(1,last-first+1));
   const due=AGENDA.events.filter(e=>e.pid===p.id&&e.month===m.month&&e.d<=TODAY&&e.d>=s),dn=due.filter(e=>e.done).length;
   return {g,pub:g.total?g.done/g.total:0,work:due.length?dn/due.length:0,time,dueN:due.length,doneN:dn,first,last};
-}
-function ringsSVG(vals,big){
-  const S=big?124:84,w=big?11.5:8,gap=big?3:2.4,cols=["var(--green)","var(--accent)","var(--orange)"];
-  return `<svg class="rings" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" aria-hidden="true">${vals.map((v,i)=>{
-    const r=S/2-w/2-1-i*(w+gap),C=2*Math.PI*r,f=Math.max(0,Math.min(1,v));
-    return `<circle class="rt" cx="${S/2}" cy="${S/2}" r="${r.toFixed(1)}" stroke="${cols[i]}" stroke-width="${w}"/><circle class="rf${f>=.999?" full":""}" cx="${S/2}" cy="${S/2}" r="${r.toFixed(1)}" stroke="${cols[i]}" style="color:${cols[i]}${f<.005?";opacity:0":""}" stroke-width="${w}" stroke-dasharray="${(C*f).toFixed(2)} ${C.toFixed(2)}" data-c="${C.toFixed(2)}" data-f="${f.toFixed(4)}" transform="rotate(-90 ${S/2} ${S/2})"/>`}).join("")}</svg>`;
-}
-function rhythmHTML(p,m,big){
-  if(!m) return "";
-  const v=rhythmOf(p,m),g=v.g,diff=v.pub-v.time;
-  const [vc,vt]=TODAY<v.first?["wait",`شروع انتشار ${rel(v.first)}`]:v.pub>=.999?["ok","همه منتشر شد ✓"]:diff>=-.1?["ok","طبق برنامه"]:diff>=-.25?["mid","کمی عقب از ریتم"]:["bad","عقب از ریتم"];
-  return `<div class="rhythm ${big?"big":""}" title="حلقه بیرونی: انتشار، وسط: کارهای تا امروز، داخلی: زمانِ گذشته از دوره انتشار">${ringsSVG([v.pub,v.work,v.time],big)}
-    <div class="rl"><div class="rh"><span>ماه ${faNum(m.month)}،</span><span class="vd ${vc}">${vt}</span>${approvalBadge(p,m)}</div>
-    <ul><li><i style="background:var(--green)"></i>انتشار<b>${faNum(g.done)} از ${faNum(g.total)}${g.late?`، <em>${faNum(g.late)} عقب</em>`:""}</b></li>
-      <li><i style="background:var(--accent)"></i>کارهای تا امروز<b>${v.dueN?`${faNum(v.doneN)} از ${faNum(v.dueN)}`:"—"}</b></li>
-      <li><i style="background:var(--orange)"></i>روزهای گذشته از ماه<b>${TODAY<v.first?"—":faNum(Math.round(v.time*100))+"٪"}</b></li></ul></div></div>`;
-}
-function animateRhythm(){
-  if(RM()||$("#content").classList.contains("static")) return;
-  document.querySelectorAll("#content .rings").forEach((svg,ci)=>svg.querySelectorAll(".rf").forEach((c,i)=>{const C=+c.dataset.c,f=+c.dataset.f;if(f<.005)return;
-    c.animate([{strokeDasharray:`0 ${C}`},{strokeDasharray:`${(C*f).toFixed(2)} ${C}`}],{duration:1200,delay:120+ci*70+i*110,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"})}));
 }
 /* ---- the month's pulse ---- */
 function pulseHTML(p,m){return m?`<div class="pulse" id="pulse" data-pid="${p.id}" data-m="${m.month}"></div><div class="pulse-k"><span><i style="background:var(--green)"></i>منتشر شد</span><span><i style="background:var(--red)"></i>عقب</span><span><i style="background:var(--accent)"></i>ضبط</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--muted)"></i>در راه</span></div>`:""}
@@ -2766,7 +2589,7 @@ async function init(){
   else if(changed){if(snap)$("#content").classList.add("static");renderView()}
   snapSave();
   launchOut();
-  chatStart();
+  chatLazy();
   setTimeout(()=>{usageWarm().then(u=>{const r=usageReport();if(r&&r.tracked>=14&&r.unused.length>=3&&ROUTE.v==="today")renderView()});if((SETTINGS.team||[]).length)teamWarm();api("/api/notify/status").then(n=>NSTATUS=n).catch(()=>{});api("/api/remote").then(r=>RMT_LAST=r).catch(()=>{})},1200);
   const mk=q.get("make");
   if(q.has("paired")){toast("این دستگاه به ریتم وصل شد ✓");localStorage.removeItem("ihint")}
@@ -2779,6 +2602,13 @@ function chatStart(){
   $("#btnChat").hidden=false;$("#tabChat").hidden=false;
   RitmChat.init({base:"/api/chat",mgr:true,arm:ovArm,disarm:ovDisarm,tabs:["گفتگوهای من","همه"],roText:"فقط خواندنی",
     onUnread:n=>{const t=n?faNum(n>99?"99+":n):"";$("#cbn1").textContent=t;$("#cbn2").textContent=t;$("#btnChat").setAttribute("aria-label",n?`پیام‌ها، ${faNum(n)} پیام تازه`:"پیام‌ها")}});
+}
+/* chat + voice arrive after the first paint: ~150KB off the critical path. Absence is already guarded (vPlay/chatStart). */
+function chatLazy(){
+  if(window.RitmChat||chatLazy.on) return; chatLazy.on=1;
+  const js=(s,ok)=>{const e=document.createElement("script");e.src=s;e.onload=ok;
+    e.onerror=()=>{chatLazy.on=0;addEventListener("online",chatLazy,{once:true})};document.head.appendChild(e)};
+  js("/static/voice.js?v=33",()=>js("/static/chat.js?v=38",chatStart));
 }
 async function refresh(){const[pr]=await Promise.all([api("/api/projects"),loadAgenda()]);PROJECTS=pr;applyPending();renderView();snapSave()}
 
@@ -2840,7 +2670,6 @@ function renderProjects(){
       ${nextHTML(p)}
       ${p.next&&s.k!=="wait"?`<div class="act" onclick="event.stopPropagation()"><button class="pill" onclick="customNext('${p.id}')">ساخت ماه ${faNum(p.next.month)}</button></div>`:""}
     </article>`}).join("")}${inCardHTML(shown.length)}</div>`;
-  animateRhythm();
 }
 
 /* ============ project page ============ */
@@ -3541,13 +3370,6 @@ function briefing(evs){
 }
 function delaysOf(pid){const out=[];PROJECTS.filter(p=>!pid||p.id===pid).forEach(p=>p.months.slice(-2).forEach(m=>
   Object.entries(m.delays||{}).forEach(([key,dl])=>{if(!dl.resolved&&findEv(p.id,m.month,key))out.push({p,m,key,dl})})));return out}
-function delaysHTML(pid){
-  return delaysOf(pid).map(({p,m,key,dl})=>{const to=parseJ(dl.to);
-    return `<div class="alert orange"><div class="ic">⏰</div><div class="tx"><b>${esc(dl.by)}: «${esc(faNum(dl.title))}» ${dl.days?faNum(dl.days)+" روز ":""}عقب می‌افتد</b>
-      <span>${esc(p.name)}، ماه ${faNum(m.month)}${to?`، پیشنهاد: ${wname(to)} ${nice(to)}`:"، زمانش هنوز معلوم نیست"}</span></div>
-      <button class="pill" onclick="taskSheet('${p.id}','${m.month}','${key}'${to?`,${to}`:""})">جابه‌جا…</button>
-      <button class="pill ghost" onclick="resolveDelay('${p.id}','${m.month}','${key}')">نادیده</button></div>`}).join("");
-}
 async function resolveDelay(pid,month,key){
   try{await api(`/api/projects/${pid}/months/${month}/delays/${encodeURIComponent(key)}/resolve`,{method:"POST",body:"{}"});await refresh();toast("کنار گذاشته شد")}catch(e){toast(e.message)}
 }
@@ -3837,12 +3659,6 @@ function summaryTable(m){
     ${m.warnings&&m.warnings.length?`<div class="warn">${m.warnings.map(esc).join("<br>")}</div>`:""}`;
 }
 
-/* ============ next month ============ */
-async function quickNext(pid,btn){
-  btn.disabled=true;const t=btn.textContent;btn.textContent="در حال ساخت…";
-  try{const j=await api(`/api/projects/${pid}/months`,{method:"POST",body:"{}"});await refresh();resultSheet(j.project,j.month,j.telegram_sending)}
-  catch(e){toast(e.message);btn.disabled=false;btn.textContent=t}
-}
 /* ============ new project (3 steps) ============ */
 $("#btnNew").onclick=newProject;
 
@@ -4489,8 +4305,6 @@ async function clientLink(pid,rotate){
 const PLANE=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>`;
 const AUTO_LABEL={day0:"ارسال خودکار در روز تقویم محتوایی",build:"ارسال خودکار بلافاصله بعد از ساخت ماه",manual:"فقط ارسال دستی"};
 const tgWhere=l=>esc(l.chat_title||l.chat_id)+(l.topic_name?` › ${esc(l.topic_name)}`:"");
-function sentLine(m){const c=m.calendar_sent;if(!c)return"";
-  return c.ok?`، <span class="ok">تقویم ارسال شد ✓</span>`:`، <span class="bad" title="${esc(c.error)}">ارسال تقویم ناموفق</span>`}
 async function sendCalendar(pid,month,btn,reopen){
   const p=PROJECTS.find(x=>x.id===pid);
   if(btn)btn.disabled=true;toast("در حال ارسال به تلگرام…");
