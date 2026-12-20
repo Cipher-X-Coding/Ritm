@@ -752,8 +752,9 @@ async function vupSend(x, file) {
     } catch (err) {
       clearTimeout(cto);
       if (u.stop) { VUP = null; vupPaint2(x); return; }
-      if (++fails > 30) return bad("اینترنت قطع شد؛ دوباره انتخاب کن.");
-      u.msg = "اینترنت قطع شد؛ دوباره تلاش…"; vupProg();
+      if (++fails > 60) return bad("نشد؛ اگه وی‌پی‌ان خاموشه روشن کن و دوباره انتخاب کن.");
+      u.msg = fails >= 6 ? "پیش نمی‌ره؛ اگه وی‌پی‌ان خاموشه روشنش کن" : "اینترنت قطع شد؛ دوباره تلاش…";
+      vupProg();
       await new Promise(r => setTimeout(r, Math.min(15000, 1000 * fails)));
     }
     u.have = have;

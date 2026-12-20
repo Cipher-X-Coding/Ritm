@@ -107,8 +107,8 @@ async function send(file) {
       clearTimeout(timer);
       if (/لازم نیست/.test(e.message)) { busy = false; INFO = await info(); return paint(); }
       fails++;
-      if (fails > 30) { busy = false; $("#card").innerHTML = `<div class="st err">اینترنت قطع شد.</div><button class="btn" onclick="location.reload()">ادامه از همون‌جا</button>`; return; }
-      progress(have, file.size, "اینترنت قطع شد؛ دوباره تلاش…");
+      if (fails > 60) { busy = false; $("#card").innerHTML = `<div class="st err">اینترنت قطع شد. اگه وی‌پی‌ان خاموشه روشن کن و ادامه بده.</div><button class="btn" onclick="location.reload()">ادامه از همون‌جا</button>`; return; }
+      progress(have, file.size, fails >= 6 ? "پیش نمی‌ره؛ اگه وی‌پی‌ان خاموشه روشنش کن" : "اینترنت قطع شد؛ دوباره تلاش…");
       await sleep(Math.min(15000, 1000 * fails));
     }
   }
