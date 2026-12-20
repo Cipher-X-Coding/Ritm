@@ -1158,8 +1158,6 @@ def _personal_manifest(start, name, scope=None):
 def me_manifest(token):
     db = load()
     mem = _me_member(db, token) or abort(404)
-    if _is_boss(db, mem):                      # one icon for both: «کارهای من» and the whole system stay inside the app
-        return _personal_manifest(f"/me/{token}?hub=1", "ریتم", scope="/")
     return _personal_manifest(f"/me/{token}", f"کارهای {mem['name'].split()[0]}")
 
 
@@ -3461,14 +3459,21 @@ import hmac as _hmac
 ME_REPORTS_KEEP = 600
 
 
-def _me_member(db, token):
+GM_DEAD_PAGE = "این لینک مال مدیر کله و صفحه شخصی نداره.<br>مدیر کل از پنل اصلی ریتم وارد کارهاش می‌شه."
+GM_DEAD_API = "مدیر کل صفحه شخصی نداره؛ از پنل اصلی وارد شو."
+
+
+def _me_member(db, token, include_boss=False):
+    """Personal-link lookup. The GM (boss) keeps their token but it opens nothing: every token-authed
+    entry — page, payload, ticks, studio, shoot, sup, chat — sees them as gone. Only the two entries
+    that explain why (me_page, _me_auth) ask with include_boss=True."""
     token = str(token or "")
     if len(token) < 20:
         return None
     for m in db["settings"].get("team") or []:
         t = m.get("me_token") or ""
         if t and _hmac.compare_digest(t, token):
-            return m
+            return m if include_boss or not m.get("boss") else None
     return None
 
 
@@ -3651,7 +3656,9 @@ def pid_is_in(e):
 
 def _me_auth(token):
     db = load()
-    mem = _me_member(db, token)
+    mem = _me_member(db, token, include_boss=True)
+    if mem and mem.get("boss"):
+        raise PlanError(GM_DEAD_API)
     if not mem:
         abort(404)
     return db, mem
@@ -3734,7 +3741,9 @@ def client_og(token):
 
 @app.get("/me/<token>")
 def me_page(token):
-    mem = _me_member(load(), token)
+    mem = _me_member(load(), token, include_boss=True)
+    if mem and mem.get("boss"):
+        return _notice(GM_DEAD_PAGE, home=True)
     if not mem:
         return _notice("این لینک دیگه معتبر نیست.<br>از مدیرپروژه بخواین لینک تازه بفرسته.")
     pub = _pub_base()
@@ -3757,68 +3766,6 @@ def me_data(token):
             mem.setdefault("first_opened_at", mem["opened_at"])
             save(db)
     return jsonify(_me_payload(db, mem))
-
-
-# ----------------------------------------------------------------- «مدیر» from their own page: my tasks, or the whole system
-HUB_CODES = {}       # member id -> {"h", "exp", "tries", "sent": [t]}
-
-
-def _boss_of(token):
-    db = load()
-    mem = _me_member(db, token) or abort(404)
-    if not _is_boss(db, mem):
-        raise PlanError("این بخش فقط برای مدیره.")
-    return db, mem
-
-
-@app.get("/api/me/<token>/hub")
-def me_hub(token):
-    db, mem = _boss_of(token)
-    authed = bool(OPEN_ACCESS or _is_local() or _device_of_request(db))
-    return jsonify({"authed": authed, "tg": bool(mem.get("chat_id") and tg.config(db["settings"])["token"]), "server": SERVER})
-
-
-@app.post("/api/me/<token>/hub/code")
-def me_hub_code(token):
-    db, mem = _boss_of(token)
-    if not (mem.get("chat_id") and tg.config(db["settings"])["token"]):
-        raise PlanError("تلگرامت به ربات ریتم وصل نیست؛ یک بار با رمز مدیر وارد شو.")
-    now = time.time()
-    h = HUB_CODES.get(mem["id"]) or {}
-    sent = [t for t in h.get("sent", []) if now - t < 600]
-    if len(sent) >= 3:
-        raise PlanError("چند بار کد گرفتی؛ ده دقیقه دیگه دوباره امتحان کن.")
-    code = f"{_secrets.randbelow(10 ** 6):06d}"
-    HUB_CODES[mem["id"]] = {"h": _hash(code), "exp": now + 300, "tries": 0, "sent": sent + [now]}
-    ua = request.headers.get("User-Agent", "")
-    try:
-        tg.send_text(tg.config(db["settings"]), mem["chat_id"], None,
-                     T("sec.code", code=code, device=_device_name(ua), when=_when_fa(), ip=_client_ip()))
-    except Exception as e:  # noqa: BLE001
-        print("hub code not sent:", e)
-        raise PlanError("کد به تلگرام نرسید؛ چند لحظه بعد دوباره بزن.")
-    sec_log("2fa-sent", f"کد ورود به کل سیستم برای «{mem['name']}» فرستاده شد", _client_ip())
-    return jsonify({"ok": True})
-
-
-@app.post("/api/me/<token>/hub/login")
-def me_hub_login(token):
-    db, mem = _boss_of(token)
-    b = request.get_json(force=True) or {}
-    h = HUB_CODES.get(mem["id"])
-    if not h or h["exp"] < time.time():
-        raise PlanError("وقت کد تموم شد؛ دوباره «کد بفرست» رو بزن.")
-    code = re.sub(r"\D", "", str(b.get("code") or "")[:20].translate(engine._FA_DIGITS))
-    if len(code) == 6 and _hmac.compare_digest(_hash(code), h["h"]):
-        HUB_CODES.pop(mem["id"], None)
-        return _pair_device(f"مدیر «{mem['name']}» با لینک خودش و کد تلگرام", as_json=True)
-    h["tries"] += 1
-    _auth_fail(_client_ip(), "wrong hub code")
-    time.sleep(0.5)
-    if h["tries"] >= 5:
-        HUB_CODES.pop(mem["id"], None)
-        raise PlanError("کد چند بار اشتباه بود؛ دوباره کد بگیر.")
-    raise PlanError("کد درست نیست.")
 
 
 @app.post("/api/me/<token>/done")
@@ -4062,7 +4009,7 @@ def _sup_tell(db, actor, items):
         k = f"{e['pid']}|{e['month']}|{e['key']}"
         out.append(("m:" + mid, {"title": title, "body": body[:240], "tag": "task:" + k, "kind": "task",
                                  "icon": _av_icon(db, actor.get("id") or "mgr", mid),
-                                 "url": f"/me/{m['me_token']}?task=" + urllib.parse.quote(k, safe="")}))
+                                 "url": ("/" if m.get("boss") else f"/me/{m['me_token']}?task=" + urllib.parse.quote(k, safe=""))}))
     return out
 
 
@@ -4270,6 +4217,8 @@ def team_link(mid):
     with _lock:
         db = load()
         mem = _member(db, mid) or abort(404)
+        if mem.get("boss"):
+            raise PlanError("مدیر کل لینک شخصی نداره؛ کارهاش توی پنل اصلیه.")
         if b.get("rotate") or not mem.get("me_token"):
             if mem.get("me_token"):
                 sec_log("link-renewed", f"لینک شخصی «{mem['name']}» عوض شد؛ لینک قبلی دیگه باز نمی‌شه")
@@ -4287,6 +4236,8 @@ def team_link_tg(mid):
     b = request.get_json(silent=True) or {}
     db = load()
     mem = _member(db, mid) or abort(404)
+    if mem.get("boss"):
+        raise PlanError("مدیر کل لینک شخصی نداره؛ کارهاش توی پنل اصلیه.")
     if not mem.get("chat_id") or not mem.get("me_token"):
         raise PlanError("اول عضو باید ربات رو در تلگرام شروع کرده باشه.")
     url = str(b.get("url") or "")
@@ -4967,6 +4918,7 @@ def _chat_push(db, cid, m, mem, title, people):
     """One quiet line per new message, to the phones of everyone in it — not the sender, not whoever is looking at it,
     not a conversation someone muted (unless they were @mentioned). It says who, where and how many are waiting."""
     tokens = {t["id"]: t.get("me_token") for t in db["settings"].get("team") or []}
+    gm = {t["id"] for t in db["settings"].get("team") or [] if t.get("boss")}
     cmap = {p["id"]: p.get("client_token") for p in db.get("projects") or []}
     body = (m.get("text") or "").strip()
     body = (body[:180] + "…" if len(body) > 180 else body) or "🎤 پیام صوتی"
@@ -5000,7 +4952,7 @@ def _chat_push(db, cid, m, mem, title, people):
             if u == "mgr":
                 items.append(("mgr", dict(data, url="/" + q)))
             elif tokens.get(u):
-                items.append(("m:" + u, dict(data, url=f"/me/{tokens[u]}{q}")))
+                items.append(("m:" + u, dict(data, url=("/" if u in gm else f"/me/{tokens[u]}") + q)))
             elif u.startswith("c:") and cmap.get(u[2:]):
                 items.append((u[2:], dict(data, url=f"/c/{cmap[u[2:]]}{q}")))
     if items:

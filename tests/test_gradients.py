@@ -67,7 +67,7 @@ USES = {
               (".fr-dev", "rise"), (".fr.fin .fr-dev", "go"), (".txprev", "paper")],
     "me": [(".hero::after", "progress"), (".studio", "brand"), (".studio.rec", "rec"),
            (".tnew", "brand"), (".m41-pf .cov", "cover"), (".m41-av", "brand"),
-           (".m41-hc.all .ic", "brand"), (".btn", "brand"), (".btn.green", "go"),
+           (".btn", "brand"), (".btn.green", "go"),
            (".cfab", "brand"), (".dd .c", "go"), (".cal-foot .ok", "brand"),
            (".m41-bar .d", "progress")],
     "c": [(".c-cov", "cover"), (".c-bar i", "progress"), (".brand .dot", "brand"),

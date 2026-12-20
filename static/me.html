@@ -355,8 +355,6 @@ button.m41-sec:active,button.m41-pj:active{transform:scale(.975)}
 .m41-pg.enter>:nth-child(4){animation-delay:var(--t-tap)}
 .m41-pg.enter>:nth-child(5){animation-delay:var(--t-tap)}
 .m41-pg.enter>:nth-child(n+6){animation-delay:var(--t-ui)}
-.m41-hub{display:flex;align-items:center;gap:10px;margin:0 14px 14px;padding:12px 14px;border-radius:16px;background:var(--accent-soft);color:var(--accent);font-weight:750;font-size:15px;width:calc(100% - 28px);text-align:start}
-.m41-hub span{flex:1}
 .m41-sec{background:var(--surface);border-radius:22px;box-shadow:var(--shadow);margin:0 0 12px;overflow:hidden}
 .m41-sh{display:flex;align-items:center;gap:12px;width:100%;padding:15px 16px;text-align:start;min-height:64px}
 .m41-sh .ic{width:38px;height:38px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:18px;background:var(--accent-soft);color:var(--accent)}
@@ -459,21 +457,6 @@ button.m41-sec:active,button.m41-pj:active{transform:scale(.975)}
 .m41-old summary{cursor:pointer;color:var(--muted);font-weight:700}
 .m41-old div{padding:8px 0;border-top:1px solid var(--line-2);color:var(--ink-2)}
 .m41-old div small{display:block;color:var(--muted);font-size:12px}
-/* «مدیر»: every time the app opens — my own tasks, or the whole system */
-.m41-hubo{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);display:grid;place-items:center;padding:24px;opacity:0;transition:opacity var(--t-move)}
-.m41-hubo.on{opacity:1}
-.m41-hubo .bx{width:100%;max-width:420px;text-align:center}
-.m41-hubo .m41-av{margin:0 auto 12px}
-.m41-hubo h3{font-size:24px;font-weight:800;margin:0 0 4px}
-.m41-hubo p{color:var(--muted);margin:0 0 22px}
-.m41-hc{display:flex;align-items:center;gap:14px;width:100%;padding:18px;border-radius:22px;background:var(--surface);box-shadow:var(--shadow);margin-bottom:12px;text-align:start}
-.m41-hc .ic{width:52px;height:52px;border-radius:16px;flex:none;display:grid;place-items:center;font-size:24px;background:var(--accent-soft)}
-.m41-hc.all .ic{background:var(--g-brand);color:var(--accent-ink)}
-.m41-hc b{display:block;font-size:18px;font-weight:800} .m41-hc small{display:block;color:var(--muted);font-size:13.5px}
-.m41-hcode{margin-top:6px;text-align:start}
-.m41-hcode input{width:100%;height:56px;border-radius:16px;border:1px solid var(--line);background:var(--surface);text-align:center;font-size:26px;letter-spacing:8px;font-weight:800;outline:none}
-.m41-hcode .btn{margin-top:10px}
-.m41-hx{margin-top:8px;color:var(--muted);font-weight:650;font-size:14px;padding:10px}
 
 /* round 42: compact rows; every part on its own page */
 .row{gap:10px;padding:8px 12px;min-height:50px}
@@ -759,7 +742,7 @@ function profileHTML(lateOpen, todayOpen) {
     <div class="m41-stats"><button data-act="pg" data-p="today"><b>${fa(todayOpen)}</b><small>کار امروز مونده</small></button>
       <button class="${lateOpen ? "r" : ""}" data-act="pg" data-p="late"><b>${fa(lateOpen)}</b><small>عقب افتاده</small></button>
       <button class="g" data-act="pg" data-p="pjs"><b>${fa(pct)}٪</b><small>${pjs.length ? `از ${fa(pjs.length)} پروژه` : "پیشرفت"}</small></button></div>
-    ${m.boss && !RO ? `<button class="m41-hub" data-act="hub"><span>رفتن به کل سیستم</span>‹</button>` : ""}</section>`;
+</section>`;
 }
 
 function pjCard(g) {
@@ -1673,7 +1656,6 @@ document.addEventListener("click", async ev => {
   if (act === "cal-c") { CAL.df = CAL.dt = ""; openSheet(calHTML()); return; }
   if (act === "cal-ok") { FL.df = CAL.df; FL.dt = CAL.dt; flSave(); CAL = null; closeSheet(); render(); return; }
   if (act === "cal-clear") { FL.df = FL.dt = ""; flSave(); render(); return; }
-  if (act === "hub") { hubChoose(true); return; }
   if (act === "studio") { const e = se(); if (e) openStudio(e); }
   else if (act === "shoot") { const e = find(a.dataset.k); if (e) openShoot(e); }
   else if (act === "rev") { const x = (D.revisions || [])[+a.dataset.i]; if (x) x.kind === "video" ? openVideoRev(x) : openStudio(x, x.code); }
@@ -1758,55 +1740,13 @@ async function load(quiet) {
     $("#app").innerHTML = `<div class="err"><div><b>${esc(err.message)}</b>${err.message.includes("لینک") ? "از مدیرپروژه بخواه لینک تازه بفرسته." : (location.protocol === "https:" ? "کامپیوتر دفتر در دسترس نیست؛ کمی بعد دوباره باز کن." : "به Wi-Fi دفتر وصل شو و دوباره باز کن.")}</div></div>`;
   }
 }
-/* «مدیر»: the app on the home screen opens here (?hub=1) and asks every time — my own tasks, or the whole system */
-async function hubAll(box) {
-  try { localStorage.setItem("ritm-hub", "/me/" + TOKEN); } catch (_) {}
-  let j;
-  try { j = await api("/hub"); } catch (err) { toast(err.message); return; }
-  if (j.authed) { location.href = "/#/today"; return; }
-  const bx = box.querySelector(".bx");
-  if (!j.tg) { bx.insertAdjacentHTML("beforeend", `<div class="m41-pick" style="margin-top:12px">این گوشی هنوز به کل سیستم وصل نیست و تلگرامت هم به ربات وصل نشده؛ یه بار با رمز مدیر وارد شو.</div>
-    <a class="btn" href="/" style="margin-top:10px;display:grid;place-items:center">ورود با رمز مدیر</a>`); return; }
-  bx.querySelectorAll(".m41-hc").forEach(x => x.remove());
-  bx.insertAdjacentHTML("beforeend", `<div class="m41-hcode"><div class="p" style="color:var(--muted);margin:0 0 10px;text-align:center">این گوشی یه بار باید تأیید بشه؛ یه کد ۶ رقمی به تلگرامت فرستادیم.</div>
-    <input id="hubCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------" dir="ltr">
-    <button class="btn" id="hubGo">ورود به کل سیستم</button><button class="m41-hx" id="hubRe" style="width:100%">کد نرسید؟ دوباره بفرست</button></div>`);
-  const send = async () => { try { await api("/hub/code", {}); toast("کد به تلگرامت رفت"); } catch (err) { toast(err.message); } };
-  send();
-  const inp = bx.querySelector("#hubCode"), go = bx.querySelector("#hubGo");
-  setTimeout(() => inp.focus(), 200);
-  const login = async () => { const c = inp.value.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g, "");
-    if (c.length !== 6) { inp.focus(); toast("کد ۶ رقمیه"); return; }
-    go.disabled = true;
-    try { const r = await api("/hub/login", {code: c}); location.href = r.go || "/#/today"; }
-    catch (err) { go.disabled = false; inp.value = ""; inp.focus(); toast(err.message); } };
-  go.onclick = login; inp.oninput = () => { if (inp.value.replace(/\D/g, "").length === 6 || /^[۰-۹]{6}$/.test(inp.value)) login(); };
-  bx.querySelector("#hubRe").onclick = send;
-}
-function hubChoose(force) {
-  if (RO || !TOKEN || !D || !D.member.boss || document.querySelector(".m41-hubo")) return;
-  const q = new URLSearchParams(location.search);
-  if (!force && (!q.has("hub") || q.get("v") === "me")) return;
-  if (q.has("hub") || q.has("v")) { q.delete("hub"); q.delete("v"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); }
-  try { localStorage.setItem("ritm-hub", "/me/" + TOKEN); } catch (_) {}
-  const o = document.createElement("div");
-  o.className = "m41-hubo"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true");
-  o.innerHTML = `<div class="bx">${avHTML()}<h3>سلام ${esc(D.member.name.split(" ")[0])}</h3><p>الان کجا بریم؟</p>
-    <button class="m41-hc" data-h="me"><span class="ic">✅</span><span><b>کارهای خودم</b><small>کارهای امروز، عقب افتاده‌ها و پروژه‌هام</small></span></button>
-    <button class="m41-hc all" data-h="all"><span class="ic">▦</span><span><b>کل سیستم</b><small>همه پروژه‌ها، تیم، مشتری‌ها و تنظیمات</small></span></button>
-    ${force ? `<button class="m41-hx" data-h="x">بستن</button>` : ""}</div>`;
-  document.body.appendChild(o); requestAnimationFrame(() => o.classList.add("on"));
-  o.onclick = ev => { const b = ev.target.closest("[data-h]"); if (!b) return;
-    if (b.dataset.h === "all") { b.disabled = true; hubAll(o); }
-    else { o.classList.remove("on"); setTimeout(() => o.remove(), 300); } };
-}
 { const snap = snapLoad(); if (snap) { D = snap.D; document.title = "کارهای " + (D.member ? D.member.name : "من");
   if (navigator.onLine === false) OFFLINE = new Date(snap.at).toISOString();
   try { render(); } catch (e) { D = null; } } }
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/me/sw.js", {scope: "/me/"}).catch(() => {});
 addEventListener("offline", () => { if (D && !OFFLINE && !meBusy()) { OFFLINE = LAST_OK || new Date().toISOString(); render(); } });
 addEventListener("online", () => load(true));
-load().then(() => hubChoose(false));
+load();
 /* «پیام‌ها»: the team's own chat, from anyone's page */
 function chatStart() {
   if (RO || !TOKEN || !window.RitmChat) return;

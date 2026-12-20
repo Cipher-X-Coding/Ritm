@@ -1268,7 +1268,7 @@ body{background:transparent}
   <div class="nav" id="nav"><button data-v="today">امروز</button><button data-v="projects">پروژه‌ها</button><button data-v="team">تیم</button></div>
   <div class="grow"></div>
   <button class="cmdbtn" id="btnCmd" onclick="openCmd()" title="جستجو و فرمان (Ctrl+K)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>جستجو</span><kbd id="cmdKbd">Ctrl K</kbd></button>
-  <a class="icon-btn" id="btnMine" title="کارهای خودم" aria-label="کارهای خودم" hidden style="width:auto;padding:0 12px;gap:6px;font-weight:700;font-size:13.5px;text-decoration:none;color:var(--accent);display:inline-flex;align-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>کارهای خودم</a>
+  <button class="icon-btn" id="btnMine" title="کارهای من" aria-label="کارهای من" hidden onclick="go('#/mine')" style="width:auto;padding:0 12px;gap:6px;font-weight:700;font-size:13.5px;color:var(--accent);display:inline-flex;align-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>کارهای من</button>
   <button class="icon-btn" id="btnChat" title="پیام‌ها" aria-label="پیام‌ها" onclick="RitmChat.open()" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/></svg><i class="cbn" id="cbn1"></i></button>
   <button class="icon-btn" id="btnSettings" title="تنظیمات">
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
@@ -1487,6 +1487,7 @@ function parseRoute(){
   if((m=h.match(/^#\/p\/([^/]+)$/))) return {v:"project",pid:m[1]};
   if(h==="#/projects"||h==="#projects") return {v:"projects"};
   if(h==="#/team") return {v:"team"};
+  if(h==="#/mine") return {v:"mine"};
   return {v:"today"};
 }
 /* ---- history is the way back. Every step deeper = one entry; anything open on top (sheet, search) = one more.
@@ -1549,10 +1550,11 @@ function onHash(){
   else{run();if(!RM()){const x=dir==="fwd"?-30:dir==="back"?30:0;$("main").animate([{opacity:0,transform:`translate(${x}px,${x?0:8}px)`},{opacity:1,transform:"none"}],{duration:MT("--t-move"),easing:ME("--m-out")})}}
 }
 function renderView(){
-  ROUTE=parseRoute(); VIEW=ROUTE.v==="today"?"today":ROUTE.v==="team"?"team":"projects";
+  ROUTE=parseRoute(); VIEW=ROUTE.v==="today"?"today":ROUTE.v==="team"?"team":ROUTE.v==="mine"?"mine":"projects";
   {const k=routeKey(ROUTE),same=k===LASTKEY;if(!same){NAVSEQ++;LASTKEY=k;use("v:"+ROUTE.v)}$("#content").classList.toggle("static",same)}
   queueMicrotask(()=>{renderIsland();if(ROUTE.v==="project"){mountPulse(!$("#content").classList.contains("static"));animateRhythm()}});
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===VIEW));
+  paintMine();
   navThumb(NAVSEQ>1);
   if(typeof syncTabs==="function") syncTabs();
   const p=ROUTE.pid&&PROJECTS.find(x=>x.id===ROUTE.pid);
@@ -1560,6 +1562,7 @@ function renderView(){
   if(ROUTE.v==="project"){if(p)return renderProjectPage(p);return go("#/projects",{replace:true})}
   if(ROUTE.v==="projects") return renderProjects();
   if(ROUTE.v==="team") return renderTeam();
+  if(ROUTE.v==="mine") return renderMine();
   renderToday();
 }
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
@@ -2168,7 +2171,7 @@ const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 const _MC=getComputedStyle(document.documentElement),ME=n=>_MC.getPropertyValue(n).trim(),MT=n=>parseFloat(_MC.getPropertyValue(n))*1000;
 const haptic=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const routeKey=r=>r.v+"|"+(r.pid||"")+"|"+(r.month||"");
-const DEPTH={today:0,projects:0,team:0,project:1,month:2};
+const DEPTH={today:0,projects:0,team:0,mine:0,project:1,month:2};
 function navDir(a,b){const da=DEPTH[a.v]??0,db=DEPTH[b.v]??0;if(db>da)return"fwd";if(db<da)return"back";
   if(a.v!==b.v)return"side";if(a.v==="month"&&a.pid===b.pid)return b.month>a.month?"fwd":"back";return"side"}
 const vtName=id=>"p-"+String(id).replace(/[^a-zA-Z0-9_-]/g,"_");
@@ -3399,21 +3402,43 @@ function teamHTML(){
       <span>جلوی اسمتون نوشته می‌شه؛ مثلاً «مدیر کل - رضا احمدی». عنوان هر نفر از تیم رو در «صفحه تیم» روی اسمش بزنین و همون‌جا بنویسین.</span>
       <input class="txt" id="mgrTitle" maxlength="30" style="margin-top:6px" value="${esc(SETTINGS.mgr_title||"")}" placeholder="مثلاً مدیر کل" onchange="saveSettings({mgr_title:this.value.trim()})"></div></div>${bossOpt()}</div>`;
 }
-/* «مدیر» از بین کسانی که یک بار با لینک خودشان وارد شده‌اند: از صفحه خودش به همه‌چیز دسترسی داره و هر بار می‌پرسد
-   «کارهای خودم» یا «کل سیستم» */
-/* the boss came here from their own page («کل سیستم»): one tap back to «کارهای خودم» */
-(()=>{try{const h=localStorage.getItem("ritm-hub");const b=document.getElementById("btnMine");if(h&&b&&/^\/me\/[\w-]+$/.test(h)){b.href=h+"?v=me";b.hidden=false;b.style.display="inline-flex"}else if(b)b.style.display="none"}catch(e){}})();
+/* the GM lives in the panel (no personal page): one tap to their own tasks — the same set /me showed, as native rows */
+let MINE=null;
+function paintMine(){const b=$("#btnMine");if(!b)return;const has=(SETTINGS.team||[]).some(t=>t.boss);b.hidden=!has;b.style.display=has?"inline-flex":"none"}
+async function renderMine(){
+  const[ty,tm,td]=d2j(TODAY);$("#today").textContent=`${WEEK[wdi(TODAY)]} ${faNum(td)} ${MONTHS[tm-1]} ${faNum(ty)}`;
+  const boss=(SETTINGS.team||[]).find(t=>t.boss);
+  if(!boss){$("#headline").textContent="کارهای من";$("#subline").textContent="";document.title="کارهای من · ریتم";
+    $("#content").innerHTML=`<div class="calm" style="margin-top:60px"><div class="big">👔</div><b>مدیر کل انتخاب نشده</b><span>از تنظیمات، تیم، یکی از اعضا رو مدیر کل کنین تا کارهاش اینجا بیاد.</span><div style="margin-top:14px"><button class="pill" onclick="openSettings('team')">انتخاب مدیر کل</button></div></div>`;return}
+  if(!MINE||MINE._id!==boss.id)$("#content").innerHTML=`<div class="skel" aria-hidden="true"><i></i><i></i></div>`;
+  let pe;
+  try{pe=(await api(`/api/team/${boss.id}/me`)).events||[]}catch(e){if(ROUTE.v!=="mine")return;
+    $("#headline").textContent="کارهای من";$("#subline").textContent="";$("#content").innerHTML=`<div class="calm" style="margin-top:60px"><div class="big">⚠️</div><b>کارها نیومد</b><span>${esc(e.message)}</span></div>`;return}
+  if(ROUTE.v!=="mine")return;
+  MINE={_id:boss.id};
+  const seen=new Set(),rows=[];
+  pe.forEach(p=>{const k=p.pid+"|"+p.month+"|"+p.key;if(seen.has(k))return;seen.add(k);const a=findEv(p.pid,p.month,p.key);if(a)rows.push({a,p})});
+  const open=rows.filter(r=>!r.a.done),done=rows.filter(r=>r.a.done).sort((x,y)=>y.a.d-x.a.d).slice(0,40);
+  const late=open.filter(r=>r.a.d<TODAY).sort((x,y)=>x.a.d-y.a.d),tdy=open.filter(r=>r.a.d===TODAY),later=open.filter(r=>r.a.d>TODAY).sort((x,y)=>x.a.d-y.a.d);
+  const row=r=>evRow({...r.a,unread:r.p.unread||0},{title:esc(faNum(r.p.label)),sub:`${esc(r.p.project)}، ${esc(r.p.rel)}`});
+  const grp=(t,l,c)=>l.length?`<div class="section-t"${c?` style="color:var(--${c})"`:""}>${t} <span class="n">${faNum(l.length)}</span></div><div class="tasks">${l.map(row).join("")}</div>`:"";
+  $("#headline").textContent="کارهای من";$("#subline").textContent=`${boss.name} · ${open.length?faNum(open.length)+" کار باز":"کاری باز نیست"}`;
+  document.title="کارهای من · ریتم";
+  $("#content").innerHTML=open.length||done.length
+    ?grp("عقب‌افتاده",late,"red")+grp("امروز",tdy)+grp("بعداً",later)+(done.length?`<details class="donebox"><summary>انجام‌شده (${faNum(done.length)})</summary><div class="tasks">${done.map(row).join("")}</div></details>`:"")
+    :`<div class="calm" style="margin-top:60px"><div class="big">🌱</div><b>کاری با شما نیست</b><span>همه‌چیز دست تیمه.</span></div>`;
+}
 function bossOpt(){
   const T=SETTINGS.team||[],ins=T.filter(t=>t.opened_at),cur=T.find(t=>t.boss);
-  return `<div class="opt"><div class="l" style="flex:1;min-width:0"><b>مدیر تیم</b>
-    <span>از بین کسانی که وارد شده‌اند. مدیر یک بار ریتم رو روی صفحه اصلی گوشی می‌ذاره؛ هر بار که بازش کنه می‌پرسد «کارهای خودم» یا «کل سیستم».</span>
+  return `<div class="opt"><div class="l" style="flex:1;min-width:0"><b>مدیر کل</b>
+    <span>از بین کسانی که وارد شده‌اند. مدیر کل صفحه شخصی نداره و از همین پنل کار می‌کنه: لینک شخصی‌اش بسته می‌شه و کارهاش با دکمه «کارهای من» بالای صفحه باز می‌شه.</span>
     <select class="txt" id="bossSel" style="margin-top:6px" onchange="setBoss(this.value)"><option value="">هیچ‌کس</option>
       ${ins.map(t=>`<option value="${esc(t.id)}"${t.boss?" selected":""}>${esc(t.name)}${t.chat_title?` (${esc(t.chat_title)})`:""}</option>`).join("")}</select>
     ${T.length>ins.length?`<span style="margin-top:6px">${faNum(T.length-ins.length)} نفر هنوز با لینک خودشان وارد نشده‌اند، برای همین در این فهرست نیستند.</span>`:""}
-    ${cur?`<span style="margin-top:6px;color:var(--green)">الان: ${esc(cur.name)}</span>`:""}</div></div>`}
+    ${cur?`<span style="margin-top:6px;color:var(--green)">الان: ${esc(cur.name)} — لینک شخصی‌اش بسته است.</span>`:""}</div></div>`}
 async function setBoss(id){
   const cur=(SETTINGS.team||[]).find(t=>t.boss);
-  try{SETTINGS=await api(`/api/team/${id||cur.id}`,{method:"PUT",body:JSON.stringify({boss:!!id})});toast(id?"مدیر تیم انتخاب شد ✓":"دیگه مدیری انتخاب نشده");
+  try{SETTINGS=await api(`/api/team/${id||cur.id}`,{method:"PUT",body:JSON.stringify({boss:!!id})});toast(id?"مدیر کل انتخاب شد؛ لینک شخصی‌اش بسته شد ✓":"دیگه مدیر کلی انتخاب نشده");paintMine();
     if(typeof openSettings==="function"&&$("#bossSel"))openSettings("team")}
   catch(e){toastLong(e.message)}}
 /* «عنوان در گفتگو»: the checkbox to take down a member's photo */
@@ -3552,6 +3577,7 @@ function chgHTML(){
 }
 function teamCard(m,i){
   const t=m.today,pc=t.total?Math.round(100*t.done/t.total):0,r=m.report;
+  const isBoss=(SETTINGS.team||[]).some(t=>t.id===m.id&&t.boss);
   const stat=[t.total?`<span class="${t.done===t.total?"green":""}">امروز ${faNum(t.done)} از ${faNum(t.total)}</span>`:`<span>امروز کاری نداره</span>`,
     m.late?`<span class="red">${faNum(m.late)} عقب‌مانده</span>`:"",
     m.delays.filter(x=>x.by===m.name).length?`<span class="orange">${faNum(m.delays.filter(x=>x.by===m.name).length)} خبر عقب‌افتادن</span>`:"",
@@ -3572,14 +3598,15 @@ function teamCard(m,i){
     ${repH}${dls||nts?`<div class="tnotes">${dls}${nts}</div>`:""}
     ${m.tg?"":`<div class="tnotg"><span>تلگرامش وصل نیست؛ کارهای صبح و دکمه ✅ به او نمی‌رسه.</span><button class="pill" onclick="teamInvite('${m.id}')">وصل کردن</button></div>`}
     <div class="tact"><button class="pill ghost" onclick="memberView('${m.id}')">صفحه‌اش رو ببین</button>
-      <button class="pill ${m.has_link?"ghost":""}" onclick="memberLink('${m.id}')">${m.has_link?"لینک شخصی":"ساخت لینک شخصی"}</button></div>
+      ${isBoss?`<span style="font-size:13px;color:var(--muted)">مدیر کل — بدون لینک شخصی</span>`:`<button class="pill ${m.has_link?"ghost":""}" onclick="memberLink('${m.id}')">${m.has_link?"لینک شخصی":"ساخت لینک شخصی"}</button>`}</div>
   </article>`;
 }
 function memberView(mid){
   const m=((TEAMOV&&TEAMOV.members)||SETTINGS.team||[]).find(x=>x.id===mid);
-  openSheet(`<h2>صفحه ${esc(m?m.name:"")}</h2><div class="sub">همون چیزی که او روی گوشی‌اش می‌بینه. تاریخ‌ها رو فقط شما جابه‌جا می‌کنین.</div>
+  const isBoss=(SETTINGS.team||[]).some(t=>t.id===mid&&t.boss);
+  openSheet(`<h2>صفحه ${esc(m?m.name:"")}</h2><div class="sub">${isBoss?"نمای مدیر از کارهای مدیر کل (فقط دیدن).":"همون چیزی که او روی گوشی‌اش می‌بینه. تاریخ‌ها رو فقط شما جابه‌جا می‌کنین."}</div>
     <iframe class="mframe" src="/static/me.html#mgr=${encodeURIComponent(mid)}" title="صفحه عضو"></iframe>
-    <div class="foot"><button class="pill big ghost" onclick="closeSheet()">بستن</button><button class="pill big ghost" onclick="memberLink('${mid}')">لینک شخصی</button></div>`);
+    <div class="foot"><button class="pill big ghost" onclick="closeSheet()">بستن</button>${isBoss?"":`<button class="pill big ghost" onclick="memberLink('${mid}')">لینک شخصی</button>`}</div>`);
 }
 async function allLinks(){
   const T=SETTINGS.team||[];if(!T.length)return;
@@ -3779,8 +3806,9 @@ function bindSwipe(root){
   CTX.attach(document,".ev",{swipe:false,
     title:el=>{const k=keyOf(el),e=k&&findEv(k[0],k[1],k[2]);return e?shortT(e.title):"";},
     items:el=>{const k=keyOf(el),e=k&&findEv(k[0],k[1],k[2]);if(!e)return[];
-      return [e.done?{id:"undo",ic:"\u21A9",t:"برگرداندن"}:{id:"done",ic:"\u2713",t:"انجام شد"},
-        {id:"tom",ic:"\uD83D\uDCC5",t:"فردا"},{id:"move",ic:"\uD83D\uDD00",t:"جابه‌جا…"}];},
+      const tick=e.done?{id:"undo",ic:"\u21A9",t:"برگرداندن"}:{id:"done",ic:"\u2713",t:"انجام شد"};
+      if(k[0]===IN_PID) return [tick,{id:"move",ic:"\uD83D\uDD00",t:"جابه‌جا…"}];
+      return [tick,{id:"tom",ic:"\uD83D\uDCC5",t:"فردا"},{id:"move",ic:"\uD83D\uDD00",t:"جابه‌جا…"}];},
     onPick:(el,id)=>{const k=keyOf(el);if(!k)return;
       if(id==="done")toggleDone(null,k[0],k[1],k[2],true);
       else if(id==="undo")toggleDone(null,k[0],k[1],k[2],false);
@@ -3791,6 +3819,7 @@ function bindSwipe(root){
 function shiftBody(key,d){return JSON.stringify({key,date:isoJ(d)})}
 async function quickTomorrow(pid,month,key,btn){
   const e=findEv(pid,month,key);if(!e)return;
+  if(pid===IN_PID) return taskSheet(pid,month,key);
   let d=e.d+1;if(noFriday(key)&&wdi(d)===6)d++;
   const m=PROJECTS.find(x=>x.id===pid).months.find(x=>x.month===month), prev=(m.shifts||{})[key];
   if(btn)btn.disabled=true;
