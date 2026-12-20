@@ -310,9 +310,68 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body.sheeted .cfab,body.rc-open .cfab{opacity:0;pointer-events:none;transform:scale(.6)}
 body.has-cfab #app{padding-bottom:calc(var(--sab) + 96px)}
 @media (prefers-reduced-motion:reduce){.cfab.tip .cfab-tip{animation:none}}
+
+/* round 44: a warmer client home — same page, dressed up (overrides only; everything above still stands) */
+html{background:radial-gradient(120% 30% at 50% -8%,color-mix(in srgb,var(--accent) 11%,transparent),transparent 62%),var(--bg)}
+.brand .dot{box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 38%,transparent)}
+.c-hero{border:1px solid color-mix(in srgb,var(--accent) 12%,transparent)}
+.c-cov{height:104px;background:radial-gradient(90% 140% at 85% -30%,rgba(255,255,255,.30),transparent 55%),
+  radial-gradient(130% 160% at 100% 0,color-mix(in srgb,var(--accent) 68%,#fff) 0,var(--accent) 52%,color-mix(in srgb,var(--accent) 76%,#000) 100%)}
+.c-av{outline:2px solid color-mix(in srgb,var(--accent) 30%,transparent);outline-offset:3px}
+.c-nm .hi{font-weight:650}
+.c-bar{height:10px}
+.c-bar i{position:relative;overflow:hidden}
+.c-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.55) 50%,transparent 75%);animation:barShine 3.4s ease-in-out infinite}
+@keyframes barShine{0%{transform:translateX(105%)}55%,100%{transform:translateX(-105%)}}
+.btn{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 86%,#fff),var(--accent) 58%,color-mix(in srgb,var(--accent) 84%,#000));
+  box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.green{background:linear-gradient(135deg,color-mix(in srgb,var(--green) 86%,#fff),var(--green) 58%,color-mix(in srgb,var(--green) 84%,#000));
+  box-shadow:0 6px 16px color-mix(in srgb,var(--green) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.ghost{background:var(--line-2);box-shadow:none}
+.btn:active{transform:scale(.97)}
+.qd{border:1px solid color-mix(in srgb,var(--orange) 32%,transparent);
+  box-shadow:0 14px 34px color-mix(in srgb,var(--orange) 15%,transparent),var(--shadow)}
+.qd-h b{font-size:21px}
+.qd-r{border-radius:14px;transition:background .2s}
+.qd-r:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.qd-r .ic{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 12%,transparent)}
+.ask{border:1px solid color-mix(in srgb,var(--green) 28%,transparent)}
+.state.ok{background:linear-gradient(135deg,color-mix(in srgb,var(--green) 11%,var(--surface)),var(--surface) 70%)}
+.state.ok .ic{box-shadow:0 0 0 6px var(--green-soft)}
+.door{transition:transform .18s,box-shadow .25s}
+.door:hover{box-shadow:0 14px 30px color-mix(in srgb,var(--ink) 10%,transparent)}
+.door:active{transform:scale(.97)}
+.door .ic{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 12%,transparent),0 4px 12px color-mix(in srgb,var(--ink) 8%,transparent)}
+.door.c2 .n{animation:nPulse 2.4s ease-in-out infinite}
+@keyframes nPulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--orange) 16%,transparent)}}
+h2{display:flex;align-items:center;gap:8px}
+h2::before{content:"";width:4px;height:15px;border-radius:2px;background:linear-gradient(var(--accent),var(--green));flex:none}
+.when{background:var(--line-2);border-radius:13px;padding:5px 0}
+.row.tap{transition:background .2s}
+.row.tap:hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.st.pub{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--green) 22%,transparent)}
+.st.today{box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 35%,transparent)}
+.scn .hook{letter-spacing:-.01em}
+.foot{opacity:.92}
+
+/* lux: a slow golden-green aurora behind everything — transform-only, composited, near-free on phones.
+   body goes transparent so the wash lives on <html> and the blobs (z:-1) sit between them and all content. */
+body{background:transparent}
+.lux{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.lux i{position:absolute;border-radius:50%;filter:blur(70px);will-change:transform}
+.lux i:nth-child(1){width:62vmax;height:62vmax;top:-19vmax;right:-15vmax;
+  background:radial-gradient(circle,color-mix(in srgb,#d8b45c 24%,transparent) 0,transparent 65%);animation:luxA 48s ease-in-out infinite alternate}
+.lux i:nth-child(2){width:74vmax;height:74vmax;bottom:-25vmax;left:-19vmax;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 19%,transparent) 0,transparent 65%);animation:luxB 38s ease-in-out infinite alternate-reverse}
+.lux i:nth-child(3){width:54vmax;height:54vmax;top:32%;left:20%;
+  background:radial-gradient(circle,color-mix(in srgb,#7dd3c0 15%,transparent) 0,transparent 65%);animation:luxC 56s ease-in-out infinite alternate}
+@keyframes luxA{to{transform:translate(-9vmax,7vmax) scale(1.12)}}
+@keyframes luxB{to{transform:translate(8vmax,-6vmax) scale(.92)}}
+@media (prefers-color-scheme:dark){.lux i{opacity:.65}}
 </style>
 </head>
 <body>
+<div class="lux" aria-hidden="true"><i></i><i></i><i></i></div>
 <main id="app"><div aria-label="در حال باز شدن" style="padding-top:8px"><div class="sk" style="width:36%;height:18px"></div><div class="sk" style="width:58%;height:40px"></div>
   <div class="sk" style="width:70%;height:16px"></div><div class="sk" style="height:8px;margin-bottom:30px"></div><div class="sk" style="height:84px;border-radius:22px"></div><div class="sk" style="height:220px;border-radius:22px"></div></div></main>
 <div class="scrim" id="scrim"></div>
@@ -490,7 +549,7 @@ const dueTag = d => d ? `<small class="due${d.late ? " late" : d.soon ? " soon" 
 function queueHTML(q) {
   if (!q.length) return "";
   return `<div class="card qd fade"><div class="qd-h"><b>${q.length > 1 ? fa(q.length) + " چیز منتظر شماست" : "یک چیز منتظر شماست"}</b><span>به ترتیب فوریت؛ هر کدام با یک لمس تأیید یا اصلاحیه</span></div>
-    ${q.slice(0, 6).map((w, i) => `<button class="qd-r" data-act="q-open" data-i="${i}"><span class="ic ${w.t}">${w.t === "scn" ? "📝" : "🎬"}</span>
+    ${q.slice(0, 6).map((w, i) => `<button class="qd-r" data-act="q-open" data-i="${i}"><span class="ic ${w.t}">${w.t === "scn" ? "📝" : w.t === "cal" ? "📅" : "🎬"}</span>
       <span class="tx"><b>${qName(w)}</b>${dueTag(w.d)}</span><i class="chev">‹</i></button>`).join("")}
     ${q.length > 6 ? `<div class="qd-more">و ${fa(q.length - 6)} مورد دیگه</div>` : ""}
     <button class="btn" data-act="q-go">${q.length > 1 ? "شروع از اولی" : "دیدن"}</button></div>`;
@@ -616,8 +675,10 @@ function doorHTML(p, ic, cls, title, sub, n) {
 /* the home hero: cover + project avatar + progress, same family as the team's profile card */
 function heroHTML(f, total, pub) {
   const av = ((D.project || "ر").trim()[0] || "ر");
+  const _h = new Date().getHours();
+  const greet = _h < 5 ? "نیمه‌شب بخیر" : _h < 12 ? "صبح بخیر" : _h < 17 ? "ظهر بخیر" : _h < 20 ? "عصر بخیر" : "شب بخیر";
   return `<section class="c-hero fade"><div class="c-cov"></div><div class="c-in"><div class="c-av">${esc(av)}</div>
-    <div class="c-nm"><div class="hi">تقویم محتوایی${D.months.length > 1 ? `، ${fa(D.months.length)} ماه همکاری` : ""}</div><h1 title="${esc(D.project)}">${esc(D.project)}</h1></div></div>
+    <div class="c-nm"><div class="hi">${greet} 👋${D.months.length > 1 ? ` · ${fa(D.months.length)} ماه همکاری` : ""}</div><h1 title="${esc(D.project)}">${esc(D.project)}</h1></div></div>
     <div class="c-sub">${esc(fa(f.label))}${f.over ? "" : "، همین ماه"}، ${fa(total)} محتوا، ${esc(fa(f.range))}</div>
     <div class="c-bar"><i style="width:${total ? 100 * pub / total : 0}%"></i></div>
     <div class="c-barl"><span>${pub ? `${fa(pub)} از ${fa(total)} منتشر شد` : "هنوز چیزی منتشر نشده"}</span><span>${pub === total && total ? "ماه کامل شد ✓" : ""}</span></div></section>`;

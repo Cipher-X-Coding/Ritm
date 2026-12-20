@@ -515,9 +515,25 @@ button.m41-pj{display:block;width:100%;text-align:start;padding:12px 14px 11px;m
 .m41-paged .m41-h2{margin-top:16px}
 .m41-flx{display:block;margin:4px auto 0;color:var(--red);font-weight:700;font-size:13.5px;padding:6px 12px}
 .m41-paged .m41-fl{padding:12px 14px}
+
+/* lux: a slow golden-green aurora behind everything — transform-only, composited, near-free on phones.
+   body goes transparent so the wash lives on <html> and the blobs (z:-1) sit between them and all content. */
+body{background:transparent}
+.lux{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.lux i{position:absolute;border-radius:50%;filter:blur(70px);will-change:transform}
+.lux i:nth-child(1){width:62vmax;height:62vmax;top:-19vmax;right:-15vmax;
+  background:radial-gradient(circle,color-mix(in srgb,#d8b45c 24%,transparent) 0,transparent 65%);animation:luxA 48s ease-in-out infinite alternate}
+.lux i:nth-child(2){width:74vmax;height:74vmax;bottom:-25vmax;left:-19vmax;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 19%,transparent) 0,transparent 65%);animation:luxB 38s ease-in-out infinite alternate-reverse}
+.lux i:nth-child(3){width:54vmax;height:54vmax;top:32%;left:20%;
+  background:radial-gradient(circle,color-mix(in srgb,#7dd3c0 15%,transparent) 0,transparent 65%);animation:luxC 56s ease-in-out infinite alternate}
+@keyframes luxA{to{transform:translate(-9vmax,7vmax) scale(1.12)}}
+@keyframes luxB{to{transform:translate(8vmax,-6vmax) scale(.92)}}
+@media (prefers-color-scheme:dark){.lux i{opacity:.65}}
 </style>
 </head>
 <body>
+<div class="lux" aria-hidden="true"><i></i><i></i><i></i></div>
 <main id="app"><div class="skw" aria-label="در حال باز شدن"><div class="sk" style="width:40%;height:16px"></div><div class="sk" style="width:62%;height:38px"></div>
   <div class="sk" style="width:48%;height:16px;margin-bottom:34px"></div><div class="sk" style="height:66px;border-radius:20px"></div><div class="sk" style="height:66px;border-radius:20px"></div><div class="sk" style="height:66px;border-radius:20px"></div></div></main>
 <div class="scrim" id="scrim"></div>

@@ -1259,6 +1259,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </style>
 </head>
 <body>
+<div class="lux" aria-hidden="true"><i></i><i></i><i></i></div>
 <div id="launch" aria-hidden="true"><div class="ln-tile"><svg viewBox="0 0 24 24"><path d="M13.2 4.6c1 6.6 0 11.4-6.4 13.6"/><circle class="ln-dot" cx="17.6" cy="17.4" r="1.9"/></svg></div></div>
 <script>try{if(sessionStorage.getItem("ritm.l")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.getElementById("launch").remove();else sessionStorage.setItem("ritm.l","1")}catch(e){}</script>
 
@@ -3419,7 +3420,22 @@ async function setBoss(id){
     if(typeof openSettings==="function"&&$("#bossSel"))openSettings("team")}
   catch(e){toastLong(e.message)}}
 /* «عنوان در گفتگو»: the checkbox to take down a member's photo */
-document.head.insertAdjacentHTML("beforeend",`<style>.ctPh{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--ink-2);cursor:pointer}.ctPh input{width:18px;height:18px;accent-color:#e5342b}</style>`);
+document.head.insertAdjacentHTML("beforeend",`<style>.ctPh{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--ink-2);cursor:pointer}.ctPh input{width:18px;height:18px;accent-color:#e5342b}
+/* lux: a slow golden-green aurora behind everything — transform-only, composited, near-free on phones.
+   body goes transparent so the wash lives on <html> and the blobs (z:-1) sit between them and all content. */
+body{background:transparent}
+.lux{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.lux i{position:absolute;border-radius:50%;filter:blur(70px);will-change:transform}
+.lux i:nth-child(1){width:62vmax;height:62vmax;top:-19vmax;right:-15vmax;
+  background:radial-gradient(circle,color-mix(in srgb,#d8b45c 24%,transparent) 0,transparent 65%);animation:luxA 48s ease-in-out infinite alternate}
+.lux i:nth-child(2){width:74vmax;height:74vmax;bottom:-25vmax;left:-19vmax;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 19%,transparent) 0,transparent 65%);animation:luxB 38s ease-in-out infinite alternate-reverse}
+.lux i:nth-child(3){width:54vmax;height:54vmax;top:32%;left:20%;
+  background:radial-gradient(circle,color-mix(in srgb,#7dd3c0 15%,transparent) 0,transparent 65%);animation:luxC 56s ease-in-out infinite alternate}
+@keyframes luxA{to{transform:translate(-9vmax,7vmax) scale(1.12)}}
+@keyframes luxB{to{transform:translate(8vmax,-6vmax) scale(.92)}}
+@media (prefers-color-scheme:dark){.lux i{opacity:.65}}
+</style>`);
 /* what each role carries in the next two weeks, so people are given work they can see */
 const ownerRoles=e=>(e.owner||"").split(/[،,]/).map(x=>x.trim()).filter(Boolean);
 function roleLoad(days=14){const L=new Map();AGENDA.events.forEach(e=>{if(e.done||e.d<TODAY||e.d>=TODAY+days)return;ownerRoles(e).forEach(r=>L.set(r,(L.get(r)||0)+1))});return L}
