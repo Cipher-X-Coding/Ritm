@@ -11,19 +11,11 @@
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png?v=41">
 <script>(function(){var m=location.pathname.match(/^\/(me\/[\w-]+)/),l=document.createElement("link");l.rel="manifest";l.href=m?"/"+m[1]+"/manifest.webmanifest":"/manifest.webmanifest";document.head.appendChild(l)})()</script>
 <title>ضبط</title>
+<link rel="stylesheet" href="/static/tokens.css?v=1">
 <style>
 @font-face{font-family:"Vazirmatn";src:url("/static/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
-:root{color-scheme:light dark;
-  --bg:#f2f6f3;--surface:#fff;--ink:#1d1d1f;--ink-2:#424245;--muted:#86868b;--line:rgba(0,0,0,.08);--line-2:rgba(0,0,0,.05);
-  --accent:#0b7a52;--accent-soft:rgba(11,122,82,.09);--green:#1d9a5b;--green-soft:rgba(29,154,91,.11);--red:#d70015;
-  --orange:#c46a00;--orange-soft:rgba(232,140,20,.13);--violet:#0e8f63;--violet-soft:rgba(110,86,207,.10);
-  --shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.06);
-  --font:"Vazirmatn",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;
-  --sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px);--fs:19px;
-}
-@media (prefers-color-scheme:dark){:root{--bg:#000;--surface:#1c1c1e;--ink:#f5f5f7;--ink-2:#d1d1d6;--muted:#8e8e93;--line:rgba(255,255,255,.11);
-  --line-2:rgba(255,255,255,.06);--accent:#2bab70;--accent-soft:rgba(43,171,112,.15);--green:#30d158;--green-soft:rgba(48,209,88,.15);--red:#ff453a;
-  --orange:#ff9f0a;--orange-soft:rgba(255,159,10,.15);--violet:#a594ff;--violet-soft:rgba(165,148,255,.14);--shadow:0 1px 0 rgba(255,255,255,.04)}}
+:root{--violet:#0e8f63; --violet-soft:rgba(110,86,207,.10); --shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.06); --fs:19px;}
+@media (prefers-color-scheme:dark){:root{--violet:#a594ff; --violet-soft:rgba(165,148,255,.14);}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;touch-action:pan-x pan-y;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
@@ -32,7 +24,7 @@ a{color:inherit;text-decoration:none}
   background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.6) blur(20px);-webkit-backdrop-filter:saturate(1.6) blur(20px)}
 .back{color:var(--accent);font-weight:600;font-size:15px;display:flex;align-items:center;gap:4px}
 .back b{font-size:22px;line-height:1;font-weight:400}
-.net{margin-inline-start:auto;font-size:12.5px;font-weight:650;color:var(--orange);background:var(--orange-soft);border-radius:999px;padding:3px 10px}
+.net{margin-inline-start:auto;font-size:12.5px;font-weight:650;color:var(--orange);background:var(--orange-soft);border-radius:999px;padding:3px 10px;cursor:pointer;border:0;font:inherit}
 .page{max-width:760px;margin:0 auto;padding:4px 18px calc(var(--sab) + 40px)}
 .eyebrow{color:var(--red);font-weight:750;font-size:14px;display:flex;align-items:center;gap:7px}
 .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 18%,transparent)}
@@ -45,15 +37,15 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.7px;line-height:1.15;margin:4
 .ring{width:86px;height:86px;flex:none;position:relative}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:8;stroke-linecap:round}
-.ring .bgc{stroke:var(--line)} .ring .fg{stroke:var(--green);transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.ring .bgc{stroke:var(--line)} .ring .fg{stroke:var(--green);transition:stroke-dashoffset var(--t-hero) var(--m-out)}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1;font-size:22px;font-weight:800}
-.ring b small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.ring b small{display:block;font-size:12px;color:var(--muted);font-weight:600}
 .note{border-radius:16px;background:var(--orange-soft);padding:11px 14px;font-size:14.5px;margin-bottom:12px}
 .crew{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:13.5px;margin:0 2px 14px}
 .crew span{background:var(--line-2);color:var(--ink-2);font-weight:600;border-radius:999px;padding:2px 10px}
 
 .list{display:flex;flex-direction:column;gap:10px}
-.card{display:flex;align-items:stretch;background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;transition:opacity .3s}
+.card{display:flex;align-items:stretch;background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;transition:opacity var(--t-move)}
 .card.shot{opacity:.62}
 .card .open{flex:1;min-width:0;display:flex;gap:13px;align-items:center;text-align:start;padding:14px 14px 14px 6px}
 .no{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:19px;background:var(--accent-soft);color:var(--accent)}
@@ -62,16 +54,16 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.7px;line-height:1.15;margin:4
 .tx b{display:block;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx .h{display:block;color:var(--ink-2);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx .m{display:flex;gap:6px;align-items:center;margin-top:3px;color:var(--muted);font-size:12.5px;flex-wrap:wrap}
-.b{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--line-2);color:var(--muted)}
+.b{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--line-2);color:var(--muted)}
 .b.approved{background:var(--green-soft);color:var(--green)} .b.sent{background:var(--accent-soft);color:var(--accent)}
 .b.changes{background:var(--orange-soft);color:var(--orange)} .b.draft{background:var(--violet-soft);color:var(--violet)} .b.none{color:var(--red);background:color-mix(in srgb,var(--red) 9%,transparent)}
 .tick{width:66px;flex:none;display:grid;place-items:center;border-inline-start:1px solid var(--line-2)}
-.tick i{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;transition:all .25s}
-.tick svg{width:18px;height:18px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.tick i{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;transition:background var(--t-soft) ease,border-color var(--t-soft) ease,box-shadow var(--t-soft) ease,color var(--t-soft) ease,opacity var(--t-soft) ease,transform var(--t-soft) ease}
+.tick svg{width:18px;height:18px;stroke:var(--accent-ink);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
 .card.shot .tick i{background:var(--green);border-color:var(--green)} .card.shot .tick svg{opacity:1}
 
 /* reader */
-.rd{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;transform:translateX(-104%);transition:transform .42s cubic-bezier(.2,.9,.2,1)}
+.rd{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;transform:translateX(-104%);transition:transform var(--t-flow) var(--m-out)}
 .rd.open{transform:none}
 .rd-top{display:flex;align-items:center;gap:10px;padding:calc(var(--sat) + 10px) 16px 8px}
 .rd-top .pos{margin-inline-start:auto;color:var(--muted);font-size:14px;font-weight:650}
@@ -88,9 +80,9 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.7px;line-height:1.15;margin:4
 .hook{font-size:calc(var(--fs) + 6px);font-weight:800;line-height:1.5;margin:6px 0 14px;letter-spacing:-.2px}
 .body{font-size:var(--fs);line-height:2}
 .ln{display:block;min-height:1em;white-space:pre-wrap;word-break:break-word}
-.ln.sc{cursor:pointer;border-radius:14px;padding:8px 14px;padding-inline-end:52px;margin:12px 0 4px;background:var(--surface);box-shadow:var(--shadow);position:relative;transition:background .2s}
-.ln.sc::before{content:"";position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:2px solid var(--line);transition:all .2s}
-.ln.sc::after{content:"";position:absolute;inset-inline-end:22px;top:50%;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-62%) rotate(45deg);opacity:0}
+.ln.sc{cursor:pointer;border-radius:14px;padding:8px 14px;padding-inline-end:52px;margin:12px 0 4px;background:var(--surface);box-shadow:var(--shadow);position:relative;transition:background var(--t-ui)}
+.ln.sc::before{content:"";position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:2px solid var(--line);transition:background var(--t-ui) ease,border-color var(--t-ui) ease,box-shadow var(--t-ui) ease,color var(--t-ui) ease,opacity var(--t-ui) ease,transform var(--t-ui) ease}
+.ln.sc::after{content:"";position:absolute;inset-inline-end:22px;top:50%;width:6px;height:11px;border:solid var(--accent-ink);border-width:0 2.5px 2.5px 0;transform:translateY(-62%) rotate(45deg);opacity:0}
 .ln.sc.x::after{opacity:1}
 .ln.gap{min-height:0;height:6px}
 .ln.sc.x{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent);box-shadow:none;background:var(--line-2)}
@@ -105,15 +97,15 @@ details.cap div{white-space:pre-wrap;color:var(--ink-2);margin-top:6px;font-size
 .rd-foot{display:flex;gap:10px;padding:12px 16px calc(var(--sab) + 12px);border-top:1px solid var(--line-2);background:color-mix(in srgb,var(--bg) 90%,transparent)}
 .nav{width:54px;height:56px;border-radius:16px;background:var(--line-2);font-size:24px;color:var(--ink-2);flex:none}
 .nav:disabled{opacity:.3}
-.done{flex:1;height:56px;border-radius:16px;background:var(--accent);color:#fff;font-weight:800;font-size:17px;transition:background .3s,transform .15s}
+.done{flex:1;height:56px;border-radius:16px;background:var(--g-brand);color:var(--accent-ink);font-weight:800;font-size:17px;transition:background var(--t-move),transform var(--t-tap)}
 .done:active{transform:scale(.98)}
-.done.on{background:var(--green)}
+.done.on{background:var(--g-go)}
 .toast{position:fixed;left:50%;bottom:calc(var(--sab) + 96px);transform:translate(-50%,calc(100% + 140px));z-index:40;background:var(--ink);color:var(--bg);border-radius:999px;
-  padding:10px 18px;font-size:14.5px;font-weight:600;transition:transform .4s cubic-bezier(.2,.9,.2,1),opacity .3s;max-width:calc(100% - 32px);opacity:0;pointer-events:none}
+  padding:10px 18px;font-size:14.5px;font-weight:600;transition:transform var(--t-flow) var(--m-out),opacity var(--t-move);max-width:calc(100% - 32px);opacity:0;pointer-events:none}
 .toast.on{transform:translate(-50%,0);opacity:1}
 .err{min-height:70vh;display:grid;place-items:center;text-align:center;color:var(--muted)}
 .err b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
-.fade{animation:fade .45s both}
+.fade{animation:fade var(--t-enter) both}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}}
 @media (min-width:900px){.page{padding-top:16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -131,7 +123,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pwa div{font-size:13px;line-height:1.5;min-width:0}
 .pwa b{display:block;font-size:13.5px}
 .pwa span{opacity:.72;font-size:12px}
-.pwa [data-p="go"]{flex:none;height:34px;padding:0 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;font-size:14px}
+.pwa [data-p="go"]{flex:none;height:34px;padding:0 18px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px}
 .pwa [data-p="x"]{flex:none;width:30px;height:30px;border-radius:50%;opacity:.6;font-size:18px;line-height:1}
 
 /* lux, Apple-cut: near-flat. A whisper of brand light up top, a breath of gold that swells once in a blue moon. */
@@ -140,17 +132,18 @@ body{background:transparent}
 .lux i{position:absolute;inset:0}
 .lux i:nth-child(1){background:radial-gradient(115% 42% at 50% -8%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 70%)}
 .lux i:nth-child(2){background:radial-gradient(120% 90% at 50% 115%,color-mix(in srgb,var(--ink) 5%,transparent),transparent 60%)}
-.lux i:nth-child(3){background:radial-gradient(46% 30% at 82% 12%,color-mix(in srgb,#d8b45c 7%,transparent),transparent 70%);animation:luxBreathe 18s ease-in-out infinite alternate;will-change:transform,opacity}
+.lux i:nth-child(3){background:radial-gradient(46% 30% at 82% 12%,color-mix(in srgb,#d8b45c 7%,transparent),transparent 70%);animation:luxBreathe var(--t-tap) ease-in-out infinite alternate;will-change:transform,opacity}
 @keyframes luxBreathe{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.05)}}
 </style>
 </head>
 <body>
 <div class="lux" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="top"><a class="back" id="back" href="#"><b>‹</b><span id="backTx">کارهای من</span></a><span class="net" id="net" hidden></span></div>
+<div class="top"><a class="back" id="back" href="#"><b>‹</b><span id="backTx">کارهای من</span></a><button class="net" id="net" data-act="retry" title="تلاش دوباره" hidden></button></div>
 <main class="page" id="app"><div class="err"><div><b>…</b></div></div></main>
 <section class="rd" id="rd" aria-modal="true" role="dialog"></section>
 <div class="toast" id="toast"></div>
 <script src="/static/voice.js?v=33"></script>
+<script src="/static/core.js?v=1"></script>
 <script>
 "use strict";
 /* zoom stays locked: iOS ignores the viewport's user-scalable, so the pinch is stopped here */
@@ -162,13 +155,10 @@ const vPlay = vo => window.RitmVoice && vo && vo.id ? RitmVoice.player(vo, TOKEN
 const [PID, MONTH, KEY] = mm ? mm.slice(2) : mg ? mg.slice(1) : ["", "", ""];
 const API = TOKEN ? `/api/me/${TOKEN}/shoot/${PID}/${MONTH}/${KEY}` : `/api/shoot/${PID}/${MONTH}/${KEY}`;
 const CACHE = "shoot:" + API, QUEUE = "shootq:" + API, XKEY = c => `shootx:${PID}:${MONTH}:${c}`;
-const $ = s => document.querySelector(s);
-const fa = s => String(s ?? "").replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const ST = {approved: "تأیید کارفرما ✓", sent: "منتظر تأیید کارفرما", changes: "اصلاحیه باز", draft: "پیش‌نویس"};
 const SIZES = [17, 19, 22, 25];
-let D = null, cur = -1, offline = false;
+let D = null, cur = -1, OFFLINE = false;
 let fs = +(localStorage.getItem("shoot-fs") || 19);
 document.documentElement.style.setProperty("--fs", fs + "px");
 
@@ -199,36 +189,12 @@ document.addEventListener("click", ev => { const a = ev.target.closest && ev.tar
   if (cameHere()) { ev.preventDefault(); history.back(); } });
 
 
-let tt;
-function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2400); }
-/* safety net: a tap that fails anywhere still tells the user — aborted polls stay silent */
-addEventListener("unhandledrejection",e=>{try{const r=e.reason||{};if(r&&r.name==="AbortError")return;e.preventDefault();const v=r&&r.message?r.message:(typeof r==="string"||typeof r==="number"?r:"خطایی پیش آمد.");const m=String(v);if(typeof toast==="function")toast(m)}catch(_){}});
-/* PWA install: one quiet offer, on every page; gone once installed, dismissed, or already standalone */
-(function(){let ev=null,el=null;const K="ritm-pwa-no",OK="ritm-installed";
-const done=()=>{try{if(localStorage.getItem(OK)||localStorage.getItem(K))return true}catch(_){}return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true};
-const hide=()=>{try{localStorage.setItem(OK,"1")}catch(_){}if(el){el.remove();el=null}};
-const show=()=>{if(el||done())return;el=document.createElement("div");el.className="pwa";
-el.innerHTML=`<img src="/static/icons/icon-192.png?v=41" alt=""><div><b>ریتم روی گوشی</b><span>با یه لمس باز می‌شه و خبرت می‌کنه</span></div><button data-p="go">نصب</button><button data-p="x" aria-label="بستن">×</button>`;
-document.body.prepend(el);
-el.querySelector('[data-p="x"]').onclick=()=>{try{localStorage.setItem(K,"1")}catch(_){}el.remove();el=null};
-el.querySelector('[data-p="go"]').onclick=async()=>{if(!ev){toast("از دکمه Share گزینه «Add to Home Screen» رو بزنین");return};
-try{ev.prompt();const c=await ev.userChoice;if(c&&c.outcome==="accepted")hide();else ev=null}catch(_){ev=null}};};
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;show()});
-addEventListener("appinstalled",hide);
-if(/iPhone|iPad|iPod/.test(navigator.userAgent))show();})();
 
 function hhmm(iso) { return iso ? fa(iso.slice(11, 16)) : ""; }
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch (_) { return d; } };
 const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
 
-async function api(path, body) {
-  const r = await fetch(API + path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {cache: "no-store"});
-  let j = {};
-  try { j = await r.json(); } catch (_) {}
-  if (!r.ok) { const e = new Error(j.error || (r.status === 404 ? "این لینک دیگه معتبر نیست." : "ارتباط برقرار نشد؛ اینترنت رو بررسی کن و دوباره امتحان کن.")); e.hard = r.status === 404 || r.status === 400; throw e; }
-  return j;
-}
-function setNet(on, at) { offline = !on; const n = $("#net"); n.hidden = on; if (!on) n.textContent = at ? `آفلاین · نسخه ساعت ${hhmm(at)}` : "آفلاین"; }
+function setNet(on, at) { OFFLINE = !on; const n = $("#net"); n.hidden = on; if (!on) n.textContent = at ? `آفلاین · نسخه ساعت ${hhmm(at)}` : "آفلاین"; }
 
 /* ---------- ticks survive a dead signal on set: queued here, sent when the line comes back ---------- */
 function applyQueue(d) { const q = load(QUEUE, {}); d.items.forEach(it => { if (it.code in q) it.shot = q[it.code] ? (it.shot || {by: "شما", at: ""}) : null; }); }
@@ -319,6 +285,7 @@ document.addEventListener("click", ev => {
   const a = ev.target.closest("[data-act]"); if (!a) return;
   const act = a.dataset.act;
   if (act === "close") close();
+  else if (act === "retry") refresh(true);
   else if (act === "prev") openAt(cur - 1);
   else if (act === "next") openAt(cur + 1);
   else if (act === "done") { const on = !D.items[cur].shot; mark(cur, on).then(() => { if (on && cur < D.items.length - 1 && !D.items[cur + 1].shot) setTimeout(() => openAt(cur + 1), 450); }); }
@@ -355,32 +322,14 @@ async function refresh(quiet) {
 }
 const cached = load(CACHE, null);
 if (cached && cached.items) { D = cached; applyQueue(D); paint(); }
+if (navigator.onLine === false) setNet(false, D && D.at);
+if ("serviceWorker" in navigator) (TOKEN ? navigator.serviceWorker.register("/me/sw.js", {scope: "/me/"}) : navigator.serviceWorker.register("/shoot/sw.js")).catch(() => {});
 refresh();
 addEventListener("online", () => refresh(true));
 wake();
 
 /* live: what anyone else does (manager, team, client) shows here within ~2 seconds, without refreshing.
    It never repaints under the fingers: while a sheet is open or something is being typed it waits. */
-const LIVE = {rev: null, run: false, dirty: false};
-const typing = () => { const a = document.activeElement; return !!(a && a.matches && a.matches("input,textarea,select,[contenteditable=true]")); };
-function liveStart(busy, reload) {
-  const tick = async () => {
-    if (LIVE.run || document.visibilityState !== "visible" || !D) return;
-    LIVE.run = true;
-    try {
-      const r = await fetch("/api/pulse", {cache: "no-store"}); if (!r.ok) return;
-      const v = (await r.json()).rev;
-      if (LIVE.rev === null) { LIVE.rev = v; return; }
-      if (v === LIVE.rev && !LIVE.dirty) return;
-      if (busy()) { LIVE.dirty = true; return; }
-      LIVE.rev = v; LIVE.dirty = false;
-      if ((await reload()) === false) LIVE.dirty = true;
-    } catch (_) {} finally { LIVE.run = false; }
-  };
-  setInterval(tick, 2000);
-  document.addEventListener("visibilitychange", tick);
-  addEventListener("focus", tick);
-}
 liveStart(() => false, () => refresh(true));
 setInterval(() => document.visibilityState === "visible" && refresh(true), 60000);
 </script>

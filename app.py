@@ -463,7 +463,7 @@ LOGIN_FAILS = []     # timestamps of all failed logins (a cap across every addre
 DEVICE_COOKIE = "ritm_device"
 PAIR = {}            # code -> {"exp": t, "pin": "123456"}
 PIN_FAILS = {}       # ip -> [timestamps]
-PUBLIC = ("/pair", "/api/pulse", "/static/voice.js", "/static/chat.js", "/me/", "/api/me/", "/c/", "/api/c/", "/static/fonts/", "/static/icons/", "/manifest.webmanifest", "/sw.js", "/favicon.ico")
+PUBLIC = ("/pair", "/api/pulse", "/static/voice.js", "/static/chat.js", "/static/core.js", "/static/tokens.css", "/me/", "/api/me/", "/c/", "/api/c/", "/static/fonts/", "/static/icons/", "/manifest.webmanifest", "/sw.js", "/favicon.ico")
 
 
 def _is_local():
@@ -5293,6 +5293,22 @@ def member_service_worker():
     r = send_from_directory(app.static_folder, "msw.js")
     r.headers["Cache-Control"] = "no-cache"
     r.headers["Service-Worker-Allowed"] = "/me/"
+    return r
+
+
+@app.get("/shoot/sw.js")
+def shoot_service_worker():
+    r = send_from_directory(app.static_folder, "msw.js")
+    r.headers["Cache-Control"] = "no-cache"
+    r.headers["Service-Worker-Allowed"] = "/shoot/"
+    return r
+
+
+@app.get("/studio/sw.js")
+def studio_service_worker():
+    r = send_from_directory(app.static_folder, "msw.js")
+    r.headers["Cache-Control"] = "no-cache"
+    r.headers["Service-Worker-Allowed"] = "/studio/"
     return r
 
 

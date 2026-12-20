@@ -11,19 +11,11 @@
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png?v=41">
 <script>(function(){var m=location.pathname.match(/^\/(me\/[\w-]+)/),l=document.createElement("link");l.rel="manifest";l.href=m?"/"+m[1]+"/manifest.webmanifest":"/manifest.webmanifest";document.head.appendChild(l)})()</script>
 <title>سناریو</title>
+<link rel="stylesheet" href="/static/tokens.css?v=1">
 <style>
 @font-face{font-family:"Vazirmatn";src:url("/static/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
-:root{color-scheme:light dark;
-  --bg:#f2f6f3;--surface:#fff;--ink:#1d1d1f;--ink-2:#424245;--muted:#86868b;--line:rgba(0,0,0,.08);--line-2:rgba(0,0,0,.05);
-  --accent:#0b7a52;--accent-soft:rgba(11,122,82,.09);--green:#1d9a5b;--green-soft:rgba(29,154,91,.11);
-  --orange:#c46a00;--orange-soft:rgba(232,140,20,.13);--violet:#0e8f63;--violet-soft:rgba(110,86,207,.10);
-  --shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.06);
-  --font:"Vazirmatn",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;
-  --sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px);
-}
-@media (prefers-color-scheme:dark){:root{--bg:#000;--surface:#1c1c1e;--ink:#f5f5f7;--ink-2:#d1d1d6;--muted:#8e8e93;--line:rgba(255,255,255,.11);
-  --line-2:rgba(255,255,255,.06);--accent:#2bab70;--accent-soft:rgba(43,171,112,.15);--green:#30d158;--green-soft:rgba(48,209,88,.15);
-  --orange:#ff9f0a;--orange-soft:rgba(255,159,10,.15);--violet:#a594ff;--violet-soft:rgba(165,148,255,.14);--shadow:0 1px 0 rgba(255,255,255,.04)}}
+:root{--violet:#0e8f63; --violet-soft:rgba(110,86,207,.10); --shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.06);}
+@media (prefers-color-scheme:dark){:root{--violet:#a594ff; --violet-soft:rgba(165,148,255,.14);}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;touch-action:pan-x pan-y;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
 button,textarea,input{font:inherit;color:inherit}
@@ -35,7 +27,7 @@ a{color:inherit;text-decoration:none}
   background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.6) blur(20px);-webkit-backdrop-filter:saturate(1.6) blur(20px)}
 .back{color:var(--accent);font-weight:600;font-size:15px;display:flex;align-items:center;gap:4px}
 .back b{font-size:22px;line-height:1;font-weight:400}
-.save{margin-inline-start:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;transition:color .3s}
+.save{margin-inline-start:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;transition:color var(--t-move)}
 .save i{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}
 .save.busy i{background:var(--muted);animation:pulse 1s infinite}
 .save.bad{color:var(--orange)} .save.bad i{background:var(--orange)}
@@ -49,7 +41,7 @@ h1{font-size:36px;font-weight:800;letter-spacing:-.8px;line-height:1.15;margin:4
 .fact{font-size:13.5px;font-weight:600;color:var(--ink-2);background:var(--surface);box-shadow:var(--shadow);border-radius:999px;padding:5px 12px}
 .fact.hot{color:var(--orange);background:var(--orange-soft);box-shadow:none}
 .strip{display:flex;gap:4px;margin:18px 0 8px}
-.strip button{flex:1;height:8px;border-radius:4px;background:var(--line);transition:background .4s,transform .2s}
+.strip button{flex:1;height:8px;border-radius:4px;background:var(--line);transition:background var(--t-flow),transform var(--t-ui)}
 .strip button:hover{transform:scaleY(1.4)}
 .strip .draft{background:var(--violet-soft);box-shadow:inset 0 0 0 1.5px var(--violet)}
 .strip .sent{background:var(--accent)} .strip .approved{background:var(--green)} .strip .changes{background:var(--orange)}
@@ -60,7 +52,7 @@ h1{font-size:36px;font-weight:800;letter-spacing:-.8px;line-height:1.15;margin:4
 
 /* revision banner + all-sent */
 .banner{display:flex;gap:14px;align-items:flex-start;border-radius:20px;padding:16px 18px;margin:6px 0 18px;background:var(--orange-soft)}
-.banner .ic{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--orange);color:#fff;font-weight:800}
+.banner .ic{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--orange);color:var(--accent-ink);font-weight:800}
 .banner b{display:block;font-size:16px}
 .banner span{color:var(--ink-2);font-size:14px}
 .banner.done{background:var(--green-soft)} .banner.done .ic{background:var(--green)}
@@ -69,10 +61,10 @@ h1{font-size:36px;font-weight:800;letter-spacing:-.8px;line-height:1.15;margin:4
 /* layout */
 .wrap{display:grid;grid-template-columns:330px 1fr;gap:22px;align-items:start}
 .list{position:sticky;top:64px;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 80px);overflow:auto;padding:2px 2px 10px;scrollbar-width:thin}
-.bulk{height:44px;border-radius:14px;background:var(--accent);color:#fff;font-weight:700;font-size:14.5px;margin-bottom:4px;transition:transform .15s,opacity .2s}
+.bulk{height:44px;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14.5px;margin-bottom:4px;transition:transform var(--t-tap),opacity var(--t-ui)}
 .bulk:active{transform:scale(.98)}
 .it{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--surface);border-radius:16px;padding:11px 12px;box-shadow:var(--shadow);
-  border:1.5px solid transparent;transition:border-color .2s,transform .15s}
+  border:1.5px solid transparent;transition:border-color var(--t-ui),transform var(--t-tap)}
 .it:active{transform:scale(.985)}
 .it.on{border-color:var(--accent)}
 .it .no{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:16px;background:var(--line-2);color:var(--ink-2)}
@@ -84,7 +76,7 @@ h1{font-size:36px;font-weight:800;letter-spacing:-.8px;line-height:1.15;margin:4
 .it .tx b{display:block;font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it .tx b.empty{color:var(--muted);font-weight:500}
 .it .tx span{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pill{flex:none;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--line-2);color:var(--muted);white-space:nowrap}
+.pill{flex:none;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--line-2);color:var(--muted);white-space:nowrap}
 .pill.draft{background:var(--violet-soft);color:var(--violet)} .pill.sent{background:var(--accent-soft);color:var(--accent)}
 .pill.approved{background:var(--green-soft);color:var(--green)} .pill.changes{background:var(--orange-soft);color:var(--orange)}
 .dirty{width:8px;height:8px;border-radius:50%;background:var(--violet);flex:none}
@@ -105,14 +97,14 @@ h1{font-size:36px;font-weight:800;letter-spacing:-.8px;line-height:1.15;margin:4
 .fl{display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:700;color:var(--muted);margin:0 2px 7px}
 .fl em{font-style:normal;font-weight:500;margin-inline-start:auto}
 .fld input,.fld textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:12px 15px;outline:none;font-size:16px;line-height:1.85;
-  transition:border-color .2s,box-shadow .2s,background .2s;resize:none;display:block}
+  transition:border-color var(--t-ui),box-shadow var(--t-ui),background var(--t-ui);resize:none;display:block}
 .fld input:focus,.fld textarea:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 4px var(--accent-soft)}
 .fld.hook input{font-size:17px;font-weight:600}
 .fld.body textarea{min-height:240px;font-size:16.5px}
 .fld.team textarea{min-height:64px;font-size:15px}
 .fld.team .fl{color:var(--violet)}
 .tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.tools button{height:32px;padding:0 12px;border-radius:999px;background:var(--line-2);font-size:13px;font-weight:600;color:var(--ink-2);transition:background .2s}
+.tools button{height:32px;padding:0 12px;border-radius:999px;background:var(--line-2);font-size:13px;font-weight:600;color:var(--ink-2);transition:background var(--t-ui)}
 .tools button:hover{background:var(--accent-soft);color:var(--accent)}
 details.seen{margin-top:18px;border-radius:16px;background:var(--bg);padding:10px 14px;font-size:14.5px}
 details.seen summary{cursor:pointer;color:var(--muted);font-weight:650;font-size:13.5px}
@@ -120,20 +112,23 @@ details.seen .pv{white-space:pre-wrap;margin-top:8px;color:var(--ink-2)}
 details.seen .pv b{display:block;color:var(--ink)}
 .ed-foot{position:sticky;bottom:0;margin:22px -26px 0;padding:14px 26px calc(var(--sab) + 14px);display:flex;gap:10px;align-items:center;
   background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line-2);border-radius:0 0 26px 26px}
-.nav{width:46px;height:46px;border-radius:14px;background:var(--line-2);font-size:22px;color:var(--ink-2);flex:none;transition:opacity .2s}
+.nav{width:46px;height:46px;border-radius:14px;background:var(--line-2);font-size:22px;color:var(--ink-2);flex:none;transition:opacity var(--t-ui)}
 .nav:disabled{opacity:.3}
-.send{flex:1;height:50px;border-radius:15px;background:var(--accent);color:#fff;font-weight:750;font-size:16px;transition:transform .15s,background .3s,opacity .2s}
+.send{flex:1;height:50px;border-radius:15px;background:var(--g-brand);color:var(--accent-ink);font-weight:750;font-size:16px;transition:transform var(--t-tap),background var(--t-move),opacity var(--t-ui)}
 .send:active{transform:scale(.98)}
 .send.changes{background:var(--orange)}
 .send:disabled{background:var(--line-2);color:var(--muted)}
 .kbd{color:var(--muted);font-size:12px;text-align:center;margin:8px 0 0}
 
 .toast{position:fixed;left:50%;bottom:calc(var(--sab) + 90px);transform:translate(-50%,calc(100% + 120px));z-index:40;background:var(--ink);color:var(--bg);border-radius:999px;
-  padding:10px 18px;font-size:14.5px;font-weight:600;transition:transform .4s cubic-bezier(.2,.9,.2,1),opacity .3s;max-width:calc(100% - 32px);opacity:0;pointer-events:none}
+  padding:10px 18px;font-size:14.5px;font-weight:600;transition:transform var(--t-flow) var(--m-out),opacity var(--t-move);max-width:calc(100% - 32px);opacity:0;pointer-events:none}
 .toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .err{min-height:70vh;display:grid;place-items:center;text-align:center;color:var(--muted)}
 .err b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
-.fade{animation:fade .45s both}
+.offbar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;text-align:center;background:var(--line-2);color:var(--ink-2);font-size:13.5px;font-weight:600;border-radius:14px;padding:9px 14px;margin-bottom:14px}
+.offbar small{color:var(--muted);font-weight:500}
+.offbar .lnk{font:600 13.5px inherit;font-family:inherit;color:var(--accent);background:none;border:0;padding:0;white-space:nowrap}
+.fade{animation:fade var(--t-enter) both}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}}
 
 /* phone: list first, the editor slides over it */
@@ -143,7 +138,7 @@ details.seen .pv b{display:block;color:var(--ink)}
   .wrap{display:block}
   .list{position:static;max-height:none;overflow:visible}
   .ed{position:fixed;inset:0;z-index:30;border-radius:0;min-height:0;padding:calc(var(--sat) + 8px) 18px 0;overflow-y:auto;overscroll-behavior:contain;
-    transform:translateX(-104%);transition:transform .42s cubic-bezier(.2,.9,.2,1);box-shadow:none}
+    transform:translateX(-104%);transition:transform var(--t-flow) var(--m-out);box-shadow:none}
   .ed.open{transform:none}
   .ed-x{display:flex;align-items:center;gap:4px;color:var(--accent);font-weight:600;font-size:15px;margin:2px 0 10px;min-height:44px}
   .ed-x b{font-size:22px;font-weight:400;line-height:1}
@@ -166,7 +161,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pwa div{font-size:13px;line-height:1.5;min-width:0}
 .pwa b{display:block;font-size:13.5px}
 .pwa span{opacity:.72;font-size:12px}
-.pwa [data-p="go"]{flex:none;height:34px;padding:0 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;font-size:14px}
+.pwa [data-p="go"]{flex:none;height:34px;padding:0 18px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px}
 .pwa [data-p="x"]{flex:none;width:30px;height:30px;border-radius:50%;opacity:.6;font-size:18px;line-height:1}
 
 /* lux, Apple-cut: near-flat. A whisper of brand light up top, a breath of gold that swells once in a blue moon. */
@@ -175,7 +170,7 @@ body{background:transparent}
 .lux i{position:absolute;inset:0}
 .lux i:nth-child(1){background:radial-gradient(115% 42% at 50% -8%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 70%)}
 .lux i:nth-child(2){background:radial-gradient(120% 90% at 50% 115%,color-mix(in srgb,var(--ink) 5%,transparent),transparent 60%)}
-.lux i:nth-child(3){background:radial-gradient(46% 30% at 82% 12%,color-mix(in srgb,#d8b45c 7%,transparent),transparent 70%);animation:luxBreathe 18s ease-in-out infinite alternate;will-change:transform,opacity}
+.lux i:nth-child(3){background:radial-gradient(46% 30% at 82% 12%,color-mix(in srgb,#d8b45c 7%,transparent),transparent 70%);animation:luxBreathe var(--t-tap) ease-in-out infinite alternate;will-change:transform,opacity}
 @keyframes luxBreathe{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.05)}}
 </style>
 </head>
@@ -185,6 +180,7 @@ body{background:transparent}
 <main class="page" id="app"><div class="err"><div><b>…</b></div></div></main>
 <div class="toast" id="toast"></div>
 <script src="/static/voice.js?v=33"></script>
+<script src="/static/core.js?v=1"></script>
 <script>
 "use strict";
 /* zoom stays locked: iOS ignores the viewport's user-scalable, so the pinch is stopped here */
@@ -195,9 +191,14 @@ const TOKEN = mm ? mm[1] : "";
 const vPlay = vo => window.RitmVoice && vo && vo.id ? RitmVoice.player(vo, TOKEN ? `/api/me/${TOKEN}/voice/${vo.id}` : `/api/voice/${vo.id}`) : "";
 const [PID, MONTH, KEY] = mm ? mm.slice(2) : mg ? mg.slice(1) : ["", "", ""];
 const API = TOKEN ? `/api/me/${TOKEN}/scn/${PID}/${MONTH}/${KEY}` : `/api/studio/${PID}/${MONTH}/${KEY}`;
-const $ = s => document.querySelector(s);
-const fa = s => String(s ?? "").replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CACHE = "studio:" + API, PKEY = "studioq:" + API;
+const cacheGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch (_) { return d; } };
+const cacheSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+let OFFLINE = null, LAST_OK = null;   /* OFFLINE = snapshot time while cached data is on screen */
+function offlineBanner() {
+  if (!OFFLINE) return "";
+  return `<div class="offbar fade">📴 آفلاین — این آخرین وضعیت ذخیره‌شده‌ست <small>(${esc(when(OFFLINE))})</small><button class="lnk" data-act="retry">تلاش دوباره</button></div>`;
+}
 const PHONE = () => matchMedia("(max-width:900px)").matches;
 const STATE = {empty: "خالی", draft: "پیش‌نویس", sent: "منتظر کارفرما", approved: "تأیید شد ✓", changes: "اصلاحیه"};
 let D = null, cur = null, timer = null, pending = null, saving = false;
@@ -229,31 +230,6 @@ document.addEventListener("click", ev => { const a = ev.target.closest && ev.tar
   if (cameHere()) { ev.preventDefault(); history.back(); } });
 OV.setup(() => PHONE() && !!$("#ed.open"), () => { const b = document.querySelector("#ed [data-act=close]"); if (b) { b.dataset.pop = "1"; b.click(); } });
 
-
-async function api(path, body, keep) {
-  const r = await fetch(API + path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body), keepalive: !!keep} : {cache: "no-store"});
-  let j = {};
-  try { j = await r.json(); } catch (_) {}
-  if (!r.ok) throw new Error(j.error || (r.status === 404 ? "این لینک دیگه معتبر نیست." : "ارتباط برقرار نشد؛ اینترنت رو بررسی کن و دوباره امتحان کن."));
-  return j;
-}
-let tt;
-function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); }
-/* safety net: a tap that fails anywhere still tells the user — aborted polls stay silent */
-addEventListener("unhandledrejection",e=>{try{const r=e.reason||{};if(r&&r.name==="AbortError")return;e.preventDefault();const v=r&&r.message?r.message:(typeof r==="string"||typeof r==="number"?r:"خطایی پیش آمد.");const m=String(v);if(typeof toast==="function")toast(m)}catch(_){}});
-/* PWA install: one quiet offer, on every page; gone once installed, dismissed, or already standalone */
-(function(){let ev=null,el=null;const K="ritm-pwa-no",OK="ritm-installed";
-const done=()=>{try{if(localStorage.getItem(OK)||localStorage.getItem(K))return true}catch(_){}return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true};
-const hide=()=>{try{localStorage.setItem(OK,"1")}catch(_){}if(el){el.remove();el=null}};
-const show=()=>{if(el||done())return;el=document.createElement("div");el.className="pwa";
-el.innerHTML=`<img src="/static/icons/icon-192.png?v=41" alt=""><div><b>ریتم روی گوشی</b><span>با یه لمس باز می‌شه و خبرت می‌کنه</span></div><button data-p="go">نصب</button><button data-p="x" aria-label="بستن">×</button>`;
-document.body.prepend(el);
-el.querySelector('[data-p="x"]').onclick=()=>{try{localStorage.setItem(K,"1")}catch(_){}el.remove();el=null};
-el.querySelector('[data-p="go"]').onclick=async()=>{if(!ev){toast("از دکمه Share گزینه «Add to Home Screen» رو بزنین");return};
-try{ev.prompt();const c=await ev.userChoice;if(c&&c.outcome==="accepted")hide();else ev=null}catch(_){ev=null}};};
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;show()});
-addEventListener("appinstalled",hide);
-if(/iPhone|iPad|iPod/.test(navigator.userAgent))show();})();
 
 function when(at) {
   if (!at) return "";
@@ -290,6 +266,7 @@ function render() {
   if (!D.client_link && !TOKEN) h += `<div class="banner fade" style="background:var(--accent-soft)"><div class="ic" style="background:var(--accent)">i</div><div><b>کارفرما هنوز لینک صفحه‌اش رو نداره</b><span>سناریوهای ارسال‌شده بعد از ساختن «صفحه کارفرما» برایش دیده می‌شن.</span></div></div>`;
   h += `<div class="wrap"><aside class="list" id="list">${nReady > 1 ? `<button class="bulk" data-act="bulk">ارسال ${fa(nReady)} سناریوی آماده برای کارفرما</button>` : ""}
     ${cs.map(itemHTML).join("")}</aside><section class="ed" id="ed"></section></div>`;
+  h = offlineBanner() + h;
   $("#app").innerHTML = h;
   document.title = "سناریو · " + D.project;
   if (cur && C(cur)) renderEditor(); else if (!PHONE()) { cur = (reqs[0] || cs.find(c => !ready(c) && !c.scn.pub) || cs[0] || {}).code; renderEditor(); }
@@ -364,7 +341,7 @@ function edit(c, f, v) {
   c.scn.dirty = !!p && ["hook", "body", "caption"].some(k => (c.scn.draft[k] || "").trim() !== (p[k] || ""));
   if (!p) c.scn.state = (c.scn.draft.body || c.scn.draft.hook) ? "draft" : "empty";
   pending = pending && pending.code === c.code ? pending : {code: c.code, f: {}};
-  pending.f[f] = v;
+  pending.f[f] = v; cacheSet(PKEY, pending);
   setSave("busy", "در حال ذخیره…");
   clearTimeout(timer); timer = setTimeout(flush, 700);
   syncSend(c);
@@ -385,13 +362,28 @@ async function flush(keep) {
   if (!pending || saving) { if (pending && saving) timer = setTimeout(flush, 400); return; }
   const job = pending; pending = null; saving = true;
   try {
-    await api("/save", {code: job.code, ...job.f}, keep);
+    await api("/save", {code: job.code, ...job.f}, {keep});
+    cacheSet(PKEY, pending);
     setSave("", "ذخیره شد");
   } catch (e) {
     pending = pending ? {code: job.code, f: {...job.f, ...pending.f}} : job;
+    cacheSet(PKEY, pending);
     setSave("bad", "ذخیره نشد؛ دوباره تلاش می‌کنم");
     timer = setTimeout(flush, 4000);
   } finally { saving = false; }
+}
+function restorePend() {
+  const q = cacheGet(PKEY, null);
+  if (!q || !D || !q.f) return;
+  const c = C(q.code);
+  if (!c) { cacheSet(PKEY, null); return; }
+  for (const [f, v] of Object.entries(q.f)) { if (f === "title") c.title = String(v ?? "").trim(); else if (f in c.scn.draft) c.scn.draft[f] = v; }
+  const p = c.scn.pub;
+  c.scn.dirty = !!p && ["hook", "body", "caption"].some(k => (c.scn.draft[k] || "").trim() !== (p[k] || ""));
+  if (!p) c.scn.state = (c.scn.draft.body || c.scn.draft.hook) ? "draft" : "empty";
+  pending = {code: c.code, f: {...q.f}};
+  setSave("bad", "ذخیره نشد؛ دوباره تلاش می‌کنم");
+  flush();
 }
 addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(true); });
 addEventListener("pagehide", () => flush(true));
@@ -438,6 +430,9 @@ document.addEventListener("click", async ev => {
   if (act === "close") { if (!a.dataset.pop) OV.disarm(); flush(); $("#ed").classList.remove("open"); cur = null; setTimeout(render, 420); }
   else if (act === "prev" && i > 0) go(D.contents[i - 1].code);
   else if (act === "next" && i < D.contents.length - 1) go(D.contents[i + 1].code);
+  else if (act === "retry") { a.disabled = true;
+    try { D = await api(""); LAST_OK = new Date().toISOString(); OFFLINE = null; cacheSet(CACHE, {at: LAST_OK, d: D}); render(); restorePend(); toast("وصل شد ✓"); }
+    catch (e) { a.disabled = false; toast(e.message); } }
   else if (act === "send") { a.disabled = true; a.textContent = "در حال ارسال…"; await send([cur]); }
   else if (act === "bulk") { a.disabled = true; await send(D.contents.filter(ready).map(c => c.code)); }
   else if (act === "tick") {
@@ -457,48 +452,49 @@ document.addEventListener("keydown", e => {
   else if (e.key === "Escape" && PHONE() && $("#ed.open")) document.querySelector("[data-act=close]").click();
 });
 
-async function load() {
+async function load(quiet) {
   try {
     D = await api("");
+    LAST_OK = new Date().toISOString(); OFFLINE = null; cacheSet(CACHE, {at: LAST_OK, d: D});
     const want = Q.get("c");
     if (want && C(want)) cur = want;
     render();
+    restorePend();
     if (want && C(want) && PHONE()) renderEditor();
   } catch (e) {
-    $("#app").innerHTML = `<div class="err"><div><b>${esc(e.message)}</b>${e.message.includes("لینک") ? "از مدیرپروژه بخواه لینک تازه بفرسته." : "کمی بعد دوباره باز کن."}</div></div>`;
+    restorePend();
+    if (D) return;   // a background refresh failed; keep showing what is on screen
+    const c0 = cacheGet(CACHE, null);
+    if (c0 && c0.d && c0.d.contents) { D = c0.d; OFFLINE = c0.at; render(); restorePend(); return; }
+    if (!quiet) $("#app").innerHTML = `<div class="err"><div><b>${esc(e.message)}</b>${e.message.includes("لینک") ? "از مدیرپروژه بخواه لینک تازه بفرسته." : "کمی بعد دوباره باز کن."}</div></div>`;
   }
 }
+if (navigator.onLine === false) {   // don't wait for the failure: show the snapshot at once
+  const c0 = cacheGet(CACHE, null);
+  if (c0 && c0.d && c0.d.contents) { D = c0.d; OFFLINE = c0.at; render(); }
+}
 load();
+if ("serviceWorker" in navigator) (TOKEN ? navigator.serviceWorker.register("/me/sw.js", {scope: "/me/"}) : navigator.serviceWorker.register("/studio/sw.js")).catch(() => {});
+addEventListener("offline", () => { if (D && !OFFLINE && !sBusy()) { OFFLINE = LAST_OK || new Date().toISOString(); render(); } });
+addEventListener("online", () => load(true));
 
 /* live: what anyone else does (manager, team, client) shows here within ~2 seconds, without refreshing.
    It never repaints under the fingers: while a sheet is open or something is being typed it waits. */
-const LIVE = {rev: null, run: false, dirty: false};
-const typing = () => { const a = document.activeElement; return !!(a && a.matches && a.matches("input,textarea,select,[contenteditable=true]")); };
-function liveStart(busy, reload) {
-  const tick = async () => {
-    if (LIVE.run || document.visibilityState !== "visible" || !D) return;
-    LIVE.run = true;
-    try {
-      const r = await fetch("/api/pulse", {cache: "no-store"}); if (!r.ok) return;
-      const v = (await r.json()).rev;
-      if (LIVE.rev === null) { LIVE.rev = v; return; }
-      if (v === LIVE.rev && !LIVE.dirty) return;
-      if (busy()) { LIVE.dirty = true; return; }
-      LIVE.rev = v; LIVE.dirty = false;
-      if ((await reload()) === false) LIVE.dirty = true;
-    } catch (_) {} finally { LIVE.run = false; }
-  };
-  setInterval(tick, 2000);
-  document.addEventListener("visibilitychange", tick);
-  addEventListener("focus", tick);
-}
 const sBusy = () => typing() || !!timer || !!pending || saving || !!document.querySelector(".sheet.on, #sheet.on");
 liveStart(sBusy, async () => {
-  const nd = await api("");
+  let nd;
+  try { nd = await api(""); }
+  catch (_) {   // offline mid-visit: keep the data, raise the banner (never under the fingers)
+    if (D && !OFFLINE && !sBusy()) { OFFLINE = LAST_OK || new Date().toISOString(); render(); }
+    return false;
+  }
   if (sBusy()) return false;
-  if (JSON.stringify(nd) === JSON.stringify(D)) return;
-  const edOpen = PHONE() && $("#ed.open");
-  D = nd; if (!C(cur)) cur = null; render(); if (edOpen && cur) renderEditor();
+  const wasOff = OFFLINE;
+  LAST_OK = new Date().toISOString(); OFFLINE = null; cacheSet(CACHE, {at: LAST_OK, d: nd});
+  if (wasOff || JSON.stringify(nd) !== JSON.stringify(D)) {
+    const edOpen = PHONE() && $("#ed.open");
+    D = nd; if (!C(cur)) cur = null; render(); if (edOpen && cur) renderEditor();
+  }
 });
 </script>
 </body>
