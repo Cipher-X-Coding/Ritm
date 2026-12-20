@@ -2940,7 +2940,8 @@ def set_edit_topic(pid, thread, topic_name, chat_id=None):
 
 
 def set_arch_topic(mid, chat_id, thread, topic_name):
-    """One editor's archive topic. Every upload of theirs also lands here (None clears it)."""
+    """One editor's own topic. Her videos go here; Ritm asks the project and the code under each one, reposts it
+    to the client's group, and clears the questions away (None clears it)."""
     with _lock:
         db = load()
         mem = _member(db, mid)
@@ -3031,6 +3032,11 @@ def handle_update(cfg, u):
             return video_in(cfg, msg, chat, thread, f)
 
     if chat.get("type") in ("group", "supergroup") and u.get("message") and (msg.get("reply_to_message") or {}).get("message_id"):
+        rt = (msg.get("reply_to_message") or {}).get("message_id")
+        hit = next(((t, q) for t, q in (INBOX_STATE.get("vqs") or {}).items()
+                    if q.get("pid") and q.get("ask", {}).get("msg") == rt and q.get("exp", 0) > time.time()), None)
+        if hit and video_topic_code_in(cfg, msg, chat, thread, hit[1], hit[0]):
+            return
         if video_reply_in(cfg, msg, chat, thread):
             return
 
@@ -3181,6 +3187,8 @@ def handle_callback(cfg, cb):
         return title_callback(cfg, cb, parts, chat, msg)
     if (parts[0] == "vd" and len(parts) == 5 or parts[0] == "vc" and len(parts) == 2) and parts[-1].isdigit():
         return video_callback(cfg, cb, parts, chat, msg)
+    if parts[0] == "vt" and len(parts) == 3:
+        return video_topic_callback(cfg, cb, parts, chat, msg)
     if parts[0] == "vq" and len(parts) == 3:
         return video_q_callback(cfg, cb, parts, chat, msg)
     if parts[0] == "vk" and len(parts) == 6:
@@ -6418,7 +6426,7 @@ def _reply_anchor(v, chat_id):
 def _video_place(cfg, c, f, who, src, ask=None, tok=None):
     """The content's code was picked. The client gets one clean post of the video in their group — a short caption and
     «تأیید / اصلاحیه», nothing else. Everything for the team (receipt, warnings, the upload button) goes to the editor
-    in private. src: where the editor sent it {kind: dm|group, chat, msg, thread}; ask: the «which content?» message."""
+    in private. src: where the editor sent it {kind: dm|group|topic, chat, msg, thread}; ask: the «which content?» message."""
     db = load()
     st = db["settings"]
     p0 = _proj(db, c["pid"])
@@ -6428,6 +6436,7 @@ def _video_place(cfg, c, f, who, src, ask=None, tok=None):
     link = p0.get("telegram") or {}
     gchat, gthread = link.get("chat_id"), _client_thread(p0, "vid")
     same_group = src["kind"] == "group" and str(src["chat"]) == str(gchat)
+    from_topic = src["kind"] == "topic"
     repick = bool(f.get("post"))           # another content for a post that is already there: same post, new caption
     posted, card_needed = repick, False
     if not repick and gchat:
@@ -6436,7 +6445,13 @@ def _video_place(cfg, c, f, who, src, ask=None, tok=None):
             f["rt"] = _reply_anchor(v0, gchat)
         cap, kb = _vcard(st, db, p0, m0, c["code"], {"v": c["v"] + 1, "state": "sent", "cur": f}, f)
         nf = None
-        if not same_group:
+        if from_topic and tg.can_delete(cfg, src["chat"]):
+            nf = _video_repost(cfg, gchat, gthread, {**f, "chat": gchat, "msg": f["msg"]}, cap, kb, delete=False)
+            if nf:
+                tg.delete_message(cfg, src["chat"], f["msg"])       # the topic keeps only videos: done asks leave too
+                tg.delete_message(cfg, src["chat"], (ask or {}).get("msg"))
+                nf["src"] = {"chat": src["chat"], "msg": src["msg"]}
+        elif not same_group:
             nf = _video_repost(cfg, gchat, gthread, f, cap, kb, delete=False)
         elif tg.can_delete(cfg, gchat):
             nf = _video_repost(cfg, gchat, gthread, f, cap, kb, delete=True)
@@ -6481,7 +6496,7 @@ def _video_place(cfg, c, f, who, src, ask=None, tok=None):
         except tg.TgError as e:
             print("video card:", e)
         video_card_refresh(p["id"], m["month"], c["code"], cur=False, old=True)
-    if ask and ask.get("where") == "group" and posted:
+    if ask and ask.get("where") in ("group", "topic") and posted and not from_topic:
         tg.delete_message(cfg, ask["chat"], ask["msg"])
     _video_receipt(cfg, st, p, m, c, v, f, link, posted or card_needed, ask, tok)
 
@@ -6495,7 +6510,7 @@ def _video_receipt(cfg, st, p, m, c, v, f, link, in_group, ask, tok):
         where = T("vid.r_nogroup")
     else:
         where = T("vid.r_page")
-    lines = [T("vid.r_head", label=label, project=p["name"]) + (T("vid.r_ver", ver=v["v"]) if v.get("v", 1) > 1 else ""), where]
+    lines = [T("vid.r_head", label=label, project=p["name"]) + " · " + T("vid.ver", ver=v.get("v", 1)), where]
     rows = []
     if tok:
         rows.append([{"text": T("btn.v_wrong"), "callback_data": f"vq|{tok}|r"}])
@@ -6537,6 +6552,8 @@ def _vcard(settings, db, p, m, code, v, f):
     plain = " ".join(x for x in (cm["type"] or "ویدیو", cm["when"]) if x)
     head = T("vid.head_title", title=cm["title"]) if cm["title"] else T("vid.head_code", label=plain)
     sub = [re.sub(r"\s*\(.*?\)\s*", " ", p["name"]).strip() if many else ""]
+    if cur:
+        sub += [T("vid.ver", ver=ver)]
     if cm["title"]:
         sub += [cm["type"], T("vid.when", date=cm["when"]) if cm["when"] else ""]
     subline = " · ".join(x for x in sub if x)
@@ -6750,11 +6767,166 @@ def _video_meta(msg, f, who, thread):
              note=re.sub(r"\s+", " ", msg.get("caption") or "").strip()[:300])
 
 
+def _vtopic_mine(db, mid):
+    """The editor's projects: where she has an edit task, nearest publish first — the project buttons under
+    her video (capped at 8 in the ask)."""
+    mem = next((x for x in (db.get("settings") or {}).get("team") or [] if x.get("id") == mid), None)
+    if not mem:
+        return []
+    mine = [x for x in agenda.all_events(db) if x["kind"] == "edit" and x.get("code") and _mine(mem, x)]
+    got, out = set(), []
+    for e in mine:
+        for p in db["projects"]:
+            if p["name"] == e.get("project") and p["id"] not in got:
+                got.add(p["id"])
+                out.append({"id": p["id"], "name": p["name"]})
+    return out
+
+
+def _video_ask_topic(cfg, db, chat_id, thread, vmsg, user, who):
+    """The question under the editor's video in her own topic: which project — hers only. No projects at all:
+    one line saying so (also an answer to her video)."""
+    db2 = load()
+    mem = next((x for x in db2["settings"].get("team") or [] if x.get("name") == who), None)
+    mine = _vtopic_mine(db2, mem["id"]) if mem else []
+    if not mine:
+        try:
+            tg.send_text(cfg, chat_id, thread, T("vt.no_projects", نام=who),
+                         reply_to=vmsg)
+        except tg.TgError as e:
+            print("video ask (topic):", e)
+        return
+    with _tg_lock:
+        qs = {k: x for k, x in (INBOX_STATE.get("vqs") or {}).items() if x.get("exp", 0) > time.time()}
+        tok = uuid.uuid4().hex[:8]
+        labels = [p["name"] for p in mine][:8]
+        rows = [[(n, f"vt|{tok}|{i}")] for i, n in enumerate(labels)] + [[(T("btn.vt_notc"), f"vt|{tok}|x")]]
+        try:
+            r = tg.send_text(cfg, chat_id, thread, T("vt.q_project", نام=who), tg.buttons(rows), reply_to=vmsg)
+        except tg.TgError as e:
+            print("video ask (topic):", e)
+            return
+        qs[tok] = {"vmsg": vmsg, "pids": [p["id"] for p in mine][:8], "labels": labels,
+                   "by_id": (user or {}).get("id"), "ask": {"chat": chat_id, "msg": r.get("message_id")},
+                   "exp": time.time() + 14 * 86400}
+        INBOX_STATE["vqs"] = qs
+        _save_tg_state()
+
+
+def video_topic_callback(cfg, cb, parts, chat, msg):
+    """In the editor's topic: vt|tok|i — this project (the ask becomes the code question); vt|tok|b — back to the
+    projects; vt|tok|x — not a content (the ask leaves, the video stays)."""
+    tok, arg = parts[1], parts[2]
+    q = (INBOX_STATE.get("vqs") or {}).get(tok)
+    if not q or q.get("exp", 0) < time.time():
+        tg.answer_callback(cfg, cb["id"], T("pop.v_old_g"), alert=True)
+        return
+    pend = (INBOX_STATE.get("vids") or {}).get(f"{chat['id']}:{q.get('vmsg')}") or {}
+    sender = pend.get("by_id") is not None and str(pend.get("by_id")) == str((cb.get("from") or {}).get("id"))
+    db = load()
+    if not sender and not _video_sender(db, cfg, chat.get("id"), cb.get("from")):
+        tg.answer_callback(cfg, cb["id"], T("pop.v_sender"), alert=True)
+        return
+    if arg == "x":
+        tg.answer_callback(cfg, cb["id"], T("pop.ok"))
+        tg.delete_message(cfg, chat["id"], msg["message_id"])
+        with _tg_lock:
+            (INBOX_STATE.get("vqs") or {}).pop(tok, None)
+            _save_tg_state()
+        return
+    if arg == "b":
+        rows = [[(n, f"vt|{tok}|{i}")] for i, n in enumerate(q["labels"])] + [[(T("btn.vt_notc"), f"vt|{tok}|x")]]
+        with _tg_lock:
+            q.pop("pid", None)
+            _save_tg_state()
+        tg.call(cfg, "editMessageText", {"chat_id": chat["id"], "message_id": msg["message_id"],
+                                        "text": T("vt.q_project", نام=pend.get("by") or ""),
+                                        "reply_markup": tg.buttons(rows)}, timeout=15)
+        tg.answer_callback(cfg, cb["id"])
+        return
+    i = int(arg) if arg.isdigit() else -1
+    if i < 0 or i >= len(q["pids"]):
+        tg.answer_callback(cfg, cb["id"])
+        return
+    p = _proj(db, q["pids"][i])
+    if not p:
+        tg.answer_callback(cfg, cb["id"])
+        return
+    with _tg_lock:
+        q["pid"] = p["id"]
+        _save_tg_state()
+    tg.call(cfg, "editMessageText", {"chat_id": chat["id"], "message_id": msg["message_id"],
+                                    "text": T("vt.q_code", پروژه=p["name"]),
+                                    "reply_markup": tg.buttons([[(T("btn.vt_back"), f"vt|{tok}|b")],
+                                                                [(T("btn.vt_notc"), f"vt|{tok}|x")]])}, timeout=15)
+    tg.answer_callback(cfg, cb["id"])
+
+
+def video_topic_code_in(cfg, msg, chat, thread, q, tok):
+    """The editor typed the content's code answering the code question in her topic: the number picks the content,
+    the video is reposted to the client-group topic with «نسخه N · تاریخ», and the ask deletes itself."""
+    db = load()
+    mgr = ((db.get("settings") or {}).get("notify") or {}).get("bot", {}).get("chat_id")
+    if str(msg.get("from", {}).get("id")) != str(q.get("by_id")) and str(msg.get("from", {}).get("id")) != str(mgr):
+        return False
+    p = _proj(db, q.get("pid"))
+    if not p:
+        return True
+    cands = _cands_for(db, _video_candidates(db, p), msg.get("from"))
+    nums = [int(x) for x in re.findall(r"\d{1,4}", (msg.get("text") or "").translate(_LATIN))]
+    hit = None
+    for n in nums:
+        one = [c for c in cands if c["n"] == n or (n > 99 and int(c["code"]) == n)]
+        if len({(c["month"], c["code"]) for c in one}) == 1:
+            hit = _fill_type(db, one[0])
+            break
+    if hit is None:
+        try:
+            r = tg.send_text(cfg, chat["id"], thread,
+                             T("vt.code_miss", متن=(msg.get("text") or "").strip(), پروژه=p["name"]),
+                             reply_to=msg["message_id"])
+        except tg.TgError as e:
+            print("video code miss:", e)
+            return True
+        mid = r.get("message_id")
+        if mid:
+            threading.Timer(20, lambda: tg.delete_message(cfg, chat["id"], mid)).start()
+        tg.delete_message(cfg, chat["id"], msg["message_id"])
+        return True
+    f = (INBOX_STATE.get("vids") or {}).get(f"{chat['id']}:{q.get('vmsg')}")
+    if not f:
+        tg.answer_callback(cfg, msg["message_id"])
+        return True
+    f = {k: x for k, x in f.items() if k not in ("exp", "pids")}
+    c = {k: hit[k] for k in ("pid", "project", "month", "code", "n", "title", "v")}
+    _video_place(cfg, c, f, f.get("by") or tg.user_name(msg.get("from")),
+                 {"kind": "topic", "chat": chat["id"], "msg": q["vmsg"], "thread": thread},
+                 ask={"chat": chat["id"], "msg": q["ask"]["msg"], "where": "topic"})
+    tg.delete_message(cfg, chat["id"], msg["message_id"])
+    with _tg_lock:
+        (INBOX_STATE.get("vqs") or {}).pop(tok, None)
+        _save_tg_state()
+    return True
+
+
 def video_in(cfg, msg, chat, thread, f):
     """A video in a project group. Round 39: a team member's video is no longer placed — edits are uploaded in Ritm."""
     db = load()
     ps, in_edit = _projects_for_video(db, chat["id"], thread)
     if not ps:
+        arch = next((x for x in db["settings"].get("team") or []
+                     if (_arch_of(x) or {}).get("chat") == chat["id"] and (_arch_of(x) or {}).get("thread") == thread), None)
+        if not arch:
+            return
+        who = _video_sender(db, cfg, chat["id"], msg.get("from"))
+        if who != arch["name"]:
+            return                    # someone else's clip in her topic is just a message
+        _video_meta(msg, f, who, thread)
+        with _tg_lock:
+            vids = {k: x for k, x in (INBOX_STATE.get("vids") or {}).items() if x.get("exp", 0) > time.time()}
+            vids[f"{chat['id']}:{msg['message_id']}"] = {**f, "exp": time.time() + 14 * 86400}
+            INBOX_STATE["vids"] = vids
+        _video_ask_topic(cfg, db, chat["id"], thread, msg["message_id"], msg.get("from"), who)
         return
     who = _video_sender(db, cfg, chat["id"], msg.get("from"))
     if not who and not in_edit:          # in the group itself only the team counts; the edit topic is for edits only
