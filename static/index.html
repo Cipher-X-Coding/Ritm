@@ -869,12 +869,34 @@ html[data-nav=side]::view-transition-new(page){animation:vtRise var(--t-move) va
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
 }
 /* ================= SIGNATURE — circles and pulse: the language of ریتم ================= */
-/* --- launch: the pulse draws itself, then the tile flies into the bar --- */
-#launch{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;pointer-events:none}
+/* --- launch: every entry tunes in — rings breathe, the mark draws, bars dance, then the tile flies home --- */
+#launch{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;pointer-events:none;overflow:hidden}
+.ln-aurora{position:absolute;inset:0;background:radial-gradient(52% 42% at 50% 46%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%);animation:luxBreathe 3.2s ease-in-out infinite alternate}
+.ln-rings{position:absolute;inset:0;display:grid;place-items:center}
+.ln-rings i{position:absolute;width:150px;height:150px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--accent) 45%,transparent);opacity:0;animation:lnRing 2.4s var(--m-out) infinite}
+.ln-rings i:nth-child(2){animation-delay:var(--t-flow)}
+.ln-rings i:nth-child(3){animation-delay:var(--t-hero)}
+@keyframes lnRing{0%{opacity:0;transform:scale(.62)}18%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
+.ln-core{position:relative;display:flex;flex-direction:column;align-items:center}
 .ln-tile{width:92px;height:92px;border-radius:26px;background:var(--g-brand);display:grid;place-items:center;
   box-shadow:0 22px 60px rgba(18,160,106,.35);animation:pop var(--t-hero) var(--m-spring) both}
 .ln-tile svg{width:56px;height:56px;fill:none;stroke:var(--accent-ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw var(--t-hero) var(--t-soft) var(--m-out) forwards}
 .ln-tile svg{stroke-width:3.2}.ln-tile .ln-dot{fill:#ccf254;stroke:none;opacity:0;animation:lnDot var(--t-move) var(--t-hero) forwards}@keyframes lnDot{to{opacity:1}}
+.ln-word{margin-top:18px;font-size:34px;font-weight:800;color:var(--ink);animation:lnRise var(--t-enter) var(--t-soft) both}
+@keyframes lnRise{from{opacity:0;transform:translateY(14px);filter:blur(6px)}}
+.ln-eq{display:flex;align-items:center;gap:4px;height:26px;margin-top:14px}
+.ln-eq i{width:3.5px;height:22px;border-radius:2px;background:var(--accent);animation:lnBar 1.2s ease-in-out infinite}
+.ln-eq i:nth-child(1){animation-delay:calc(var(--t-tap) * -1)}
+.ln-eq i:nth-child(2){animation-delay:calc(var(--t-ui) * -1)}
+.ln-eq i:nth-child(3){animation-delay:calc(var(--t-soft) * -1)}
+.ln-eq i:nth-child(4){animation-delay:calc(var(--t-move) * -1)}
+.ln-eq i:nth-child(5){animation-delay:calc(var(--t-flow) * -1)}
+.ln-eq i:nth-child(6){animation-delay:calc(var(--t-enter) * -1)}
+.ln-eq i:nth-child(7){animation-delay:calc(var(--t-slow) * -1)}
+@keyframes lnBar{0%,100%{transform:scaleY(.32)}50%{transform:scaleY(1)}}
+.ln-status{margin-top:12px;font-size:13px;color:var(--muted);min-height:20px}
+.ln-track{margin-top:10px;width:168px;height:3px;border-radius:2px;background:var(--line-2);overflow:hidden}
+.ln-track i{display:block;height:100%;border-radius:2px;background:linear-gradient(100deg,var(--accent) 40%,color-mix(in srgb,var(--accent) 45%,var(--accent-ink)) 50%,var(--accent) 60%) 0 0/250% 100%;animation:shimmer 1.4s linear infinite;transform:scaleX(var(--p,0));transform-origin:right;transition:transform var(--t-move)}
 /* --- the island: one living place for "how is it going?" --- */
 .bar-in{position:relative}
 .island{position:absolute;left:50%;top:calc(50% - 18px);transform:translateX(-50%);z-index:6;background:#000;color:var(--accent-ink);border-radius:18px;min-height:36px;
@@ -1273,8 +1295,13 @@ body{background:transparent}
 </head>
 <body>
 <div class="lux" aria-hidden="true"><i></i><i></i><i></i></div>
-<div id="launch" aria-hidden="true"><div class="ln-tile"><svg viewBox="0 0 24 24"><path d="M13.2 4.6c1 6.6 0 11.4-6.4 13.6"/><circle class="ln-dot" cx="17.6" cy="17.4" r="1.9"/></svg></div></div>
-<script>try{if(sessionStorage.getItem("ritm.l")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.getElementById("launch").remove();else sessionStorage.setItem("ritm.l","1")}catch(e){}</script>
+<div id="launch" aria-hidden="true"><div class="ln-aurora"></div><div class="ln-rings"><i></i><i></i><i></i></div>
+  <div class="ln-core"><div class="ln-tile"><svg viewBox="0 0 24 24"><path d="M13.2 4.6c1 6.6 0 11.4-6.4 13.6"/><circle class="ln-dot" cx="17.6" cy="17.4" r="1.9"/></svg></div>
+    <div class="ln-word">ریتم</div>
+    <div class="ln-eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ln-status" id="lnStatus">در حال اتصال…</div>
+    <div class="ln-track"><i id="lnFill"></i></div></div></div>
+<script>try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)document.getElementById("launch").remove()}catch(e){}</script>
 
 <div id="page">
 <div class="bar"><div class="bar-in">
@@ -2273,18 +2300,30 @@ function tickSound(){
 }
 
 /* ================= SIGNATURE pieces ================= */
-/* ---- launch ---- */
+/* ---- launch: every entry tunes in, and a tap skips the show ---- */
+const LN_MIN=1050;
+function lnPhase(txt,p){const L=$("#launch");if(!L||!L.isConnected||L.dataset.out)return;
+  const st=$("#lnStatus"),fill=$("#lnFill");
+  if(st&&st.textContent!==txt){st.textContent=txt;st.animate([{opacity:0,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:MT("--t-move"),easing:ME("--m-out")})}
+  if(fill)fill.style.setProperty("--p",Math.min(1,Math.max(0,p)))}
 function launchOut(){
-  const L=$("#launch");if(!L||L.dataset.out)return;L.dataset.out="1";
-  const tile=L.querySelector(".ln-tile"),logo=$("#page>.bar .logo i"),wait=Math.max(0,220-(performance.now()));
+  const L=$("#launch");if(!L||L.dataset.out)return;
+  const st=$("#lnStatus"),fill=$("#lnFill");
+  if(st)st.textContent="آماده شد ✓";if(fill)fill.style.setProperty("--p",1);
+  L.dataset.out="1";
+  const wait=Math.max(0,LN_MIN-performance.now());
   setTimeout(()=>{if(!L.isConnected)return;
-    if(!logo||RM()){L.remove();return}
-    const a=tile.getBoundingClientRect(),b=logo.getBoundingClientRect(),dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2),s=b.width/a.width;
-    tile.animate([{transform:"none",borderRadius:"26px"},{transform:`translate(${dx}px,${dy}px) scale(${s})`,borderRadius:`${26/s*.31}px`}],{duration:MT("--t-flow"),easing:ME("--m-ios"),fill:"forwards"});
+    if(RM()){L.remove();return}
+    L.querySelectorAll(".ln-word,.ln-eq,.ln-status,.ln-track").forEach(el=>el.animate([{opacity:1},{opacity:0,transform:"translateY(-8px)"}],{duration:MT("--t-move"),easing:"ease-out",fill:"forwards"}));
+    const tile=L.querySelector(".ln-tile"),logo=document.querySelector("#page>.bar .logo i");
+    if(tile&&logo){const a=tile.getBoundingClientRect(),b=logo.getBoundingClientRect(),dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2),s=b.width/a.width;
+      tile.animate([{transform:"none",borderRadius:"26px"},{transform:`translate(${dx}px,${dy}px) scale(${s})`,borderRadius:`${26/s*.31}px`}],{duration:MT("--t-flow"),easing:ME("--m-ios"),fill:"forwards"})}
     L.animate([{backgroundColor:getComputedStyle(L).backgroundColor},{backgroundColor:"transparent"}],{duration:MT("--t-move"),easing:"ease-out",fill:"forwards"});
-    setTimeout(()=>L.remove(),450)},wait);
+    [document.querySelector("main .hero"),$("#content")].forEach((el,i)=>{el&&el.animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:MT("--t-flow"),delay:i*70,easing:ME("--m-out")})});
+    setTimeout(()=>L.remove(),520)},wait);
 }
 setTimeout(()=>{const L=$("#launch");L&&L.remove()},3500);
+["pointerdown","keydown"].forEach(t=>window.addEventListener(t,()=>launchOut(),{once:true,passive:true}));
 function rhythmOf(p,m){
   const g=progressOf(p,m),s=since(),first=g.first,last=parseJ(m.summary.last_publish.date);
   const time=TODAY<first?0:Math.min(1,(TODAY-first+1)/Math.max(1,last-first+1));
@@ -2588,17 +2627,18 @@ function snapLoad(){try{const x=JSON.parse(localStorage.getItem(SNAP)||"null");
 function setAgenda(a){a.events.forEach(e=>e.d=parseJ(e.date));a.conflicts.forEach(c=>c.d=parseJ(c.date));AGENDA=a}
 async function init(){
   const fresh=Promise.all([api("/api/meta"),api("/api/settings"),api("/api/projects"),api("/api/agenda")]);
+  lnPhase("در حال اتصال…",.15);
   const q=new URLSearchParams(location.search);
   if(q.get("day")&&parseJ(q.get("day"))) SEL=parseJ(q.get("day"));
   if(location.hash==="#projects") history.replaceState(history.state,"","#/projects");
   const snap=snapLoad(), mut0=API_MUT;
-  if(snap){try{META=snap.META;SETTINGS=snap.SETTINGS;PROJECTS=snap.PROJECTS;setAgenda(snap.AGENDA);renderView();performance.mark("ritm-snap");launchOut()}catch(e){console.warn(e)}}
+  if(snap){try{META=snap.META;SETTINGS=snap.SETTINGS;PROJECTS=snap.PROJECTS;setAgenda(snap.AGENDA);renderView();performance.mark("ritm-snap");lnPhase("خواندن برنامه…",.55)}catch(e){console.warn(e)}}
   const before=snap&&JSON.stringify([snap.META,snap.SETTINGS,snap.PROJECTS,snap.AGENDA.events.map(({d,...e})=>e),snap.AGENDA.conflicts.map(({d,...c})=>c)]);
   let me,st,pr,ag;
-  try{[me,st,pr,ag]=await fresh}catch(e){if(snap){toast(e.message);return}throw e}
+  try{[me,st,pr,ag]=await fresh}catch(e){if(snap){launchOut();toast(e.message);return}throw e}
   performance.mark("ritm-fresh");
   const changed=!before||before!==JSON.stringify([me,st,pr,ag.events,ag.conflicts]);
-  META=me;SETTINGS=st;PROJECTS=pr;setAgenda(ag);applyPending();
+  META=me;SETTINGS=st;PROJECTS=pr;setAgenda(ag);applyPending();lnPhase("آماده‌سازی…",.85);
   if(SETTINGS.moved_to&&!SETTINGS.server){try{localStorage.removeItem("ritm.snap.v1")}catch(e){}return movedScreen()}
   if(API_MUT!==mut0) await refresh();                       // something was ticked meanwhile: take the newest truth
   else if(changed){if(snap)$("#content").classList.add("static");renderView()}
