@@ -34,7 +34,8 @@ main{max-width:560px;margin:0 auto;padding:calc(var(--sat) + 26px) 20px calc(var
 .mgr{position:sticky;top:0;z-index:5;margin:-26px -20px 18px;padding:10px 20px;background:var(--accent-soft);color:var(--accent);font-size:13.5px;font-weight:600;text-align:center;backdrop-filter:blur(20px)}
 
 /* hero */
-.hero{display:flex;align-items:center;gap:18px;margin-bottom:30px}
+.hero{display:flex;align-items:center;gap:18px;margin:0 0 14px;background:var(--surface);border-radius:22px;box-shadow:var(--shadow);padding:18px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;top:0;right:0;left:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--green))}
 .hero .t{flex:1;min-width:0}
 .hi{color:var(--muted);font-size:15px;font-weight:500}
 .big{font-size:34px;font-weight:800;letter-spacing:-.6px;line-height:1.2;margin:2px 0 4px}
@@ -220,7 +221,7 @@ body.sheeted .toast.on{transform:translate(-50%,0)}
 .tseg button{flex:1;height:36px;border-radius:10px;font-weight:650;font-size:14.5px;color:var(--ink-2);transition:background .2s,color .2s}
 .tseg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .tseg button i{font-style:normal;font-size:11.5px;font-weight:700;color:#fff;background:var(--red);border-radius:999px;padding:0 6px;margin-inline-start:6px}
-.tnew{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border-radius:18px;padding:14px 16px;margin:0 0 8px;background:var(--accent);color:#fff;font-weight:700;font-size:16px;box-shadow:0 8px 24px rgba(11,122,82,.22)}
+.tnew{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border-radius:18px;padding:14px 16px;margin:0 0 8px;background:linear-gradient(135deg,#12a06a,#0b6b4c);color:#fff;font-weight:700;font-size:16px;box-shadow:0 8px 24px rgba(11,122,82,.22)}
 .tnew .pl{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:21px;line-height:1;flex:none}
 .tnew small{display:block;font-weight:500;font-size:13px;opacity:.85}
 .tmem{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:10px}
@@ -234,6 +235,14 @@ body.sheeted .toast.on{transform:translate(-50%,0)}
 .tmem .cnt{flex:none;font-weight:750;font-size:14px;color:var(--ink-2)}
 .tmem .chev{flex:none;color:var(--muted);transition:transform .25s} .tmem[open] .chev{transform:rotate(-90deg)}
 .tmem .lst{border-top:1px solid var(--line-2)}
+.tpg.enter>*{animation:pgCard .45s cubic-bezier(.2,.9,.25,1) both}
+.tpg.enter>:nth-child(2){animation-delay:.04s}
+.tpg.enter>:nth-child(3){animation-delay:.08s}
+.tpg.enter>:nth-child(4){animation-delay:.12s}
+.tpg.enter>:nth-child(5){animation-delay:.16s}
+.tpg.enter>:nth-child(n+6){animation-delay:.2s}
+.tfree-names{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px;color:var(--muted);font-size:13.5px;padding:6px 12px 2px;text-align:center}
+.tfree-names button{color:var(--accent);font:inherit;font-weight:700;padding:6px 2px}
 .tmem .sub{font-size:12.5px;font-weight:700;color:var(--muted);padding:10px 16px 0}
 .tinp{width:100%;height:50px;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:0 14px;outline:none;font-size:16px;transition:border-color .2s,box-shadow .2s}
 .tinp:focus,.tsel:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
@@ -283,7 +292,7 @@ body.sheeted .toast.on{transform:translate(-50%,0)}
 .mc.now b{background:var(--accent-soft);color:var(--accent)}
 .mc.on b{background:var(--ink);color:var(--bg)}
 .tolder{display:block;width:100%;margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--red-soft);color:var(--red);font-weight:650;font-size:14px;text-align:start}
-.thold{text-align:center;color:var(--muted);font-size:12.5px;margin:26px 10px 0}
+.thold{text-align:center;color:var(--muted);font-size:12px;margin:18px 16px 0;opacity:.8}
 .trow{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .trow.press{background:var(--line-2);transform:scale(.985);transition:background .45s,transform .45s}
 .trow[draggable=true]{cursor:grab}
@@ -1379,23 +1388,30 @@ function tpHead() {
 function ringHTML(d, t) {
   if (!t) return "";
   const C = 2 * Math.PI * 36;
-  return `<div class="ring"><svg viewBox="0 0 84 84"><circle class="bgc" cx="42" cy="42" r="36"/><circle class="fg" cx="42" cy="42" r="36" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - d / t)}"/></svg>
+  return `<div class="ring"><svg viewBox="0 0 84 84"><circle class="bgc" cx="42" cy="42" r="36"/><circle class="fg" cx="42" cy="42" r="36" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - d / t)}" data-do="${C * (1 - d / t)}"/></svg>
       <b><span>${fa(d)}<small>از ${fa(t)}</small></span></b></div>`;
 }
 function newBtn(day) {
   const m = TP.who !== "all" && tMem(TP.who);
   return `<button class="tnew fade" data-act="t-new"${day ? ` data-d="${day}"` : ""}><span class="pl">+</span><span>${m ? `کار تازه برای ${esc(tName(m) === "خودم" ? "خودم" : fname(m.name))}` : "کار تازه"}<small>${day && day !== T.today ? esc(tDayFa(day)) + "، " : ""}${m ? "یک‌بار یا تکراری" : "برای هر کسی در تیم، یک‌بار یا تکراری"}</small></span></button>`;
 }
+/* the team view glides in only on arrival (view/range/person/project/week hop), never on a tick */
+function tEnter(key) { const e = key !== tEnter._l; tEnter._l = key; return e; }
+const tBusy = x => x.late.length || x.today.length || x.next.length || x.doneLate.length;
+const tSplit = P => ({hot: P.filter(x => x.hot), busy: P.filter(x => !x.hot && tBusy(x)), free: P.filter(x => !x.hot && !tBusy(x))});
 function renderTeam() {
   if (!T) { $("#app").innerHTML = segHTML() + `<div class="card calm"><b>…</b>کارهای تیم در راه‌ست</div>`; loadTeam(); return; }
   if (TP.who !== "all" && !tMem(TP.who)) TP.who = "all";
   if (!TP.day || !tDayOf(TP.day) || TP.day < T.today && TP.range !== "month") TP.day = T.today;
   TP.wk = Math.max(0, Math.min(5, TP.wk | 0));
   const pp0 = $("#tppl"), sl = pp0 ? pp0.scrollLeft : null;
+  const entered = tEnter(TP.who + "|" + TP.range + "|" + TP.pj + "|" + TP.wk);
   let h = segHTML() + tpHead();
   h += TP.range === "week" ? tWeek() : TP.range === "month" ? tMonth() : TP.who === "all" ? tTodayAll() : tTodayOne();
   h += `<div class="thold">${DND ? "کار رو بکش روی روز دیگه یا راست‌کلیک کن تا جابه‌جا بشه" : "کار رو نگه دار تا جابه‌جا بشه"}؛ با یک لمس، یادداشت و جزئیات.</div>`;
-  $("#app").innerHTML = h;
+  $("#app").innerHTML = `<div class="tpg${entered ? " enter" : ""}">${h}</div>`;
+  document.querySelectorAll(".ring .fg[data-do]").forEach(c => { c.style.strokeDashoffset = 2 * Math.PI * 36;
+    requestAnimationFrame(() => requestAnimationFrame(() => { c.style.strokeDashoffset = c.dataset.do; })); });
   const pp = $("#tppl");
   if (pp) { if (sl !== null) pp.scrollLeft = sl; else { const on = pp.querySelector(".on"); if (on && on.offsetLeft) pp.scrollLeft = on.offsetLeft - pp.clientWidth / 2 + on.clientWidth / 2; } }
   document.querySelectorAll(".tmem").forEach(d => d.addEventListener("toggle", () => { TOPEN[d.dataset.m] = d.open; }));
@@ -1416,8 +1432,10 @@ function tTodayAll() {
     <div class="sub">${tot.l ? `<span style="color:var(--red)">${fa(tot.l)} کار از روزهای قبل مونده</span>` : tot.t ? `${fa(tot.d)} از ${fa(tot.t)} کار امروز انجام شده` : "کاری برای امروز ثبت نشده"}</div></div>
     ${ringHTML(tot.d, tot.t)}</section>`;
   h += newBtn();
-  h += `<h2>آدم‌ها</h2>`;
-  h += people.map(({m, late, today, doneLate, next, dl, tDone, hot}) => {
+  const {hot, busy, free} = tSplit(people);
+  if (hot.length && (busy.length || free.length)) h += `<h2 style="color:var(--red)">نیازمند توجه <span class="n">${fa(hot.length)}</span></h2>`;
+  else if (!hot.length && busy.length) h += `<h2>آدم‌ها</h2>`;
+  const card = ({m, late, today, doneLate, next, dl, tDone, hot}) => {
     const isOpen = m.id in TOPEN ? TOPEN[m.id] : hot > 0;
     const allDone = today.length && tDone === today.length && !late.length;
     const sub = hot ? [late.length ? `${fa(late.length)} کار عقب` : "", dl ? `${fa(dl)} گزارش تأخیر` : ""].filter(Boolean).join("، ")
@@ -1429,12 +1447,19 @@ function tTodayAll() {
       <div class="lst">${list.map(e => trow(e)).join("") || `<div class="calm" style="padding:18px">امروز چیزی با ${esc(m.name.split(" ")[0])} نیست</div>`}
         ${next.length ? (TNEXT.has(m.id) ? `<div class="sub">این هفته</div>${next.map(e => trow(e)).join("")}` : `<button class="more" data-act="t-next" data-m="${esc(m.id)}">این هفته، ${fa(next.length)} کار دیگه</button>`) : ""}
         <button class="more plan" data-act="t-who" data-m="${esc(m.id)}">برنامه ${esc(m.mgr ? "مدیر" : fname(m.name))} ‹</button></div></details>`;
-  }).join("") || `<div class="card calm"><b>چیزی نیست</b>با این پروژه امروز و این هفته کاری نیست.</div>`;
+  };
+  h += hot.map(card).join("");
+  if (hot.length && busy.length) h += `<h2>بقیه <span class="n">${fa(busy.length)}</span></h2>`;
+  h += busy.map(card).join("");
+  if (!hot.length && !busy.length && !free.length) h += `<div class="card calm"><b>چیزی نیست</b>با این پروژه امروز و این هفته کاری نیست.</div>`;
+  if (free.length) h += `<div class="tfree-names"><span>امروز آزاد:</span>${free.map(x => `<button data-act="t-who" data-m="${esc(x.m.id)}">${esc(tName(x.m))}</button>`).join("، ")}</div>`;
   const ins = T.internal.filter(tpPass).sort((a, b) => a.done - b.done || a.date.localeCompare(b.date));
   if (!TP.pj || TP.pj === IN || ins.length) {
-    h += `<h2>${esc(T.in_name)} <span class="n">${fa(ins.filter(e => !e.done).length)}</span></h2>`;
-    h += ins.length ? `<div class="card">${ins.map(e => trow(e)).join("")}</div>`
-      : `<div class="card calm"><b>هنوز کار داخلی‌ای نیست</b>کارهای دفتر و کارهای جانبی پروژه‌ها اینجا جمع می‌شن.</div>`;
+    const io = ins.filter(e => !e.done), il = io.filter(e => e.when === "late").length;
+    const iOpen = "in" in TOPEN ? TOPEN.in : il > 0 || io.some(e => e.when === "today");
+    h += `<details class="tmem${il ? " hot" : ""}" data-m="in"${iOpen ? " open" : ""}>
+      <summary><span class="av">📌</span><span class="nm"><b>${esc(T.in_name)}</b><small>${io.length ? (il ? `${fa(il)} عقب، ` : "") + `${fa(io.length)} باز` : "چیزی باز نیست ✓"}</small></span>${ins.length ? `<span class="cnt">${fa(ins.length - io.length)}/${fa(ins.length)}</span>` : ""}<span class="chev">‹</span></summary>
+      <div class="lst">${ins.length ? ins.map(e => trow(e)).join("") : `<div class="calm" style="padding:18px">هنوز کار داخلی‌ای نیست؛ کارهای دفتر و کارهای جانبی پروژه‌ها اینجا جمع می‌شن.</div>`}</div></details>`;
   }
   return h;
 }
