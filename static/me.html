@@ -402,6 +402,13 @@ body.has-cfab #app{padding-bottom:calc(var(--sab) + 96px)}
 .m41-flr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}
 .m41-flr::-webkit-scrollbar{display:none}
 .m41-flr .chip{flex:none;height:36px;font-size:13.5px;padding:0 13px}
+.m41-fls{margin:8px 0 2px}
+.m41-fls>h4{margin:0 2px 4px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.m41-fls.tm{border:1.5px solid var(--line);border-radius:14px;padding:8px 10px 10px;margin:8px 0}
+.m41-fld2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.m41-fld2 label{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.m41-fld2 input{width:100%;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font:inherit;font-size:14px;color:var(--ink);outline:none;margin-top:3px}
+.m41-fldh{font-size:12.5px;color:var(--muted);margin-top:6px}
 .m41-flsel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:2px}
 .m41-flsel select,.m41-flsel input{width:100%;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font:inherit;font-size:14px;color:var(--ink);outline:none}
 .m41-flsel input{grid-column:1/-1}
@@ -753,10 +760,10 @@ const avHTML = (big) => { const u = avUrl(), n = (D.member.name || "؟").trim()[
   return `<div class="m41-av"${big ? ` style="width:${big}px;height:${big}px"` : ""}>${u ? `<img src="${esc(u)}" alt="" onerror="this.remove()">` : esc(n)}</div>`; };
 
 /* which folds are open (remembered on this phone) and the filter */
-let FL = {st: "", pj: "", kind: "", tm: "", q: ""};
+let FL = {st: "", pj: "", kind: "", tm: "", q: "", df: "", dt: ""};
 try { FL = Object.assign(FL, JSON.parse(sessionStorage.getItem("me-fl-" + TOKEN) || "{}")); } catch (_) {}
 const flSave = () => { try { sessionStorage.setItem("me-fl-" + TOKEN, JSON.stringify(FL)); } catch (_) {} };
-const flOn = () => !!(FL.st || FL.pj || FL.kind || FL.tm || FL.q.trim());
+const flOn = () => !!(FL.st || FL.pj || FL.kind || FL.tm || FL.q.trim() || (FL.tm === "custom" && (FL.df || FL.dt)));
 const isLate = e => e.when === "late" && !e.done;
 function flPass(e) {
   if (FL.st === "open" && e.done) return false;
@@ -767,6 +774,12 @@ function flPass(e) {
   if (FL.tm === "today" && e.when !== "today") return false;
   if (FL.tm === "week" && !(e.when === "today" || e.when === "next")) return false;
   if (FL.tm === "past" && e.when !== "late") return false;
+  if (FL.tm === "custom" && (FL.df || FL.dt)) {
+    if (!e.date) return false;
+    const d = e.date.replace(/\./g, "-"), okD = v => /^\d{4}-\d{2}-\d{2}$/.test(v || "");
+    if (okD(FL.df) && d < FL.df) return false;
+    if (okD(FL.dt) && d > FL.dt) return false;
+  }
   const q = FL.q.trim();
   if (q && ![e.label, e.project, e.ctitle, e.title, kindName(e)].join(" ").includes(q)) return false;
   return true;
@@ -827,8 +840,9 @@ function filterBox() {
   const kinds = [...new Set(D.events.map(e => e.pid === IN ? "internal" : e.kind))];
   const pjs = D.projects || [];
   return `<div class="m41-fl">
-    <div class="m41-flr">${ch("st", "", "همه")}${ch("st", "open", "انجام نشده")}${ch("st", "done", "انجام شده")}${ch("st", "late", "عقب افتاده")}</div>
-    <div class="m41-flr">${ch("tm", "", "هر وقت")}${ch("tm", "today", "امروز")}${ch("tm", "week", "این هفته")}${ch("tm", "past", "روزهای قبل")}</div>
+    <div class="m41-fls"><h4>وضعیت</h4><div class="m41-flr">${ch("st", "", "همه")}${ch("st", "open", "انجام نشده")}${ch("st", "done", "انجام شده")}${ch("st", "late", "عقب افتاده")}</div></div>
+    <div class="m41-fls tm"><h4>بازه زمانی</h4><div class="m41-flr">${ch("tm", "", "هر وقت")}${ch("tm", "today", "امروز")}${ch("tm", "week", "این هفته")}${ch("tm", "past", "روزهای قبل")}${ch("tm", "custom", "دلخواه")}</div>
+    ${FL.tm === "custom" ? `<div class="m41-fld2"><label>از<input type="date" id="flDf" value="${esc(FL.df)}"></label><label>تا<input type="date" id="flDt" value="${esc(FL.dt)}"></label></div>${!(FL.df || FL.dt) ? `<div class="m41-fldh">از و تا رو انتخاب کن — هر کدوم خالی باشه، اون سمت بازه</div>` : ""}` : ""}</div>
     <div class="m41-flsel"><select id="flPj" aria-label="پروژه"><option value="">همه پروژه‌ها</option>${pjs.map(g => `<option value="${esc(g.pid)}"${FL.pj === g.pid ? " selected" : ""}>${esc(g.name)}</option>`).join("")}</select>
       <select id="flKind" aria-label="نوع کار"><option value="">همه نوع کارها</option>${kinds.map(k => `<option value="${esc(k)}"${FL.kind === k ? " selected" : ""}>${esc(k === "internal" ? "کار داخلی" : (D.kinds || {})[k] || k)}</option>`).join("")}</select>
       <input id="flQ" type="search" value="${esc(FL.q)}" placeholder="جستجو در اسم کار، پروژه یا عنوان محتوا" enterkeyhint="search"></div>
@@ -924,6 +938,8 @@ function render() {
   const q = $("#flQ"); if (q) { q.oninput = () => { FL.q = q.value; flSave(); clearTimeout(q._t); q._t = setTimeout(() => { const at = q.selectionStart; render(); const n = $("#flQ"); if (n) { n.focus(); try { n.setSelectionRange(at, at); } catch (_) {} } }, 350); }; }
   const fp = $("#flPj"); if (fp) fp.onchange = () => { FL.pj = fp.value; flSave(); render(); };
   const fk = $("#flKind"); if (fk) fk.onchange = () => { FL.kind = fk.value; flSave(); render(); };
+  const fd = $("#flDf"); if (fd) fd.onchange = () => { FL.df = fd.value; flSave(); render(); };
+  const ft = $("#flDt"); if (ft) ft.onchange = () => { FL.dt = ft.value; flSave(); render(); };
   marqCheck();
 }
 
@@ -1514,7 +1530,7 @@ document.addEventListener("click", async ev => {
   if (act === "pg") { goPage(a.dataset.p); return; }
   if (act === "pg-back") { pageBack(); return; }
   if (act === "fl") { FL[a.dataset.k] = a.dataset.v; flSave(); render(); return; }
-  if (act === "fl-x") { FL = {st: "", pj: "", kind: "", tm: "", q: ""}; flSave(); render(); return; }
+  if (act === "fl-x") { FL = {st: "", pj: "", kind: "", tm: "", q: "", df: "", dt: ""}; flSave(); render(); return; }
   if (act === "hub") { hubChoose(true); return; }
   if (act === "studio") { const e = se(); if (e) openStudio(e); }
   else if (act === "shoot") { const e = find(a.dataset.k); if (e) openShoot(e); }
