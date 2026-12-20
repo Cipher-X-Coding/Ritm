@@ -900,12 +900,9 @@ function render() {
     h += profileHTML(done, total, lateOpen.length, todayOpen);
     today.filter(e => isRec(e) && !e.done).forEach(e => { h += shootCard(e, true); });
     h += revHTML();
-    const tSub = !today.length ? "امروز کاری با تو نیست" : !todayOpen ? "همه‌ش انجام شد 👏" : `${fa(todayOpen)} کار مونده${today.length - todayOpen ? `، ${fa(today.length - todayOpen)} تا انجام شد` : ""}`;
     h += `<div class="m41-tiles">`;
     const nw = freshEv();                                   /* round 42: something new for you is visible from home */
     if (nw.length) h += tileHTML("new", "new", "✨", "تازه برای تو", nw.slice(0, 2).map(e => esc(e.label)).join("، ") + (nw.length > 2 ? "…" : ""), fa(nw.length));
-    h += tileHTML("today", "today", "☀️", "کارهای امروز", tSub, fa(todayOpen));
-    h += tileHTML("late", "late", "⏰", "عقب افتاده", lateOpen.length ? `قدیمی‌ترینش ${esc(lateOpen.slice().sort(sortEv)[0].rel)}` : "هیچ کاری عقب نیفتاده ✓", lateOpen.length ? fa(lateOpen.length) : "");
     h += tileHTML("next", "next", "🗓", "روزهای بعد", next.length ? `${fa(next.length)} کار تا یه هفته دیگه، اولیش ${esc(next[0].rel)}` : "تا یه هفته دیگه کاری نیست", "");
     h += tileHTML("fl", "fls", "🔎", "فیلتر و جستجو", "انجام شده یا نه، پروژه، نوع کار…", "");
     h += `</div>`;
@@ -956,7 +953,7 @@ function helloHTML() {
   try { if (RO || localStorage.getItem("me-hello-" + TOKEN)) return ""; } catch (_) { return ""; }
   return `<section class="card hellocard fade"><div class="hh"><b>این صفحه مال توست 👋</b>
     <button class="shx" data-act="hello-x" aria-label="بستن"><svg width="12" height="12" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="hello"><div><i>۱</i><span>کارهای امروزت زیر کاشی «امروز»ه.<small>عقب‌افتاده‌ها و روزهای بعد هم کاشی خودشون رو دارن.</small></span></div>
+    <div class="hello"><div><i>۱</i><span>امروز و عقب‌افتاده‌ات همون بالای صفحه‌ست؛ روشون بزن تا باز بشن.<small>«روزهای بعد» و «جستجو» هم کاشی خودشون رو دارن.</small></span></div>
     <div><i>۲</i><span>کاری رو انجام دادی؟ دایره کنارش رو بزن.<small>اشتباه زدی؟ دوباره بزن. روی خود کار بزنی، «روند کار» باز می‌شه: هر قدم رو با تاریخ و ساعت بنویس تا مدیر ببینه.</small></span></div>
     <div><i>۳</i><span>آخر روز یک خط گزارش بفرست.</span></div>
     <div><i>۴</i><span>با هم‌تیمی‌ها حرف بزن: دکمه گرد آبی پایین صفحه.<small>مثل تلگرام؛ پیام بنویس یا صدا بفرست.</small></span></div>
