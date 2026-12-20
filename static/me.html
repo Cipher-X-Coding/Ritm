@@ -364,6 +364,17 @@ body.has-cfab #app{padding-bottom:calc(var(--sab) + 96px)}
 .m41-stats b{display:block;font-size:21px;font-weight:800;line-height:1.3}
 .m41-stats small{display:block;font-size:12px;color:var(--muted);font-weight:600}
 .m41-stats .r b{color:var(--red)} .m41-stats .g b{color:var(--green)}
+.m41-stats button{transition:transform .15s}
+.m41-stats button:active{transform:scale(.93)}
+button.m41-sec,button.m41-pj{transition:transform .15s}
+button.m41-sec:active,button.m41-pj:active{transform:scale(.975)}
+.m41-pg.enter>*{animation:pgCard .45s cubic-bezier(.2,.9,.25,1) both}
+.m41-pg.enter>:nth-child(2){animation-delay:.04s}
+.m41-pg.enter>:nth-child(3){animation-delay:.08s}
+.m41-pg.enter>:nth-child(4){animation-delay:.12s}
+.m41-pg.enter>:nth-child(5){animation-delay:.16s}
+.m41-pg.enter>:nth-child(n+6){animation-delay:.2s}
+@keyframes pgCard{from{opacity:0;transform:translateY(12px)}}
 .m41-hub{display:flex;align-items:center;gap:10px;margin:0 14px 14px;padding:12px 14px;border-radius:16px;background:var(--accent-soft);color:var(--accent);font-weight:750;font-size:15px;width:calc(100% - 28px);text-align:start}
 .m41-hub span{flex:1}
 .m41-sec{background:var(--surface);border-radius:22px;box-shadow:var(--shadow);margin:0 0 12px;overflow:hidden}
@@ -1012,6 +1023,9 @@ function pageHTML(p, X) {
   return "";
 }
 
+/* a sub-page glides in only when you arrive, not on every re-paint (typing in the filter, live ticks) */
+function pgEnter(pg) { const e = pg !== pgEnter._l; pgEnter._l = pg; return e; }
+
 function render() {
   if (D.support && !RO && VIEW === "team") return renderTeam();
   const evs = D.events;
@@ -1023,10 +1037,10 @@ function render() {
   const next = evs.filter(e => e.when === "next");
   const todayOpen = today.filter(e => !e.done).length;
   const X = {today, late, lateOpen, lateDoneToday, next, todayOpen};
-  const pg = PAGE();
+  const pg = PAGE(), entered = pgEnter(pg);
   let h = RO ? `<div class="mgr">نمای مدیر؛ همون صفحه‌ای که ${esc(D.member.name)} می‌بینه</div>` : "";
   if (pg) {
-    h += pageHTML(pg, X);
+    h += `<div class="m41-pg${entered ? " enter" : ""}">${pageHTML(pg, X)}</div>`;
     document.body.classList.add("m41-paged");
   } else {
     document.body.classList.remove("m41-paged");
