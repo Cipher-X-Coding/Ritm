@@ -345,8 +345,9 @@ code{font-family:ui-monospace,Consolas,monospace;background:var(--line-2);border
 .ev.done .t b{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent)}
 em.mv{font-style:normal;color:var(--orange);font-size:12px}
 .dchips{display:flex;flex-wrap:wrap;gap:8px}
-/* «ضربان استودیو»: two weeks in one line; a live pulse sweeps it like a heart monitor, today thumps lub-dub —
-   calm when on time, racing red while something is left behind */
+/* «ضربان استودیو»: two weeks in one living line — every segment breathes in a cardiac rhythm and the
+   contraction ripples along time (right to left); today thumps lub-dub. Calm when on time, racing red
+   while something is left behind. The motion lives in each path's own <animate>, so the wave itself moves. */
 .beat{position:relative;background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:12px 14px 10px;margin-bottom:14px}
 .beat-h{display:flex;align-items:baseline;gap:8px;font-size:12.5px;font-weight:700;color:var(--muted)}
 .beat-h b{flex:1;font-weight:700} .beat-h span{font-weight:650}
@@ -356,8 +357,6 @@ em.mv{font-style:normal;color:var(--orange);font-size:12px}
 .beat .bp-past{stroke:var(--green)} .beat .bp-late{stroke:var(--red);stroke-width:2.6} .beat .bp-next{stroke:color-mix(in srgb,var(--muted) 55%,transparent)}
 .beat .bp-flat{stroke:var(--line)}
 .beat.draw path{stroke-dasharray:240;stroke-dashoffset:240;animation:draw var(--t-hero) var(--m-out) forwards}
-.beat .pulse{fill:var(--accent)} .beat .pulse-tr{fill:var(--accent);opacity:.28}
-.beat.racing .pulse,.beat.racing .pulse-tr{fill:var(--red)}
 .beat .now{fill:var(--accent);transform-box:fill-box;transform-origin:center;animation:beatThump 1s ease-in-out infinite}
 @keyframes beatThump{0%,100%{transform:scale(1)}12%{transform:scale(1.45)}24%{transform:scale(1)}36%{transform:scale(1.22)}50%{transform:scale(1)}}
 .beat.racing .now{fill:var(--red);animation-duration:var(--t-hero)}
@@ -4161,26 +4160,27 @@ function beatHTML(){
   const s=since(), late=overdueEvents(), lateD=new Set(late.map(e=>e.d));
   const days=[...Array(15)].map((_,i)=>TODAY-7+i);
   const W=300,H=58,B=36,step=W/15;
-  let paths="",hits="";const tpts=[];
+  const racing=late.length>0, SPD=racing?2.1:3, AMP=racing?1.15:1;
+  let paths="",hits="";
   days.forEach((d,i)=>{
     const ev=AGENDA.events.filter(e=>e.d===d&&KIND[e.kind]), tot=ev.length;
     const x1=W-i*step, x0=x1-step, xm=(x0+x1)/2;
     const isLate=d<TODAY&&lateD.has(d), past=d<TODAY;
     const a=isLate?30:Math.min(22,6+tot*4);
     const cls=!tot?"bp-flat":isLate?"bp-late":past||d===TODAY&&ev.every(e=>e.done)?"bp-past":"bp-next";
-    const pts=!tot?[[x1,B],[x0,B]]:[[x1,B],[xm+6,B],[xm+3,B-a*.28],[xm+1.2,B+a*.22],[xm-.6,B-a],[xm-2.6,B+a*.38],[xm-5,B],[x0,B]];
-    paths+=`<path class="${cls}" d="M${pts.map(p=>p.map(v=>v.toFixed(1)).join(" ")).join(" L")}"/>`;
-    tpts.push(...pts.map(p=>p.map(v=>v.toFixed(1)).join(" ")));
+    const xs=tot?[x1,xm+6,xm+3,xm+1.2,xm-.6,xm-2.6,xm-5,x0]:[...Array(8)].map((_,k)=>x1-k*step/7);
+    const prof=tot?[0,0,-.28*a,.22*a,-a,.38*a,0,0]:[0,0,0,0,0,0,0,0];
+    const sysP=tot?prof.map(v=>Math.max(v*1.3*AMP,-(B-2))):[0,-1.5,-3,-4.5,-4.5,-3,-1.5,0];
+    const diaP=tot?prof.map(v=>v*1.08):prof;
+    const D=o=>xs.map((x,k)=>`${x.toFixed(1)} ${(B+o[k]).toFixed(1)}`).join(" L");
+    const an=RM()?"":`<animate attributeName="d" values="M${D(prof)};M${D(sysP)};M${D(prof)};M${D(diaP)};M${D(prof)}" keyTimes="0;.14;.3;.45;1" keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1" calcMode="spline" dur="${SPD}s" begin="-${((14-i)*.14).toFixed(2)}s" repeatCount="indefinite"/>`;
+    paths+=`<path class="${cls}" d="M${D(prof)}">${an}</path>`;
     const n=lateD.has(d)?late.filter(e=>e.d===d).length:0;
     hits+=`<rect class="hit" x="${x0.toFixed(1)}" y="0" width="${step.toFixed(1)}" height="${H}" rx="6" onclick="${n?"overdueSheet()":`goDay(${d})`}"><title>${wname(d)} ${nice(d)}${tot?`، ${faNum(tot)} کار`:""}${n?`، ${faNum(n)} عقب`:""}</title></rect>`;
   });
   const xt=W-7*step-step/2, draw=!BEAT_DRAWN&&!RM();BEAT_DRAWN=true;
-  const racing=late.length>0;
-  const motion=RM()?"":`<path id="beatTrace" d="M${tpts.join(" L")}" fill="none" stroke="none"/>`
-    +`<circle class="pulse-tr" r="6"><animateMotion dur="7.5s" begin="-.35s" repeatCount="indefinite"><mpath href="#beatTrace"/></animateMotion></circle>`
-    +`<circle class="pulse" r="3.4"><animateMotion dur="7.5s" repeatCount="indefinite"><mpath href="#beatTrace"/></animateMotion></circle>`;
   return `<div class="beat${draw?" draw":""}${racing?" racing":""}"><div class="beat-h"><b>ضربان استودیو</b>${late.length?`<span class="bad">${faNum(late.length)} کار عقب، لمس کنین</span>`:`<span class="ok">همه‌چیز سر وقته</span>`}</div>
-    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="ضربان دو هفته">${paths}${motion}
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="ضربان دو هفته">${paths}
       <circle class="now-r" cx="${xt}" cy="${B}" r="4"/><circle class="now" cx="${xt}" cy="${B}" r="3.2"/>${hits}</svg>
     <div class="beat-x"><span>هفته پیش</span><span style="color:var(--accent);font-weight:700">امروز</span><span>هفته بعد</span></div></div>`;
 }
