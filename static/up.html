@@ -95,13 +95,16 @@ async function send(file) {
   progress(have, file.size);
   while (have < file.size) {
     const chunk = file.slice(have, Math.min(file.size, have + INFO.chunk));
+    const ctl = new AbortController();
+    const timer = setTimeout(() => { try { ctl.abort(); } catch (_) {} }, 60000);
     try {
-      const r = await fetch(`/api/up/${KEY}/chunk?offset=${have}`, {method: "PUT", body: chunk, headers: {"Content-Type": "application/octet-stream"}});
+      const r = await fetch(`/api/up/${KEY}/chunk?offset=${have}`, {method: "PUT", signal: ctl.signal, body: chunk, headers: {"Content-Type": "application/octet-stream"}});
       const j = await r.json().catch(() => ({}));
-      if (r.status === 409 && typeof j.have === "number") { have = Math.min(j.have, file.size); fails = 0; progress(have, file.size); continue; }
+      if (r.status === 409 && typeof j.have === "number") { clearTimeout(timer); have = Math.min(j.have, file.size); fails = 0; progress(have, file.size); continue; }
       if (!r.ok) throw new Error(j.error || "خطا");
-      have = j.have; fails = 0; progress(have, file.size);
+      clearTimeout(timer); have = j.have; fails = 0; progress(have, file.size);
     } catch (e) {
+      clearTimeout(timer);
       if (/لازم نیست/.test(e.message)) { busy = false; INFO = await info(); return paint(); }
       fails++;
       if (fails > 30) { busy = false; $("#card").innerHTML = `<div class="st err">اینترنت قطع شد.</div><button class="btn" onclick="location.reload()">ادامه از همون‌جا</button>`; return; }
@@ -111,7 +114,10 @@ async function send(file) {
   }
   progress(file.size, file.size, "در حال ثبت…");
   try {
-    const r = await fetch(`/api/up/${KEY}/done`, {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"});
+    const dctl = new AbortController();
+    const dtimer = setTimeout(() => { try { dctl.abort(); } catch (_) {} }, 30000);
+    const r = await fetch(`/api/up/${KEY}/done`, {method: "POST", signal: dctl.signal, headers: {"Content-Type": "application/json"}, body: "{}"});
+    clearTimeout(dtimer);
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || "ثبت نشد");
     busy = false;

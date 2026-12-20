@@ -6667,10 +6667,23 @@ def upload_info(key):
     part = _vpath(f"up-{key}.part")
     return jsonify({"project": (p or {}).get("name", ""), "code": engine.clabel(u["code"]), "v": (v or {}).get("v", 1),
                     "title": ((m or {}).get("titles") or {}).get(u["code"], ""), "state": st,
-                    "have": os.path.getsize(part) if os.path.exists(part) else 0, "chunk": 4 * 1024 * 1024,
+                    "have": os.path.getsize(part) if os.path.exists(part) else 0, "chunk": 1 * 1024 * 1024,
                     "max": UPLOAD_MAX, "tg": tg_msg_link((v or {}).get("cur")) if u.get("kind") != "new" else
                     tg_msg_link({"chat": u.get("chat"), "msg": u.get("msg")}),
                     "kind": u.get("kind") or "", "err": u.get("err") or "", "pct": u.get("pct") or 0, "arch_err": u.get("arch_err") or ""})
+
+
+@app.post("/api/up/<key>/cancel")
+def upload_cancel(key):
+    u = _upload(key)
+    with _tg_lock:
+        u["cancel"] = True
+        _save_tg_state()
+    try:
+        os.remove(_vpath(f"up-{key}.part"))
+    except OSError:
+        pass
+    return jsonify({"ok": True})
 
 
 @app.put("/api/up/<key>/chunk")
@@ -6723,7 +6736,22 @@ def upload_done(key):
 BOT_UP_MAX = 49 * 1024 * 1024          # Bot API sendVideo stops at 50 MB; above that the bot's own MTProto login sends it
 
 
+def _prune_upload_parts():
+    """Incomplete uploads abandoned mid-way (crashed browser, killed app): their .part files would sit
+    on the disk forever and eventually choke new uploads. Anything untouched for 3 days goes."""
+    try:
+        now = time.time()
+        for n in os.listdir(VIDEOS):
+            if n.startswith("up-") and n.endswith(".part"):
+                pp = _vpath(n)
+                if now - os.path.getmtime(pp) > 3 * 86400:
+                    os.remove(pp)
+    except OSError:
+        pass
+
+
 def _vup_new(db, pid, month, code, who, mid=""):
+    _prune_upload_parts()
     p = _proj(db, pid)
     m = next((x for x in (p or {"months": []})["months"] if x["month"] == month), None)
     if not p or not m or not any(e["kind"] == "publish" and e["code"] == code for e in agenda.month_events(db, p, m)):
@@ -6745,7 +6773,7 @@ def _vup_new(db, pid, month, code, who, mid=""):
                     "exp": time.time() + 2 * 86400}
         INBOX_STATE["uploads"] = ups
         _save_tg_state()
-    return {"key": key, "chunk": 4 * 1024 * 1024, "max": UPLOAD_MAX, "bot_max": BOT_UP_MAX, "big_ok": tgvideo.mt_ready(st),
+    return {"key": key, "chunk": 1 * 1024 * 1024, "max": UPLOAD_MAX, "bot_max": BOT_UP_MAX, "big_ok": tgvideo.mt_ready(st),
             "v": v.get("v", 0) + 1}
 
 
@@ -6762,6 +6790,8 @@ def _vup_big_text(size):
 def _vup_done(key, u):
     if u.get("st") != "wait":
         return jsonify({"state": u.get("st")})
+    if u.get("cancel"):
+        raise PlanError("لغو شد.")
     part = _vpath(f"up-{key}.part")
     if not os.path.exists(part) or os.path.getsize(part) < 1024:
         raise PlanError("فایلی نرسید؛ دوباره انتخاب کن.")
@@ -6902,6 +6932,8 @@ def _vup_post(key):
     except Exception as e:  # noqa: BLE001
         print("vup:", type(e).__name__, e)
         return fail("گذاشتن در گروه نشد؛ دوباره امتحان کن.")
+    if u.get("cancel"):
+        return fail("لغو شد.")
     cres = ares = None
     errs = []
     if chat:
@@ -6922,6 +6954,12 @@ def _vup_post(key):
         with _tg_lock:
             u["arch_err"] = "؛ ".join(errs)
             _save_tg_state()
+    if u.get("cancel"):
+        if cres:
+            tg.delete_message(cfg, chat, cres["message_id"])
+        if ares:
+            tg.delete_message(cfg, arch["chat"], ares[0]["message_id"])
+        return fail("لغو شد.")
     (r, used), here = (cres, cused) if cres else ares, chat if cres else arch["chat"]
     nv = r.get("video") or r.get("document") or {}
     cid = int(here) if re.fullmatch(r"-?\d+", str(here)) else here
