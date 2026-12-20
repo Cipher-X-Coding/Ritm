@@ -15,7 +15,7 @@
 <title>کارهای من</title>
 <style>
 @font-face{font-family:"Vazirmatn";src:url("/static/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
-:root{
+:root{color-scheme:light dark;
   --bg:#f2f6f3;--surface:#fff;--ink:#1d1d1f;--ink-2:#424245;--muted:#86868b;--line:rgba(0,0,0,.08);--line-2:rgba(0,0,0,.05);
   --accent:#0b7a52;--accent-soft:rgba(11,122,82,.09);--green:#1d9a5b;--green-soft:rgba(29,154,91,.10);
   --orange:#c46a00;--orange-soft:rgba(232,140,20,.12);--red:#d70015;--red-soft:rgba(215,0,21,.08);
@@ -343,7 +343,7 @@ body.has-cfab #app{padding-bottom:calc(var(--sab) + 96px)}
 .m41-pf.marq .mq{animation:mqGo 8s ease-in-out infinite alternate}
 @keyframes mqGo{to{transform:translateX(var(--sh,0px))}}
 .m41-roles span{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
-.m41-roles span.boss{background:#0b7a52;color:#fff}
+.m41-roles span.boss{background:var(--accent);color:#fff}
 .m41-pf .day{padding:10px 18px 0;color:var(--muted);font-size:13.5px;font-weight:600}
 .m41-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 14px 16px}
 .m41-stats button{background:var(--bg);border-radius:16px;padding:10px 6px;text-align:center}
