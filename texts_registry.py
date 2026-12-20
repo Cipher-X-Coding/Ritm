@@ -612,3 +612,25 @@ del _k
 for _f in ("viaritm", "vwarn"):
     FAMILIES.pop(_f, None)
 del _f
+
+# ---- round 41: the editor's topic — project, then code, then the client group; the topic keeps only videos
+f = family("vtopic", "team", "پرسش پروژه و کد در تاپیک ادیتور",
+           "وقتی ادیتور ویدیو رو در تاپیک خودش می‌فرستد؛ بعد از ثبت، این پیام‌ها پاک می‌شن",
+           "تاپیک ادیتور", compose=["vt.q_project", "vt.q_code"], buttons=[["btn.vt_notc"], ["btn.vt_back"]])
+M("vt.q_project", f, "سؤال پروژه", "🎬 «{نام}»، این ویدیو مال کدام پروژه است؟", {"name": NAME})
+M("vt.q_code", f, "سؤال کد محتوا", "«{پروژه}» ✓\nکد محتوای این ویدیو را همین‌جا بفرست (مثلاً ۱۲ یا ۰۷۱۲).", {"project": PROJ})
+M("vt.code_miss", f, "کد پیدا نشد (خودش پاک می‌شه)", "«{متن}» در «{پروژه}» پیدا نشد؛ کد محتوا را بفرست (مثلاً ۱۲).",
+  {"text": ("متن", "۱۳"), "project": PROJ})
+M("vt.no_projects", f, "پروژه‌ای برای ویدیو نیست", "«{نام}»، فعلاً پروژه‌ای نداری که ویدیو بخواهد.", {"name": NAME})
+M("btn.vt_notc", f, "دکمه «محتوا نیست»", "🚫 محتوا نیست", kind="button")
+M("btn.vt_back", f, "دکمه «پروژه دیگر»", "↩ پروژه دیگر", kind="button")
+M("vid.ver", "vcard", "نسخه در خط دوم", "نسخه {نسخه}", {"ver": ("نسخه", "۲")})
+R("setup.arch_set", "✅ این تاپیک مال «{نام}» شد؛ ویدیوهاش رو همین‌جا بفرسته. (این پیام خودش پاک می‌شه.)")
+R("setup.arch_admin", "فقط مدیر می‌تونه تاپیک ادیتور رو تعیین کنه.")
+R("setup.arch_thread", "این دستور رو داخل همون تاپیکی بنویسین که مال ادیتوره.")
+R("setup.arch_off", "این تاپیک دیگه مال «{نام‌ها}» نیست.")
+R("setup.arch_off_none", "این تاپیک مال کسی نبود.")
+R("setup.arch_pick", "این تاپیک مال کدام ادیتور باشه؟")
+R("setup.arch_nomem", "هنوز ادیتوری در تیم نیست؛ اول از صفحه مدیر نقش «ادیتور» بده.")
+FAMILIES["arch"]["title"] = "تاپیک ادیتور (/archive)"
+FAMILIES["arch"]["when"] = "وقتی مدیر در یک تاپیک /archive می‌زند"
