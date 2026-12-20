@@ -56,6 +56,8 @@ FUNCTIONAL = [
     "to top,var(--surface) 78%",                     # sticky-foot fade
     "linear-gradient(currentColor,currentColor)",    # animated underline trick
     "linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)",  # film edge mask
+    "52% 42% at 50% 46%,color-mix(in srgb,var(--accent) 16%,transparent)",  # launch aurora
+    "100deg,var(--accent) 40%,color-mix(in srgb,var(--accent) 45%,var(--accent-ink)) 50%",  # launch fill sweep
 ]
 
 # selector -> token every color-voice surface must use (all rules with that selector)

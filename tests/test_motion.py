@@ -37,7 +37,8 @@ KEYFRAMES = {
               "settle", "slideIn", "rvpulse", "rvshake", "cjflash", "rvblink",
               "vtInF", "vtOutF", "vtInB", "vtOutB", "vtFade", "vtRise",
               "barGrow", "bump", "rpLand", "shimmer", "lnDot", "isIn", "scan", "ubar",
-              "tokShake", "srflash", "luxBreathe", "ring"},
+              "tokShake", "srflash", "luxBreathe", "ring",
+              "lnRing", "lnBar", "lnRise"},
     "me": {"skm", "fade", "cfTip", "mqGo", "luxBreathe"},
     "c": {"skm", "fade", "cfTip", "cfPop", "barShine", "nPulse", "luxBreathe"},
     "studio": {"pulse", "fade", "luxBreathe"},
@@ -213,6 +214,43 @@ def main():
        "translateX" in kfs["index"].get("scan", "") and "right:" not in kfs["index"]["scan"])
     ok("index: .first .mon is a size container",
        re.search(r"\.first \.mon\{[^}]*container-type\s*:\s*inline-size", idx) is not None)
+
+    # launch: every entry tunes in (index only)
+    ln = full["index"]
+    for bit in ['<div class="ln-aurora">', '<div class="ln-rings"><i></i><i></i><i></i></div>',
+                '<div class="ln-word">ریتم</div>',
+                '<div class="ln-eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>',
+                'id="lnStatus"', 'id="lnFill"', 'class="ln-track"']:
+        ok(f"index: launch markup {bit[5:30]}", bit in ln, bit)
+    ok("index: launch shows every time (no once-per-session gate)",
+       "ritm.l" not in ln)
+    ok("index: reduced motion still skips launch",
+       'getElementById("launch").remove()' in ln)
+    for ph in ['lnPhase("در حال اتصال…",.15)', 'lnPhase("خواندن برنامه…",.55)',
+               'lnPhase("آماده‌سازی…",.85)', 'st.textContent="آماده شد ✓"']:
+        ok(f"index: launch phase {ph[9:32]}", ph in ln, ph)
+    ok("index: launch progress rides --p",
+       'setProperty("--p"' in ln and "scaleX(var(--p,0))" in idx)
+    ok("index: launch min time",
+       "LN_MIN=1050" in ln and "Math.max(0,LN_MIN-performance.now())" in ln)
+    ok("index: tap or key skips launch",
+       '["pointerdown","keydown"]' in ln)
+    ok("index: launch exit fades the core, flies the tile",
+       '".ln-word,.ln-eq,.ln-status,.ln-track"' in ln
+       and "translate(${dx}px,${dy}px) scale(${s})" in ln)
+    ok("index: launch entrance staggers hero + content",
+       '"main .hero"' in ln and "delay:i*70" in ln)
+    for kf in ["lnRing", "lnBar", "lnRise"]:
+        ok(f"index: @{kf} used", f"animation:{kf} " in idx)
+    ok("index: ring delays on the scale",
+       "animation-delay:var(--t-flow)" in idx and "animation-delay:var(--t-hero)" in idx)
+    ok("index: 7 eq bars desynced on the scale",
+       idx.count("animation-delay:calc(var(--t-") == 7,
+       idx.count("animation-delay:calc(var(--t-"))
+    ok("index: aurora reuses luxBreathe",
+       "animation:luxBreathe 3.2s ease-in-out infinite alternate" in idx)
+    ok("index: fill reuses shimmer",
+       ".ln-track i{" in idx and "animation:shimmer 1.4s linear infinite" in idx)
 
     # 10. WAAPI speaks through the tokens (index is the only WAAPI page)
     js = re.sub(r"<style.*?</style>", "", full["index"], flags=re.S)
