@@ -373,6 +373,11 @@ body{background:transparent}
 .lux i:nth-child(2){background:radial-gradient(120% 90% at 50% 115%,color-mix(in srgb,var(--ink) 5%,transparent),transparent 60%)}
 .lux i:nth-child(3){background:radial-gradient(46% 30% at 82% 12%,color-mix(in srgb,#d8b45c 7%,transparent),transparent 70%);animation:luxBreathe 18s ease-in-out infinite alternate;will-change:transform,opacity}
 @keyframes luxBreathe{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.05)}}
+
+/* tap-to-call pill: obviously a button, thumb-sized */
+.tellink{display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;padding:9px 18px;border-radius:999px;
+  background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent);font-weight:700;font-size:15.5px;text-decoration:none}
+.tellink:active{transform:scale(.96)}
 </style>
 </head>
 <body>
@@ -401,6 +406,25 @@ const quote = (note, vo) => `${note ? `«${esc(note)}»` : ""}${vPlay(vo)}`;
 const $ = s => document.querySelector(s);
 const fa = s => String(s ?? "").replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* tap-to-call (and tap-to-open): the «راه ارتباطی» line becomes a link when it is one */
+const telOf = v => { const d = String(v || "").replace(/[۰-۹]/g, x => "۰۱۲۳۴۵۶۷۸۹".indexOf(x)).split("").filter(ch => (ch >= "0" && ch <= "9") || ch === "+").join("");
+  const n = (d[0] === "+" ? "+" : "") + d.replace(/[+]/g, "");
+  return /^[+]?[0-9]{7,15}$/.test(n) ? n : ""; };
+const isUrl = t => { let u = String(t || "").trim();
+  if (u.startsWith("http://")) u = u.slice(7); else if (u.startsWith("https://")) u = u.slice(8);
+  if (!u || u.includes(" ") || !u.includes(".")) return "";
+  const labels = u.split("/")[0].split(".");
+  if (labels.length < 2 || !labels.every(x => /^[A-Za-z0-9-]+$/.test(x))) return "";
+  return u; };
+const contactHTML = c => { const t = String(c || "").trim();
+  if (!t) return "";
+  const tel = telOf(t);
+  if (tel) return `<a class="tellink" href="tel:${tel}">📞 ${esc(fa(t))}</a><br>`;
+  if (/^@[A-Za-z0-9_.]{1,30}$/.test(t)) return `<a class="lnk" href="https://instagram.com/${esc(t.slice(1))}" target="_blank" rel="noopener">${esc(t)}</a><br>`;
+  const u = isUrl(t);
+  if (u) return `<a class="lnk" href="https://${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a><br>`;
+  return `${esc(fa(t))}<br>`; };
 let D = null, myName = "";
 /* offline: the last good state lives on this phone; without internet the page shows it with a banner, not an error */
 const CACHE_KEY = "c-cache-" + TOKEN;
@@ -732,7 +756,7 @@ function render() {
     + doorHTML("meet", "📊", "c3", "جلسات و گزارش‌ها", nextMeet ? `${esc(nextMeet.x.label)}، ${esc(nextMeet.x.wd)} ${esc(fa(nextMeet.x.nice))}` : "جلسه‌های تحلیل و گزارش‌های عملکرد", "")
     + `</div>`;
   const ios = /iPhone|iPad/.test(navigator.userAgent), standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-  h += `<div class="foot">${b.contact ? esc(fa(b.contact)) + "<br>" : ""}این صفحه همیشه به‌روزه و همه ماه‌ها همین‌جاست؛ هر وقت خواستین دوباره باز کنین.
+  h += `<div class="foot">${contactHTML(b.contact)}این صفحه همیشه به‌روزه و همه ماه‌ها همین‌جاست؛ هر وقت خواستین دوباره باز کنین.
     ${standalone ? "" : `<br><small>به صفحه اصلی گوشی اضافه کنین تا با یه لمس باز بشه و هر وقت چیزی آماده شد خبرتون کنیم: ${ios ? "دکمه Share ← Add to Home Screen" : "منوی ⋮ ← Add to Home screen"}</small>`}</div>`;
   $("#app").innerHTML = h;
   document.title = "تقویم " + D.project;
