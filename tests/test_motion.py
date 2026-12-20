@@ -252,23 +252,27 @@ def main():
     ok("index: fill reuses shimmer",
        ".ln-track i{" in idx and "animation:shimmer 1.4s linear infinite" in idx)
 
-    # beat: a live heart-monitor sweep, not a still line (index only)
+    # beat: the wave itself moves — every segment breathes, no travelers (index only)
     bt = full["index"]
-    ok("index: beat carries a hidden motion trace",
-       'id="beatTrace"' in bt and '<mpath href="#beatTrace"/>' in bt)
-    ok("index: beat pulse head + trailer loop forever",
-       'class="pulse"' in bt and 'class="pulse-tr"' in bt
-       and bt.count("repeatCount=\"indefinite\"") == 2)
-    ok("index: beat trailer trails behind", 'begin="-.35s"' in bt)
-    ok("index: beat motion only when motion is on", 'const motion=RM()?"":' in bt)
+    ok("index: beat morphs its own shape", 'attributeName="d"' in bt)
+    ok("index: beat breathes in a cardiac rhythm",
+       'keyTimes="0;.14;.3;.45;1"' in bt and 'calcMode="spline"' in bt)
+    ok("index: beat ripple runs with time", '"-${((14-i)*.14).toFixed(2)}s"' in bt)
+    ok("index: beat rests exactly on the old geometry",
+       "[0,0,-.28*a,.22*a,-a,.38*a,0,0]" in bt)
+    ok("index: beat flats breathe too", "[0,-1.5,-3,-4.5,-4.5,-3,-1.5,0]" in bt)
+    ok("index: beat morph only when motion is on", 'const an=RM()?"":`<animate' in bt)
     ok("index: beat races while work is late",
-       '${racing?" racing":""}' in bt and "const racing=late.length>0" in bt)
+       '${racing?" racing":""}' in bt and "const racing=late.length>0" in bt
+       and "racing?2.1:3" in bt)
+    ok("index: no travelers on the beat",
+       "beatTrace" not in bt and "animateMotion" not in bt and "mpath" not in bt)
     ok("index: today thumps lub-dub",
        "animation:beatThump 1s ease-in-out infinite" in idx
        and "scale(1.45)" in kfs["index"].get("beatThump", ""))
     ok("index: racing heart beats faster + red",
        ".beat.racing .now{fill:var(--red);animation-duration:var(--t-hero)}" in idx
-       and ".beat.racing .pulse,.beat.racing .pulse-tr{fill:var(--red)}" in idx)
+       and ".beat.racing .now-r{stroke:var(--red)}" in idx)
     ok("index: reduced motion stills the thump", ".beat .now{animation:none}" in idx)
 
     # 10. WAAPI speaks through the tokens (index is the only WAAPI page)
