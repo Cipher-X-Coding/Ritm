@@ -189,6 +189,35 @@ details.adv summary::-webkit-details-marker{display:none}
 .mchips .rchip.add{background:var(--accent-soft);color:var(--accent)}
 .mline{cursor:pointer;margin:0 0 4px}
 .mline .chev{color:var(--muted);flex:none}
+/* month categories, continued: folding sticky headers, today divider, crew strip, next-up */
+.cat{padding-top:18px}
+.cat>.section-t{position:sticky;z-index:5;display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:10px 12px;
+  font:inherit;font-size:13px;font-weight:600;color:var(--muted);text-align:right;cursor:pointer;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:0;border-bottom:1px solid var(--line-2);border-radius:10px}
+.cat>.section-t .chev{color:var(--muted);flex:none;transition:transform var(--t-soft);transform:rotate(90deg)}
+.cat.fold>.section-t .chev{transform:none}
+.cat.fold .cat-b{display:none}
+.cbar{display:inline-flex;width:64px;height:5px;border-radius:3px;overflow:hidden;background:var(--line-2);flex:none}
+.cbar i{display:block;height:100%}
+.cbar .d{background:var(--green)} .cbar .l{background:var(--red)}
+.tdiv{display:flex;align-items:center;gap:10px;margin:12px 4px 4px;font-size:12px;font-weight:700;color:var(--muted)}
+.tdiv::before,.tdiv::after{content:"";flex:1;height:1px;background:var(--line-2)}
+.tdiv span{border:1px solid var(--line-2);border-radius:99px;padding:2px 10px;background:var(--surface)}
+.mnext{display:flex;align-items:center;gap:8px;margin:10px 2px 0;padding:10px 12px;font-size:13.5px;cursor:pointer;
+  background:var(--surface);border:1px solid var(--line-2);border-radius:12px}
+.mnext .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.mnext.late .dot{background:var(--red)}
+.mnext:active{transform:scale(.99)}
+.mcrew{display:flex;align-items:center;gap:10px;margin:10px 2px 0;padding:9px 12px;font-size:12.5px;color:var(--muted);
+  border-radius:12px;cursor:pointer;overflow-x:auto;scrollbar-width:none}
+.mcrew::-webkit-scrollbar{display:none}
+.mcrew:hover{background:var(--surface)}
+.mcrew .mh{font-weight:700;flex:none}
+.mcrew .cw{white-space:nowrap;flex:none}
+.mcrew .cw small{margin-inline-end:4px;opacity:.75}
+.mcrew .chev{color:var(--muted);flex:none}
+.ev.flash{animation:srflash 1.4s ease}
 .menu{position:relative}
 .menu .pop{position:absolute;top:40px;left:0;background:var(--surface);border-radius:14px;box-shadow:var(--shadow-lg);padding:6px;min-width:180px;display:none;z-index:5}
 .menu.open .pop{display:block}
@@ -2689,20 +2718,34 @@ function mcatRow(e){
     title=esc(title);
     if(e.who&&e.who.length) sub+=`، ${e.who.map(esc).join("، ")}`}
   if(e.delay) sub+=`، <em class="mv">⏰ عقب اعلام شد</em>`;
-  return evRow(e,{title,sub});
+  return evRow(e,{title,sub,id:"mr-"+esc(e.key)});
 }
+/* folded groups, remembered while the app runs */
+const FOLDED=new Set();
 function catHTML(p,m){
   const evs=AGENDA.events.filter(e=>e.pid===p.id&&e.month===m.month&&e.key);
   if(!evs.length) return `<div class="calm"><div class="big">☀︎</div><b>کاری ثبت نشده.</b></div>`;
+  const s=since();
   return MCAT.map(c=>{
     const all=evs.filter(e=>mcatOf(e)===c.id);
     if(!all.length) return "";
-    const open=all.filter(e=>!e.done).sort((a,b)=>a.d-b.d), done=all.filter(e=>e.done).sort((a,b)=>b.d-a.d);
-    return `<div class="section-t">${c.t} <span class="n">${faNum(done.length)} از ${faNum(all.length)}</span></div>`
-      +(open.length?`<div class="tasks">${open.map(mcatRow).join("")}</div>`:"")
-      +(done.length?`<details class="donebox"><summary>انجام‌شده (${faNum(done.length)})</summary><div class="tasks">${done.map(mcatRow).join("")}</div></details>`:"");
+    const done=all.filter(e=>e.done).sort((a,b)=>b.d-a.d);
+    const late=all.filter(e=>!e.done&&e.d>=s&&e.d<TODAY).sort((a,b)=>a.d-b.d);
+    const rest=all.filter(e=>!e.done&&!(e.d>=s&&e.d<TODAY)).sort((a,b)=>a.d-b.d);
+    const fk=`${p.id}|${m.month}|${c.id}`, fold=FOLDED.has(fk), pct=x=>all.length?Math.round(100*x/all.length):0;
+    return `<div class="cat${fold?" fold":""}" data-fk="${fk}">`
+      +`<button type="button" class="section-t" onclick="foldCat('${p.id}','${m.month}','${c.id}',this)" aria-expanded="${!fold}"><span>${c.t}</span>`
+      +`<span class="cbar" aria-hidden="true"><i class="d" style="width:${pct(done.length)}%"></i><i class="l" style="width:${pct(late.length)}%"></i></span>`
+      +`<span class="n">${faNum(done.length)} از ${faNum(all.length)}</span><span class="grow"></span>`
+      +`<svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>`
+      +`<div class="cat-b">${(late.length||rest.length)?`<div class="tasks">${late.map(mcatRow).join("")}${late.length&&rest.length?`<div class="tdiv"><span>امروز</span></div>`:""}${rest.map(mcatRow).join("")}</div>`:""}`
+      +(done.length?`<details class="donebox"><summary>انجام‌شده (${faNum(done.length)})</summary><div class="tasks">${done.map(mcatRow).join("")}</div></details>`:"")
+      +`</div></div>`;
   }).join("");
 }
+function foldCat(pid,month,cat,btn){const fk=`${pid}|${month}|${cat}`,on=!FOLDED.has(fk);
+  if(on)FOLDED.add(fk);else FOLDED.delete(fk);
+  btn.parentElement.classList.toggle("fold",on);btn.setAttribute("aria-expanded",String(!on))}
 /* months are one tap away, and the next one is built from here too */
 function mchipsHTML(p,m){
   return `<div class="mchips" role="tablist" aria-label="ماه‌ها">${p.months.map(x=>`<button type="button" role="tab" aria-selected="${x.month===m.month}" class="rchip${x.month===m.month?" on":""}" onclick="monthSheet('${p.id}','${x.month}')">ماه ${faNum(x.month)}</button>`).join("")}${p.next?`<button type="button" class="rchip add" onclick="customNext('${p.id}')">+ ماه ${faNum(p.next.month)}</button>`:""}</div>`;
@@ -2710,8 +2753,38 @@ function mchipsHTML(p,m){
 /* the whole top of the month: progress plus the client's badge — tap for the client sheet */
 function mlineHTML(p,m){
   const g=progressOf(p,m), pct=x=>g.total?Math.round(100*x/g.total):0;
-  const txt=g.done===0&&g.first>TODAY?`اولین انتشار ${rel(g.first)}`:`<b>${faNum(g.done)}</b> از ${faNum(g.total)} منتشر شد${g.late?`، <span class="bad">${faNum(g.late)} عقب</span>`:""}`;
+  const txt=!g.total?"انتشاری ثبت نشده":g.done===0&&g.first>TODAY?`اولین انتشار ${rel(g.first)}`:`<b>${faNum(g.done)}</b> از ${faNum(g.total)} منتشر شد${g.late?`، <span class="bad">${faNum(g.late)} عقب</span>`:""}`;
   return `<div class="mline" onclick="approvalSheet('${p.id}','${m.month}')" role="link" aria-label="کارفرما"><div class="prog"><div class="pl"><span>${txt}</span><span>${approvalBadge(p,m)}<svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></span></div><div class="bar"><i class="d" style="width:${pct(g.done)}%"></i><i class="l" style="width:${pct(g.late)}%"></i></div></div></div>`;
+}
+/* the next thing in this month — tap to jump to its row */
+function nxLabel(e){
+  if(e.kind==="publish"||e.kind==="trial")return `${e.kind==="publish"?"انتشار":"تریال"}${e.code?` محتوای ${cnum(e.code)}`:""}`;
+  if(e.kind==="recording"){const n=(e.key.match(/^r(\d+)/)||[])[1];return `جلسه ضبط${n?` ${faNum(n)}`:""}`}
+  if(e.kind==="meeting")return "جلسه تحلیل";
+  if(e.kind==="report")return "گزارش عملکرد";
+  return KIND[e.kind]?KIND[e.kind].t:(OTHER[e.kind]||"کار");
+}
+function mnextHTML(p,m){
+  const s=since(), open=AGENDA.events.filter(e=>e.pid===p.id&&e.month===m.month&&e.key&&KIND[e.kind]&&!e.done);
+  const up=open.filter(e=>e.d>=TODAY).sort((a,b)=>a.d-b.d);
+  const nx=up.find(e=>["recording","meeting","planning","calendar","report"].includes(e.kind))||up[0];
+  if(nx) return `<div class="mnext" onclick="jumpRow('${esc(nx.key)}')" role="link" aria-label="قدم بعدی"><span class="dot"></span><span>بعدی: <b>${esc(nxLabel(nx))}</b> · ${rel(nx.d)}</span></div>`;
+  const late=open.filter(e=>e.d>=s&&e.d<TODAY).sort((a,b)=>a.d-b.d);
+  if(late.length) return `<div class="mnext late" onclick="jumpRow('${esc(late[0].key)}')" role="link" aria-label="کارهای عقب‌افتاده"><span class="dot"></span><span><b>${faNum(late.length)} کار عقب‌افتاده</b> — ببینیم</span></div>`;
+  return "";
+}
+function jumpRow(key){const r=document.getElementById("mr-"+key);if(!r)return;
+  const cat=r.closest(".cat");if(cat){cat.classList.remove("fold");FOLDED.delete(cat.dataset.fk)}
+  const dt=r.closest("details");if(dt)dt.open=true;
+  r.scrollIntoView({block:"center",behavior:RM()?"auto":"smooth"});
+  r.classList.remove("flash");void r.offsetWidth;r.classList.add("flash");setTimeout(()=>r.classList.remove("flash"),1400)}
+/* the month's crew, one slim strip — tap for the crew sheet */
+function mcrewHTML(p,m){
+  const rs=crewRoles(), c=m.crew||{};
+  const pills=rs.map(({r,people})=>{const ids=(c[r]||[]).filter(i=>people.some(x=>x.id===i));
+    const names=(ids.length?people.filter(x=>ids.includes(x.id)):people).map(x=>x.name);
+    return `<span class="cw"><small>${esc(r)}</small>${esc(names.join("، "))}</span>`}).join("");
+  return `<div class="mcrew" onclick="crewSheet('${p.id}','${m.month}')" role="link" aria-label="نیروهای ماه"><span class="mh">نیروها</span>${pills||`<span class="hint">هنوز ثبت نشده — برای ثبت لمس کنین</span>`}<span class="grow"></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></div>`;
 }
 function renderMonthPage(p,m){
   const s=m.summary, ch=m.changes||[], shifts=Object.keys(m.shifts||{});
@@ -2735,6 +2808,8 @@ function renderMonthPage(p,m){
   $("#content").innerHTML=`
     ${mchipsHTML(p,m)}
     ${mlineHTML(p,m)}
+    ${mnextHTML(p,m)}
+    ${mcrewHTML(p,m)}
     ${catHTML(p,m)}
     ${explicit.length?`<div class="sec"><h3>تغییر نسبت به برنامه اولیه</h3><div class="box" style="padding:8px 16px">
       ${explicit.map(c=>`<div class="chg"><span>${esc(faNum(shortT(c.title)))} <small class="hint">${nice(parseJ(c.from))} ← ${nice(parseJ(c.to))}</small></span>
@@ -2743,8 +2818,12 @@ function renderMonthPage(p,m){
         <button class="link" style="color:var(--red)" onclick="resetAll('${p.id}','${m.month}',this)">بازگشت کامل به برنامه اولیه</button></div>
     </div></div>`:""}
 `;
-  bindSwipe($("#content"));
+  bindSwipe($("#content"));stickCats();
 }
+/* sticky group headers slide under the nav bar, never behind it */
+function stickCats(){const b=document.querySelector(".bar"),t=((b&&b.offsetHeight)||56)+6;
+  document.querySelectorAll(".cat>.section-t").forEach(h=>{h.style.top=t+"px"})}
+window.addEventListener("resize",()=>{if(window.ROUTE&&ROUTE.v==="month")stickCats()});
 function monthDetails(pid,month){const p=PROJECTS.find(x=>x.id===pid),m=p.months.find(x=>x.month===month);
   openSheet(`<h2>جزئیات ماه ${faNum(month)}</h2><div class="sub">${esc(p.name)}</div>${summaryTable(m)}`)}
 
@@ -3759,7 +3838,7 @@ function evRow(e,o={}){
   const key=!!KIND[e.kind], a=`'${e.pid}','${e.month}','${e.key}'`;
   const title=o.title??(key?`${KIND[e.kind].t}، ${esc(e.project)}`:esc(faNum(shortT(e.title))));
   const sub=o.sub??(key?evDetail(e):`${esc(e.project)}، ${esc(e.owner)}`);
-  return `<div class="ev ${e.done?"done":""} ${key?"":"minor"}" data-k="${esc(e.pid+"|"+e.month+"|"+e.key)}" onclick="taskSheet(${a})">
+  return `<div class="ev ${e.done?"done":""} ${key?"":"minor"}" data-k="${esc(e.pid+"|"+e.month+"|"+e.key)}"${o.id?` id="${o.id}"`:""} onclick="taskSheet(${a})">
     <button class="chk ${e.done?"on":""}" title="${e.done?"انجام شده":"انجام شد"}" onclick="event.stopPropagation();toggleDone(this,${a})">${CHECK}</button>
     <span class="kic">${key?icon(e.kind,15):"<i></i>"}</span>
     <div class="t"><b><u class="st">${title}</u>${e.unread?`<i class="nb" title="در روند این کار نوشته‌اند">💬 ${faNum(e.unread)}</i>`:""}</b><span>${sub}${e.shifted?`، <em class="mv">جابه‌جا شده</em>`:""}</span></div>
