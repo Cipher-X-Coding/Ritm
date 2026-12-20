@@ -350,10 +350,10 @@ function suiteW() {
     ok("W7. push handlers intact", (listeners.push || []).length === 1 && (listeners.notificationclick || []).length === 1 &&
       (listeners.pushsubscriptionchange || []).length === 1);
     NET_UP = true;
-    r = await fireFetch("GET", "https://ritm.test/static/tokens.css?v=1");
+    r = await fireFetch("GET", "https://ritm.test/static/tokens.css?v=2");
     const cachedTok = !!r && r.ok && cacheStore.has("/static/tokens.css");
     NET_UP = false;
-    r = await fireFetch("GET", "https://ritm.test/static/tokens.css?v=1");
+    r = await fireFetch("GET", "https://ritm.test/static/tokens.css?v=2");
     ok("W8. shared tokens cached online + served offline", cachedTok && !!r && r.ok);
   })();
 }

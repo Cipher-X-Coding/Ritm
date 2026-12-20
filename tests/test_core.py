@@ -268,7 +268,7 @@ for _p in PAGES:
             _dangle.append(f"{_p}:{_m.group(1)}")
 ok("T4. no dangling var() on any page", not _dangle, "; ".join(_dangle[:6]))
 for _p in PAGES:
-    _tag = '<link rel="stylesheet" href="/static/tokens.css?v=1">'
+    _tag = '<link rel="stylesheet" href="/static/tokens.css?v=2">'
     ok(f"T5-{_p}. tokens.css links before <style>",
        _tag in HTML[_p] and HTML[_p].find(_tag) < HTML[_p].find("<style>"))
 ok("T6. emptied roots are gone",
