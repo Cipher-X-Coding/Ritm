@@ -40,14 +40,69 @@ def css_of(page):
     return html, style
 
 
+def _tokdict(block):
+    out = {}
+    for piece in block.split(";"):
+        if ":" not in piece:
+            continue
+        name, val = piece.split(":", 1)
+        name = name.strip()
+        if name.startswith("--"):
+            out[name] = val.strip()
+    return out
+
+
+def _page_roots(style):
+    """[(is_dark, body)] for every :root in a stylesheet."""
+    spans = []
+    q = "@media (prefers-color-scheme:dark)"
+    pos = 0
+    while True:
+        di = style.find(q, pos)
+        if di == -1:
+            break
+        depth, k = 0, style.find("{", di)
+        while True:
+            if style[k] == "{":
+                depth += 1
+            elif style[k] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            k += 1
+        spans.append((di, k + 1))
+        pos = k + 1
+    out = []
+    pos = 0
+    while True:
+        i = style.find(":root", pos)
+        if i == -1:
+            break
+        j = i + 5
+        while j < len(style) and style[j] in " " + chr(9) + chr(10):
+            j += 1
+        if j >= len(style) or style[j] != "{":
+            pos = j + 1
+            continue
+        k = style.find("}", j)
+        out.append((any(a <= i < b for a, b in spans), style[j + 1:k]))
+        pos = k + 1
+    return out
+
+
+TOKENS_CSS = (ROOT / "static" / "tokens.css").read_text(encoding="utf8")
+
+
 def roots(style):
-    """(light :root dict, dark :root dict) — first block is light."""
-    blocks = [m.group(1) for m in re.finditer(r":root\s*\{([^{}]*)\}", style)]
-    def d(b):
-        return {m.group(1): m.group(2).strip()
-                for m in re.finditer(r"(--[\w-]+):([^;}]+)", b)}
-    color = [d(b) for b in blocks if "--ink" in b]
-    return (color[0] if len(color) > 0 else {}, color[1] if len(color) > 1 else {})
+    """(light dict, dark dict) — the merged view: tokens.css + the page's own roots."""
+    tl = [b for dark, b in _page_roots(TOKENS_CSS) if not dark]
+    td = [b for dark, b in _page_roots(TOKENS_CSS) if dark]
+    light = _tokdict(tl[0])
+    dark = _tokdict(td[0])
+    for is_dark, body in _page_roots(style):
+        (dark if is_dark else light).update(_tokdict(body))
+    return light, dark
+
 
 
 def noroot_rules(style):

@@ -6,10 +6,14 @@ self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 /* offline shell: the client page itself is kept here (network first, cache when offline),
    so the calendar opens without internet; its data comes from the phone's own snapshot. */
 const SHELL = "ritm-c-shell-v1";
+/* the shared code + palette (/static/core.js, /static/tokens.css) ride with the shell:
+   without them an offline page cannot run at all */
+const CORE_OK = /^\/static\/(core\.js|tokens\.css)$/;
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   const u = new URL(e.request.url);
-  if (u.origin !== self.location.origin || !/^\/c\/[\w-]+\/?$/.test(u.pathname)) return;
+  if (u.origin !== self.location.origin ||
+      (!/^\/c\/[\w-]+\/?$/.test(u.pathname) && !CORE_OK.test(u.pathname))) return;
   const key = u.pathname.replace(/\/+$/, "");   // one copy per page: ?open=… links share it
   e.respondWith((async () => {
     try {

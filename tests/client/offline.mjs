@@ -17,6 +17,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const CORE = fs.readFileSync(path.join(ROOT, "static", "core.js"), "utf8");
 const TOKEN = "metest-token-1234567890ab";
 const PORT = process.env.TEST_PORT || "8123";
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -97,7 +98,7 @@ async function boot(SRC, world, expose) {
       "history", "fetch", "scrollTo", "innerHeight"])
     Object.defineProperty(globalThis, k, { value: world[k], writable: true, configurable: true });
   globalThis.__w = world;
-  eval(SRC + `;globalThis.__page = { ${expose} };`);
+  eval(CORE + SRC + `;globalThis.__page = { ${expose} };`);
   return globalThis.__page;
 }
 
@@ -205,7 +206,7 @@ async function suiteH(SRC, ctx) {
   const { rec } = ctx;
   const hut = `/me/${TOKEN}/r/${rec.pid}/${rec.month}/${rec.key}`;
   const store = new Map();
-  const exp = `refresh, paint, mark, flushQueue, get D(){ return D; }, get offline(){ return offline; }`;
+  const exp = `refresh, paint, mark, flushQueue, get D(){ return D; }, get OFFLINE(){ return OFFLINE; }`;
 
   // H1: online boot caches the list
   const w1 = makeWorld({ path: hut, store });
@@ -220,8 +221,8 @@ async function suiteH(SRC, ctx) {
   await sleep(250);
   const pill = w2.el("#net");
   ok("H2. cold offline boot shows cached list + pill",
-    !!(pg2.D && pg2.D.items && pg2.offline === true && pill.hidden === false && pill.textContent.includes("آفلاین")),
-    `D=${!!pg2.D} off=${pg2.offline} hidden=${pill.hidden}`);
+    !!(pg2.D && pg2.D.items && pg2.OFFLINE === true && pill.hidden === false && pill.textContent.includes("آفلاین")),
+    `D=${!!pg2.D} off=${pg2.OFFLINE} hidden=${pill.hidden}`);
 
   // H3–H4: a tick offline is queued, then sent on reconnect
   const code = pg2.D.items[0].code;
@@ -240,11 +241,11 @@ async function suiteH(SRC, ctx) {
   w2.OFF = true; w2.navigator.onLine = false;
   await tapAct(w2, "retry");
   await sleep(120);
-  const stillOff = pg2.offline === true;
+  const stillOff = pg2.OFFLINE === true;
   w2.OFF = false; w2.navigator.onLine = true;
   await tapAct(w2, "retry");
   await sleep(250);
-  ok("H5. pill tap retries (offline stays, online clears)", stillOff && pg2.offline === false && pill.hidden === true);
+  ok("H5. pill tap retries (offline stays, online clears)", stillOff && pg2.OFFLINE === false && pill.hidden === true);
 }
 
 // ---------------------------------------------------------------- suite T: studio offline
@@ -348,6 +349,12 @@ function suiteW() {
     ok("W6. POST ignored", fireFetch("POST", "https://ritm.test/shoot/p1/05/k.scen1") === null);
     ok("W7. push handlers intact", (listeners.push || []).length === 1 && (listeners.notificationclick || []).length === 1 &&
       (listeners.pushsubscriptionchange || []).length === 1);
+    NET_UP = true;
+    r = await fireFetch("GET", "https://ritm.test/static/tokens.css?v=1");
+    const cachedTok = !!r && r.ok && cacheStore.has("/static/tokens.css");
+    NET_UP = false;
+    r = await fireFetch("GET", "https://ritm.test/static/tokens.css?v=1");
+    ok("W8. shared tokens cached online + served offline", cachedTok && !!r && r.ok);
   })();
 }
 

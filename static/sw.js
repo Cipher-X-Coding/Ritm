@@ -1,7 +1,8 @@
 /* ریتم — keeps the app shell so an installed copy opens even when the server is off,
    and then tells the user why instead of showing a browser error. Network first, always. */
 const C = "ritm-shell-v7";
-const SHELL = ["/", "/static/fonts/Vazirmatn.woff2", "/static/icons/icon-192.png?v=41"];
+const SHELL = ["/", "/static/fonts/Vazirmatn.woff2", "/static/icons/icon-192.png?v=41",
+  "/static/core.js", "/static/tokens.css"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {

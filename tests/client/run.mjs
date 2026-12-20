@@ -11,6 +11,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const CORE = fs.readFileSync(path.join(ROOT, "static", "core.js"), "utf8");
 const TOKEN = "test-token-1234567890abcd";
 const PORT = process.env.TEST_PORT || "8123";
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -32,7 +33,10 @@ function makeWorld(PAYLOAD, { startOffline = false, mutate = null } = {}) {
   if (mutate) mutate(payload);
   const app = { innerHTML: "" };
   const sheet = { innerHTML: "", scrollTop: 0, dataset: {}, classList: { add() {}, remove() {}, contains: () => false } };
-  const toast = { textContent: "", classList: { add() {}, remove() {}, contains: () => false } };
+  const toast = { textContent: "", classList: { add() {}, remove() {}, contains: () => false },
+    querySelector: () => ({ onclick: null }) };
+  Object.defineProperty(toast, "innerHTML", { get() { return this._h || ""; },
+    set(v) { this._h = String(v); this.textContent = String(v).replace(/<[^>]*>/g, ""); }, configurable: true });
   const els = {
     "#app": app, "#sheet": sheet, "#toast": toast,
     "#scrim": { classList: { add() {}, remove() {} } },
@@ -86,7 +90,7 @@ async function boot(SRC, world) {
   for (const k of ["window", "location", "navigator", "document", "localStorage", "matchMedia",
       "scrollY", "scrollTo", "addEventListener", "history", "fetch"])
     Object.defineProperty(globalThis, k, { value: world[k], writable: true, configurable: true });
-  eval(SRC + `;globalThis.__page = { load, render, api, loadCache, openContent, uqueue,
+  eval(CORE + SRC + `;globalThis.__page = { load, render, api, loadCache, openContent, uqueue,
     get D(){ return D; }, get OFFLINE(){ return OFFLINE; }, get PG(){ return PG_MONTH; } };`);
   await globalThis.__page.load();
   return globalThis.__page;
@@ -289,6 +293,12 @@ function suiteSW(SRC_SW) {
     ok("SW4. API calls ignored", fireFetch("GET", "https://ritm.test/api/c/TOKEN123") === null);
     ok("SW5. POST ignored", fireFetch("POST", "https://ritm.test/c/TOKEN123") === null);
     ok("SW6. push handlers intact", (listeners.push || []).length === 1 && (listeners.notificationclick || []).length === 1);
+    NET_UP = true;
+    r = await fireFetch("GET", "https://ritm.test/static/core.js?v=1");
+    const cachedCore = !!r && r.ok && cacheStore.has("/static/core.js");
+    NET_UP = false;
+    r = await fireFetch("GET", "https://ritm.test/static/core.js?v=1");
+    ok("SW7. shared core cached online + served offline", cachedCore && !!r && r.ok);
   })();
 }
 

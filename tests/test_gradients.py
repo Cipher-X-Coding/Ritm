@@ -151,15 +151,20 @@ def main():
     token_use = {t: 0 for t in LIGHT}
     for page in PAGES:
         css = css_of(page)
+        # the tokens live in tokens.css now; the browser sees the merged view
+        mcss = (ROOT / "static" / "tokens.css").read_text(encoding="utf-8") + "\n" + css
         spans = dark_spans(css)
+        mspans = dark_spans(mcss)
         in_dark = lambda off: any(a <= off < b for a, b in spans)
+        in_mdark = lambda off: any(a <= off < b for a, b in mspans)
         light_root = dark_root = None
         by_sel = {}
         for off, sel, body in rules(css):
             by_sel.setdefault(sel, []).append(body)
+        for off, sel, body in rules(mcss):
             if sel != ":root" or "--bg:" not in body:
                 continue
-            if in_dark(off):
+            if in_mdark(off):
                 dark_root = body
             else:
                 light_root = body

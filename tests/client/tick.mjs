@@ -13,6 +13,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const CORE = fs.readFileSync(path.join(ROOT, "static", "core.js"), "utf8");
 const TOKEN = "metest-token-1234567890ab";
 const PORT = process.env.TEST_PORT || "8123";
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -105,7 +106,7 @@ async function boot(SRC, world) {
       "history", "fetch"])
     Object.defineProperty(globalThis, k, { value: world[k], writable: true, configurable: true });
   globalThis.__w = world;
-  eval(SRC + `;globalThis.__page = { load, render, api, tick, find, ekey, adoptD, adoptT, paintTick,
+  eval(CORE + SRC + `;globalThis.__page = { load, render, api, tick, find, ekey, adoptD, adoptT, paintTick,
     get D(){ return D; }, get T(){ return T; }, get PENDN(){ return PEND.size; },
     get PDIRTY(){ return PDIRTY; }, get TOUCH(){ return TOUCH; } };`);
   await globalThis.__page.load();

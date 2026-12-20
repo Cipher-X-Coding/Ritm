@@ -11,32 +11,11 @@
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png?v=41">
 <script>(function(){var m=location.pathname.match(/^\/(me\/[\w-]+)/),l=document.createElement("link");l.rel="manifest";l.href=m?"/"+m[1]+"/manifest.webmanifest":"/manifest.webmanifest";document.head.appendChild(l)})()</script>
 <title>سناریو</title>
+<link rel="stylesheet" href="/static/tokens.css?v=1">
 <style>
 @font-face{font-family:"Vazirmatn";src:url("/static/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
-:root{color-scheme:light dark;
-  --bg:#f2f6f3;--surface:#fff;--ink:#1d1d1f;--ink-2:#424245;--muted:#86868b;--line:rgba(0,0,0,.08);--line-2:rgba(0,0,0,.05);
-  --accent:#0b7a52;--accent-ink:#fff;--accent-soft:rgba(11,122,82,.09);--green:#1d9a5b;--green-soft:rgba(29,154,91,.11);
-  --orange:#c46a00;--orange-soft:rgba(232,140,20,.13);--violet:#0e8f63;--violet-soft:rgba(110,86,207,.10);
-  --shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.06);
-  --font:"Vazirmatn",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;
-  --sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px);
-  /* gradients: 7 voices — brand/go/rec/cover/progress/rise/paper (dark tuned below) */
-  --g-brand:linear-gradient(135deg,#12a06a,#0b6b4c);
-  --g-go:linear-gradient(135deg,#1d9a5b,#0b7d8c);
-  --g-rec:linear-gradient(135deg,#e0313f,#ff7a45);
-  --g-cover:radial-gradient(130% 160% at 100% 0,#1fb57a 0,#0b7a52 55%,#064e3b 100%);
-  --g-progress:linear-gradient(90deg,var(--accent),var(--green));
-  --g-rise:linear-gradient(to top,var(--accent),var(--green));
-  --g-paper:linear-gradient(160deg,#d9e6c8,#b9d1a6);
-  /* motion: 3 easings + time scale (one language, all pages) */
-  --m-out:cubic-bezier(.2,.8,.2,1);
-  --m-spring:cubic-bezier(.34,1.42,.52,1);
-  --m-ios:cubic-bezier(.32,.72,0,1);
-  --t-tap:.15s;--t-ui:.2s;--t-soft:.25s;--t-move:.3s;--t-flow:.4s;--t-enter:.45s;--t-slow:.6s;--t-hero:.8s;
-}
-@media (prefers-color-scheme:dark){:root{--bg:#000;--surface:#1c1c1e;--ink:#f5f5f7;--ink-2:#d1d1d6;--muted:#8e8e93;--line:rgba(255,255,255,.11);
-  --line-2:rgba(255,255,255,.06);--accent:#2bab70;--accent-soft:rgba(43,171,112,.15);--green:#30d158;--green-soft:rgba(48,209,88,.15);
-  --orange:#ff9f0a;--orange-soft:rgba(255,159,10,.15);--violet:#a594ff;--violet-soft:rgba(165,148,255,.14);--shadow:0 1px 0 rgba(255,255,255,.04);--g-brand:linear-gradient(135deg,#2bab70,#0d6b4c);--g-go:linear-gradient(135deg,#30d158,#0b7d8c);--g-rec:linear-gradient(135deg,#ff453a,#ff7a45);--g-cover:radial-gradient(130% 160% at 100% 0,#2bab70 0,#0e6b4b 55%,#04382a 100%);--g-paper:linear-gradient(160deg,#1f2b22,#14201a)}}
+:root{--violet:#0e8f63; --violet-soft:rgba(110,86,207,.10); --shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.06);}
+@media (prefers-color-scheme:dark){:root{--violet:#a594ff; --violet-soft:rgba(165,148,255,.14);}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;touch-action:pan-x pan-y;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
 button,textarea,input{font:inherit;color:inherit}
@@ -201,6 +180,7 @@ body{background:transparent}
 <main class="page" id="app"><div class="err"><div><b>…</b></div></div></main>
 <div class="toast" id="toast"></div>
 <script src="/static/voice.js?v=33"></script>
+<script src="/static/core.js?v=1"></script>
 <script>
 "use strict";
 /* zoom stays locked: iOS ignores the viewport's user-scalable, so the pinch is stopped here */
@@ -219,9 +199,6 @@ function offlineBanner() {
   if (!OFFLINE) return "";
   return `<div class="offbar fade">📴 آفلاین — این آخرین وضعیت ذخیره‌شده‌ست <small>(${esc(when(OFFLINE))})</small><button class="lnk" data-act="retry">تلاش دوباره</button></div>`;
 }
-const $ = s => document.querySelector(s);
-const fa = s => String(s ?? "").replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const PHONE = () => matchMedia("(max-width:900px)").matches;
 const STATE = {empty: "خالی", draft: "پیش‌نویس", sent: "منتظر کارفرما", approved: "تأیید شد ✓", changes: "اصلاحیه"};
 let D = null, cur = null, timer = null, pending = null, saving = false;
@@ -253,36 +230,6 @@ document.addEventListener("click", ev => { const a = ev.target.closest && ev.tar
   if (cameHere()) { ev.preventDefault(); history.back(); } });
 OV.setup(() => PHONE() && !!$("#ed.open"), () => { const b = document.querySelector("#ed [data-act=close]"); if (b) { b.dataset.pop = "1"; b.click(); } });
 
-
-async function api(path, body, keep) {
-  let r;
-  try {
-    r = await fetch(API + path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body), keepalive: !!keep} : {cache: "no-store"});
-  } catch (_) {
-    throw new Error("اینترنت وصل نیست؛ وصل که شدی دوباره امتحان کن.");
-  }
-  let j = {};
-  try { j = await r.json(); } catch (_) {}
-  if (!r.ok) throw new Error(j.error || (r.status === 404 ? "این لینک دیگه معتبر نیست." : "ارتباط برقرار نشد؛ اینترنت رو بررسی کن و دوباره امتحان کن."));
-  return j;
-}
-let tt;
-function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); }
-/* safety net: a tap that fails anywhere still tells the user — aborted polls stay silent */
-addEventListener("unhandledrejection",e=>{try{const r=e.reason||{};if(r&&r.name==="AbortError")return;e.preventDefault();const v=r&&r.message?r.message:(typeof r==="string"||typeof r==="number"?r:"خطایی پیش آمد.");const m=String(v);if(typeof toast==="function")toast(m)}catch(_){}});
-/* PWA install: one quiet offer, on every page; gone once installed, dismissed, or already standalone */
-(function(){let ev=null,el=null;const K="ritm-pwa-no",OK="ritm-installed";
-const done=()=>{try{if(localStorage.getItem(OK)||localStorage.getItem(K))return true}catch(_){}return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true};
-const hide=()=>{try{localStorage.setItem(OK,"1")}catch(_){}if(el){el.remove();el=null}};
-const show=()=>{if(el||done())return;el=document.createElement("div");el.className="pwa";
-el.innerHTML=`<img src="/static/icons/icon-192.png?v=41" alt=""><div><b>ریتم روی گوشی</b><span>با یه لمس باز می‌شه و خبرت می‌کنه</span></div><button data-p="go">نصب</button><button data-p="x" aria-label="بستن">×</button>`;
-document.body.prepend(el);
-el.querySelector('[data-p="x"]').onclick=()=>{try{localStorage.setItem(K,"1")}catch(_){}el.remove();el=null};
-el.querySelector('[data-p="go"]').onclick=async()=>{if(!ev){toast("از دکمه Share گزینه «Add to Home Screen» رو بزنین");return};
-try{ev.prompt();const c=await ev.userChoice;if(c&&c.outcome==="accepted")hide();else ev=null}catch(_){ev=null}};};
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;show()});
-addEventListener("appinstalled",hide);
-if(/iPhone|iPad|iPod/.test(navigator.userAgent))show();})();
 
 function when(at) {
   if (!at) return "";
@@ -415,7 +362,7 @@ async function flush(keep) {
   if (!pending || saving) { if (pending && saving) timer = setTimeout(flush, 400); return; }
   const job = pending; pending = null; saving = true;
   try {
-    await api("/save", {code: job.code, ...job.f}, keep);
+    await api("/save", {code: job.code, ...job.f}, {keep});
     cacheSet(PKEY, pending);
     setSave("", "ذخیره شد");
   } catch (e) {
@@ -533,26 +480,6 @@ addEventListener("online", () => load(true));
 
 /* live: what anyone else does (manager, team, client) shows here within ~2 seconds, without refreshing.
    It never repaints under the fingers: while a sheet is open or something is being typed it waits. */
-const LIVE = {rev: null, run: false, dirty: false};
-const typing = () => { const a = document.activeElement; return !!(a && a.matches && a.matches("input,textarea,select,[contenteditable=true]")); };
-function liveStart(busy, reload) {
-  const tick = async () => {
-    if (LIVE.run || document.visibilityState !== "visible" || !D) return;
-    LIVE.run = true;
-    try {
-      const r = await fetch("/api/pulse", {cache: "no-store"}); if (!r.ok) return;
-      const v = (await r.json()).rev;
-      if (LIVE.rev === null) { LIVE.rev = v; return; }
-      if (v === LIVE.rev && !LIVE.dirty) return;
-      if (busy()) { LIVE.dirty = true; return; }
-      LIVE.rev = v; LIVE.dirty = false;
-      if ((await reload()) === false) LIVE.dirty = true;
-    } catch (_) {} finally { LIVE.run = false; }
-  };
-  setInterval(tick, 2000);
-  document.addEventListener("visibilitychange", tick);
-  addEventListener("focus", tick);
-}
 const sBusy = () => typing() || !!timer || !!pending || saving || !!document.querySelector(".sheet.on, #sheet.on");
 liveStart(sBusy, async () => {
   let nd;

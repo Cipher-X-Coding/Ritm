@@ -108,10 +108,11 @@ def main():
     for page in PAGES:
         full[page] = (ROOT / "static" / f"{page}.html").read_text(encoding="utf-8")
         css[page] = css_of(page)
+        mcss = (ROOT / "static" / "tokens.css").read_text(encoding="utf-8") + chr(10) + css[page]
         kfs[page], counts = keyframes(css[page])
 
         # 1. token block in the light :root (dark must not redefine motion)
-        m = re.search(r":root\{([^{}]*--bg:[^{}]*)\}", css[page].replace("\n", " "))
+        m = re.search(r":root\{([^{}]*--bg:[^{}]*)\}", mcss.replace("\n", " "))
         light_root = m.group(1) if m else ""
         defs = dict(re.findall(r"--([\w-]+):([^;}]*);?", light_root))
         for tok, want in {**EASE, **TIME}.items():
