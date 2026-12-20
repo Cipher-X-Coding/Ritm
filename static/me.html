@@ -667,18 +667,19 @@ function openVupSheet(x) {
 }
 function vupHTML(x) {
   if (RO || !x.vup || !x.code) return "";
-  if (x.vup === "nolink") return `<div class="vup off"><b>گذاشتن ویدیوی نهایی</b>این پروژه هنوز به گروه تلگرام کارفرما وصل نیست؛ به مدیر بگو وصلش کنه.</div>`;
+  if (x.vup === "nolink") return `<div class="vup off"><b>گذاشتن ویدیوی نهایی</b>نه گروه کارفرما وصل است نه آرشیو؛ به مدیر بگو یکیش رو وصل کنه.</div>`;
   return `<div class="vup" id="vup" data-vk="${esc(vupKey(x))}">${vupInner(x)}</div>`;
 }
 function vupInner(x) {
   const u = VUP && VUP.k === vupKey(x) ? VUP : null;
+  const archOnly = u ? !!u.arch : x.chat === false;
   const nv = (x.video && x.video.v || 0) + 1;
   if (!u) return `<button class="vup-go" data-act="vup">${`<span class="vup-ic">${VUP_SVG}</span>`}<span class="vup-tx"><b>${nv > 1 ? "گذاشتن نسخه " + fa(nv) : "گذاشتن ویدیوی نهایی"}</b>
-      <small>همین فایل با کیفیت اصلی در گروه کارفرما می‌ره</small></span></button><input type="file" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" hidden>`;
+      <small>${archOnly ? "گروه کارفرما وصل نیست؛ فعلاً فقط در آرشیو تو می‌ره" : "همین فایل با کیفیت اصلی در گروه کارفرما می‌ره"}</small></span></button><input type="file" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" hidden>`;
   const pct = u.st === "up" ? Math.floor(u.have * 100 / (u.total || 1)) : u.st === "posting" ? (u.pct || 0) : 100;
   const st = u.st === "up" ? `${mb(u.have)} از ${mb(u.total)} مگابایت${u.msg ? " · " + esc(u.msg) : ""}` :
-    u.st === "posting" ? (u.pct ? `در حال گذاشتن در گروه کارفرما… ${fa(u.pct)}٪` : "در حال گذاشتن در گروه کارفرما…") :
-    u.st === "done" ? `✓ نسخه ${fa(u.v || nv)} در گروه کارفرما گذاشته شد` : esc(u.msg || "نشد");
+    u.st === "posting" ? `در حال گذاشتن در ${archOnly ? "آرشیو" : "گروه کارفرما"}…${u.pct ? ` ${fa(u.pct)}٪` : ""}` :
+    u.st === "done" ? `✓ نسخه ${fa(u.v || nv)} در ${archOnly ? "آرشیو" : "گروه کارفرما"} گذاشته شد` : esc(u.msg || "نشد");
   const acts = u.st === "up" ? `<div class="vup-acts"><button data-act="vup-stop">لغو</button></div>` :
     u.st === "done" ? `<div class="vup-acts">${u.tg ? `<a href="${esc(u.tg)}" target="_blank" rel="noopener" class="pri">دیدن در گروه</a>` : ""}<button data-act="vup-clear">باشه</button></div>` :
     u.st === "bad" ? `<div class="vup-acts"><button class="pri" data-act="vup-again">انتخاب دوباره</button><button data-act="vup-clear">بستن</button></div>` : "";
@@ -699,7 +700,7 @@ function vupTarget() {
 }
 async function vupSend(x, file) {
   if (VUP && (VUP.st === "up" || VUP.st === "posting")) { toast("یک ویدیو در حال رفتنه؛ صبر کن تمام بشه."); return; }
-  VUP = {k: vupKey(x), pid: x.pid, month: x.month, code: x.code, st: "up", have: 0, total: file.size, name: file.name, msg: "", stop: false};
+  VUP = {k: vupKey(x), pid: x.pid, month: x.month, code: x.code, st: "up", have: 0, total: file.size, name: file.name, msg: "", stop: false, arch: x.chat === false};
   const u = VUP; vupPaint();
   const bad = m => { u.st = "bad"; u.msg = m; vupPaint(); };
   if (!/\.(mp4|mov|m4v)$/i.test(file.name) && !/^video\/(mp4|quicktime)/.test(file.type)) return bad("فقط MP4 یا MOV؛ خروجی MP4 بگیر.");
@@ -1015,7 +1016,7 @@ function pageHTML(p, X) {
     const n = ps.reduce((a, g) => a + g.months.reduce((x, m) => x + m.contents.length, 0), 0);
     return head("آپلود ادیت", ps.length ? `${fa(ps.length)} پروژه، ${fa(n)} محتوا؛ انتخاب کن و ویدیوی نهایی رو بذار` : "فعلاً پروژه‌ای برای آپلود نیست")
       + (ps.length ? ps.map(g => { const c = g.months.reduce((x, m) => x + m.contents.length, 0);
-          return `<button class="m41-sec m41-sh" data-act="pg" data-p="vup:${esc(g.pid)}"><span class="ic">📁</span><span class="tx"><b>${esc(g.name)}</b><small>${fa(g.months.length)} ماه زنده، ${fa(c)} محتوا${g.chat ? "" : " · گروه وصل نیست"}</small></span><span class="chev">‹</span></button>`; }).join("") : `<div class="card calm">فعلاً پروژه‌ای برای آپلود نیست.</div>`);
+          return `<button class="m41-sec m41-sh" data-act="pg" data-p="vup:${esc(g.pid)}"><span class="ic">📁</span><span class="tx"><b>${esc(g.name)}</b><small>${fa(g.months.length)} ماه زنده، ${fa(c)} محتوا${g.chat ? "" : VUPS.arch ? " · فقط آرشیو" : " · گروه وصل نیست"}</small></span><span class="chev">‹</span></button>`; }).join("") : `<div class="card calm">فعلاً پروژه‌ای برای آپلود نیست.</div>`);
   }
   if (p.startsWith("vup:")) {
     if (!VUPS) { vupsLoad(); return head("آپلود ادیت", "دارم محتواها رو میارم…") + `<div class="card calm">…</div>`; }
@@ -1024,7 +1025,8 @@ function pageHTML(p, X) {
     VUP_LIST = [];
     const rows = g.months.map(m => `<div class="m41-h2">${esc(fa(m.label))} <span class="n">${fa(m.contents.length)}</span></div>` + m.contents.map(c => {
       const i = VUP_LIST.push({pid: g.pid, month: m.month, code: c.code, clabel: c.clabel, title: c.title, type: c.type, wd: c.wd, nice: c.nice,
-        project: g.name, mlabel: m.label, vup: g.chat ? "ok" : "nolink", video: {v: c.video.v, state: c.video.state}}) - 1;
+        project: g.name, mlabel: m.label, vup: (g.chat || VUPS.arch) ? "ok" : "nolink", chat: !!g.chat,
+        video: {v: c.video.v, state: c.video.state}}) - 1;
       const vs = c.video.state;
       const tag = !vs ? `<span class="tag">بدون ویدیو</span>` : vs === "approved" ? `<span class="tag green">تأیید شده ✓</span>` : vs === "changes" ? `<span class="tag orange">اصلاحیه</span>` : `<span class="tag">نسخه ${fa(c.video.v)} رفت</span>`;
       return `<button class="m41-sec m41-sh" data-act="vup-open" data-i="${i}"><span class="ic">🎬</span><span class="tx"><b>محتوای ${fa(c.clabel)}${c.title ? ` «${esc(c.title)}»` : ""}</b><small>${esc(c.type)} · ${esc(c.wd)} ${esc(fa(c.nice))}</small></span>${tag}<span class="chev">‹</span></button>`; }).join("")).join("");

@@ -3563,6 +3563,7 @@ def _me_payload(db, mem, days_ahead=7, all_done=True):
                 out[-1]["video"] = vv
             if can_up and re.match(r"(edit|send)\.", str(e["key"])) and m:
                 out[-1]["vup"] = "ok" if (p.get("telegram") or {}).get("chat_id") or arch_up else "nolink"
+                out[-1]["chat"] = bool((p.get("telegram") or {}).get("chat_id"))
     reps = [r for r in db["settings"].get("reports") or [] if r.get("mid") == mem["id"]][:14]
     mname = _mgr_name(db)
     for x in out:
@@ -8180,7 +8181,8 @@ def _video_revisions_for(db, mem):
                                     "code": code, "n": engine.cnum(code), "title": (m.get("titles") or {}).get(code, ""), "team": team,
                                     "note": x.get("note", ""), "t": x.get("t"), "by": "تیم" if team else x.get("by", ""), "at": x.get("at", ""),
                                     "voice": x.get("voice"), "video": view,
-                                    "vup": ("ok" if (p.get("telegram") or {}).get("chat_id") or _arch_of(mem) else "nolink") if _can_vup(mem) else None})
+                                    "vup": ("ok" if (p.get("telegram") or {}).get("chat_id") or _arch_of(mem) else "nolink") if _can_vup(mem) else None,
+                                    "chat": bool((p.get("telegram") or {}).get("chat_id"))})
     out.sort(key=lambda x: x["at"])
     return out
 
