@@ -463,7 +463,7 @@ LOGIN_FAILS = []     # timestamps of all failed logins (a cap across every addre
 DEVICE_COOKIE = "ritm_device"
 PAIR = {}            # code -> {"exp": t, "pin": "123456"}
 PIN_FAILS = {}       # ip -> [timestamps]
-PUBLIC = ("/pair", "/api/pulse", "/static/voice.js", "/static/chat.js", "/static/core.js", "/static/tokens.css", "/me/", "/api/me/", "/c/", "/api/c/", "/static/fonts/", "/static/icons/", "/manifest.webmanifest", "/sw.js", "/favicon.ico")
+PUBLIC = ("/pair", "/api/pulse", "/static/voice.js", "/static/chat.js", "/static/core.js", "/static/tokens.css", "/static/ctx.js", "/me/", "/api/me/", "/c/", "/api/c/", "/static/fonts/", "/static/icons/", "/manifest.webmanifest", "/sw.js", "/favicon.ico")
 
 
 def _is_local():

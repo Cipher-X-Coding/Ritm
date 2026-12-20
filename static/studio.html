@@ -181,6 +181,7 @@ body{background:transparent}
 <div class="toast" id="toast"></div>
 <script src="/static/voice.js?v=33"></script>
 <script src="/static/core.js?v=1"></script>
+<script src="/static/ctx.js?v=1"></script>
 <script>
 "use strict";
 /* zoom stays locked: iOS ignores the viewport's user-scalable, so the pinch is stopped here */
@@ -496,6 +497,23 @@ liveStart(sBusy, async () => {
     D = nd; if (!C(cur)) cur = null; render(); if (edOpen && cur) renderEditor();
   }
 });
+
+/* the row's own menu: right-click on desktop, long-press on the phone.
+   Swipe right opens the content; swipe left opens this same menu. */
+(function () {
+  if (typeof CTX === "undefined") return;
+  const Cof = el => { const code = el.dataset.go; return code && D ? D.contents.find(c => c.code === code) : null; };
+  CTX.attach(document, ".it[data-go]", {
+    title: el => { const c = Cof(el); return c ? (c.title || "محتوای " + fa(c.code || c.n || "")) : ""; },
+    items: el => { const c = Cof(el); if (!c) return [];
+      return [{id: "open", ic: "\u2710\uFE0F", t: "باز کردن"},
+        {id: "send", ic: "\uD83D\uDCE4", t: "ارسال برای کارفرما", dis: ready(c) ? 0 : 1}]; },
+    primary: el => { el.click(); return true; },
+    onPick: (el, id) => { const c = Cof(el); if (!c) return;
+      if (id === "open") go(c.code);
+      else if (id === "send" && ready(c)) send([c.code]); }
+  });
+})();
 </script>
 </body>
 </html>
