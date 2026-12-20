@@ -146,6 +146,9 @@ details.seen .pv b{display:block;color:var(--ink)}
 .toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .err{min-height:70vh;display:grid;place-items:center;text-align:center;color:var(--muted)}
 .err b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.offbar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;text-align:center;background:var(--line-2);color:var(--ink-2);font-size:13.5px;font-weight:600;border-radius:14px;padding:9px 14px;margin-bottom:14px}
+.offbar small{color:var(--muted);font-weight:500}
+.offbar .lnk{font:600 13.5px inherit;font-family:inherit;color:var(--accent);background:none;border:0;padding:0;white-space:nowrap}
 .fade{animation:fade var(--t-enter) both}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}}
 
@@ -208,6 +211,14 @@ const TOKEN = mm ? mm[1] : "";
 const vPlay = vo => window.RitmVoice && vo && vo.id ? RitmVoice.player(vo, TOKEN ? `/api/me/${TOKEN}/voice/${vo.id}` : `/api/voice/${vo.id}`) : "";
 const [PID, MONTH, KEY] = mm ? mm.slice(2) : mg ? mg.slice(1) : ["", "", ""];
 const API = TOKEN ? `/api/me/${TOKEN}/scn/${PID}/${MONTH}/${KEY}` : `/api/studio/${PID}/${MONTH}/${KEY}`;
+const CACHE = "studio:" + API, PKEY = "studioq:" + API;
+const cacheGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch (_) { return d; } };
+const cacheSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+let OFFLINE = null, LAST_OK = null;   /* OFFLINE = snapshot time while cached data is on screen */
+function offlineBanner() {
+  if (!OFFLINE) return "";
+  return `<div class="offbar fade">📴 آفلاین — این آخرین وضعیت ذخیره‌شده‌ست <small>(${esc(when(OFFLINE))})</small><button class="lnk" data-act="retry">تلاش دوباره</button></div>`;
+}
 const $ = s => document.querySelector(s);
 const fa = s => String(s ?? "").replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -244,7 +255,12 @@ OV.setup(() => PHONE() && !!$("#ed.open"), () => { const b = document.querySelec
 
 
 async function api(path, body, keep) {
-  const r = await fetch(API + path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body), keepalive: !!keep} : {cache: "no-store"});
+  let r;
+  try {
+    r = await fetch(API + path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body), keepalive: !!keep} : {cache: "no-store"});
+  } catch (_) {
+    throw new Error("اینترنت وصل نیست؛ وصل که شدی دوباره امتحان کن.");
+  }
   let j = {};
   try { j = await r.json(); } catch (_) {}
   if (!r.ok) throw new Error(j.error || (r.status === 404 ? "این لینک دیگه معتبر نیست." : "ارتباط برقرار نشد؛ اینترنت رو بررسی کن و دوباره امتحان کن."));
@@ -303,6 +319,7 @@ function render() {
   if (!D.client_link && !TOKEN) h += `<div class="banner fade" style="background:var(--accent-soft)"><div class="ic" style="background:var(--accent)">i</div><div><b>کارفرما هنوز لینک صفحه‌اش رو نداره</b><span>سناریوهای ارسال‌شده بعد از ساختن «صفحه کارفرما» برایش دیده می‌شن.</span></div></div>`;
   h += `<div class="wrap"><aside class="list" id="list">${nReady > 1 ? `<button class="bulk" data-act="bulk">ارسال ${fa(nReady)} سناریوی آماده برای کارفرما</button>` : ""}
     ${cs.map(itemHTML).join("")}</aside><section class="ed" id="ed"></section></div>`;
+  h = offlineBanner() + h;
   $("#app").innerHTML = h;
   document.title = "سناریو · " + D.project;
   if (cur && C(cur)) renderEditor(); else if (!PHONE()) { cur = (reqs[0] || cs.find(c => !ready(c) && !c.scn.pub) || cs[0] || {}).code; renderEditor(); }
@@ -377,7 +394,7 @@ function edit(c, f, v) {
   c.scn.dirty = !!p && ["hook", "body", "caption"].some(k => (c.scn.draft[k] || "").trim() !== (p[k] || ""));
   if (!p) c.scn.state = (c.scn.draft.body || c.scn.draft.hook) ? "draft" : "empty";
   pending = pending && pending.code === c.code ? pending : {code: c.code, f: {}};
-  pending.f[f] = v;
+  pending.f[f] = v; cacheSet(PKEY, pending);
   setSave("busy", "در حال ذخیره…");
   clearTimeout(timer); timer = setTimeout(flush, 700);
   syncSend(c);
@@ -399,12 +416,27 @@ async function flush(keep) {
   const job = pending; pending = null; saving = true;
   try {
     await api("/save", {code: job.code, ...job.f}, keep);
+    cacheSet(PKEY, pending);
     setSave("", "ذخیره شد");
   } catch (e) {
     pending = pending ? {code: job.code, f: {...job.f, ...pending.f}} : job;
+    cacheSet(PKEY, pending);
     setSave("bad", "ذخیره نشد؛ دوباره تلاش می‌کنم");
     timer = setTimeout(flush, 4000);
   } finally { saving = false; }
+}
+function restorePend() {
+  const q = cacheGet(PKEY, null);
+  if (!q || !D || !q.f) return;
+  const c = C(q.code);
+  if (!c) { cacheSet(PKEY, null); return; }
+  for (const [f, v] of Object.entries(q.f)) { if (f === "title") c.title = String(v ?? "").trim(); else if (f in c.scn.draft) c.scn.draft[f] = v; }
+  const p = c.scn.pub;
+  c.scn.dirty = !!p && ["hook", "body", "caption"].some(k => (c.scn.draft[k] || "").trim() !== (p[k] || ""));
+  if (!p) c.scn.state = (c.scn.draft.body || c.scn.draft.hook) ? "draft" : "empty";
+  pending = {code: c.code, f: {...q.f}};
+  setSave("bad", "ذخیره نشد؛ دوباره تلاش می‌کنم");
+  flush();
 }
 addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(true); });
 addEventListener("pagehide", () => flush(true));
@@ -451,6 +483,9 @@ document.addEventListener("click", async ev => {
   if (act === "close") { if (!a.dataset.pop) OV.disarm(); flush(); $("#ed").classList.remove("open"); cur = null; setTimeout(render, 420); }
   else if (act === "prev" && i > 0) go(D.contents[i - 1].code);
   else if (act === "next" && i < D.contents.length - 1) go(D.contents[i + 1].code);
+  else if (act === "retry") { a.disabled = true;
+    try { D = await api(""); LAST_OK = new Date().toISOString(); OFFLINE = null; cacheSet(CACHE, {at: LAST_OK, d: D}); render(); restorePend(); toast("وصل شد ✓"); }
+    catch (e) { a.disabled = false; toast(e.message); } }
   else if (act === "send") { a.disabled = true; a.textContent = "در حال ارسال…"; await send([cur]); }
   else if (act === "bulk") { a.disabled = true; await send(D.contents.filter(ready).map(c => c.code)); }
   else if (act === "tick") {
@@ -470,18 +505,31 @@ document.addEventListener("keydown", e => {
   else if (e.key === "Escape" && PHONE() && $("#ed.open")) document.querySelector("[data-act=close]").click();
 });
 
-async function load() {
+async function load(quiet) {
   try {
     D = await api("");
+    LAST_OK = new Date().toISOString(); OFFLINE = null; cacheSet(CACHE, {at: LAST_OK, d: D});
     const want = Q.get("c");
     if (want && C(want)) cur = want;
     render();
+    restorePend();
     if (want && C(want) && PHONE()) renderEditor();
   } catch (e) {
-    $("#app").innerHTML = `<div class="err"><div><b>${esc(e.message)}</b>${e.message.includes("لینک") ? "از مدیرپروژه بخواه لینک تازه بفرسته." : "کمی بعد دوباره باز کن."}</div></div>`;
+    restorePend();
+    if (D) return;   // a background refresh failed; keep showing what is on screen
+    const c0 = cacheGet(CACHE, null);
+    if (c0 && c0.d && c0.d.contents) { D = c0.d; OFFLINE = c0.at; render(); restorePend(); return; }
+    if (!quiet) $("#app").innerHTML = `<div class="err"><div><b>${esc(e.message)}</b>${e.message.includes("لینک") ? "از مدیرپروژه بخواه لینک تازه بفرسته." : "کمی بعد دوباره باز کن."}</div></div>`;
   }
 }
+if (navigator.onLine === false) {   // don't wait for the failure: show the snapshot at once
+  const c0 = cacheGet(CACHE, null);
+  if (c0 && c0.d && c0.d.contents) { D = c0.d; OFFLINE = c0.at; render(); }
+}
 load();
+if ("serviceWorker" in navigator) (TOKEN ? navigator.serviceWorker.register("/me/sw.js", {scope: "/me/"}) : navigator.serviceWorker.register("/studio/sw.js")).catch(() => {});
+addEventListener("offline", () => { if (D && !OFFLINE && !sBusy()) { OFFLINE = LAST_OK || new Date().toISOString(); render(); } });
+addEventListener("online", () => load(true));
 
 /* live: what anyone else does (manager, team, client) shows here within ~2 seconds, without refreshing.
    It never repaints under the fingers: while a sheet is open or something is being typed it waits. */
@@ -507,11 +555,19 @@ function liveStart(busy, reload) {
 }
 const sBusy = () => typing() || !!timer || !!pending || saving || !!document.querySelector(".sheet.on, #sheet.on");
 liveStart(sBusy, async () => {
-  const nd = await api("");
+  let nd;
+  try { nd = await api(""); }
+  catch (_) {   // offline mid-visit: keep the data, raise the banner (never under the fingers)
+    if (D && !OFFLINE && !sBusy()) { OFFLINE = LAST_OK || new Date().toISOString(); render(); }
+    return false;
+  }
   if (sBusy()) return false;
-  if (JSON.stringify(nd) === JSON.stringify(D)) return;
-  const edOpen = PHONE() && $("#ed.open");
-  D = nd; if (!C(cur)) cur = null; render(); if (edOpen && cur) renderEditor();
+  const wasOff = OFFLINE;
+  LAST_OK = new Date().toISOString(); OFFLINE = null; cacheSet(CACHE, {at: LAST_OK, d: nd});
+  if (wasOff || JSON.stringify(nd) !== JSON.stringify(D)) {
+    const edOpen = PHONE() && $("#ed.open");
+    D = nd; if (!C(cur)) cur = null; render(); if (edOpen && cur) renderEditor();
+  }
 });
 </script>
 </body>

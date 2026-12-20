@@ -49,6 +49,10 @@ function makeWorld(PAYLOAD, { startOffline = false, mutate = null } = {}) {
     document: {
       title: "", visibilityState: "visible", activeElement: null,
       documentElement: { style: { setProperty() {} } },
+      head: { appendChild() {} },
+      body: { classList: { add() {}, remove() {}, toggle() {} }, appendChild() {}, prepend() {} },
+      createElement: () => ({ style: {}, dataset: {}, classList: { add() {}, remove() {}, contains: () => false },
+        setAttribute() {}, appendChild() {}, remove() {}, querySelector: () => ({ onclick: null }) }),
       querySelector: s => (s in els ? els[s] : null),
       querySelectorAll: () => [],
       addEventListener: (t, f) => ((listeners["doc:" + t] ||= []).push(f)),

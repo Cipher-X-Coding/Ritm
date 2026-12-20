@@ -5296,6 +5296,22 @@ def member_service_worker():
     return r
 
 
+@app.get("/shoot/sw.js")
+def shoot_service_worker():
+    r = send_from_directory(app.static_folder, "msw.js")
+    r.headers["Cache-Control"] = "no-cache"
+    r.headers["Service-Worker-Allowed"] = "/shoot/"
+    return r
+
+
+@app.get("/studio/sw.js")
+def studio_service_worker():
+    r = send_from_directory(app.static_folder, "msw.js")
+    r.headers["Cache-Control"] = "no-cache"
+    r.headers["Service-Worker-Allowed"] = "/studio/"
+    return r
+
+
 # ----------------------------------------------------------------- client voice notes
 VOICE_MAX_BYTES = 6 * 1024 * 1024
 VOICE_MAX_SECS = 180

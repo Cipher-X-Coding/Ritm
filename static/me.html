@@ -319,6 +319,9 @@ body.tdrag [data-drop]{outline:1.5px dashed transparent}
 .hello small{display:block;color:var(--muted);font-size:13.5px}
 .err{min-height:70vh;display:grid;place-items:center;text-align:center;color:var(--muted)}
 .err b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.offbar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;text-align:center;background:var(--line-2);color:var(--ink-2);font-size:13.5px;font-weight:600;border-radius:14px;padding:9px 14px;margin-bottom:14px}
+.offbar small{color:var(--muted);font-weight:500}
+.offbar .lnk{font:600 13.5px inherit;font-family:inherit;color:var(--accent);background:none;border:0;padding:0;white-space:nowrap}
 .fade{animation:fade var(--t-enter) both}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -583,7 +586,12 @@ const IN = "_in", REP = {w: "هر هفته", m: "هر ماه"};
 try { draft = localStorage.getItem("me-draft-" + TOKEN) || ""; } catch (_) {}
 
 async function api(path, body) {
-  const r = await fetch(API + path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {cache: "no-store"});
+  let r;
+  try {
+    r = await fetch(API + path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {cache: "no-store"});
+  } catch (_) {
+    throw new Error("اینترنت وصل نیست؛ وصل که شدی دوباره امتحان کن.");
+  }
   let j = {};
   try { j = await r.json(); } catch (_) {}
   if (!r.ok) throw new Error(j.error || (r.status === 404 ? "این لینک دیگه معتبر نیست." : "ارتباط برقرار نشد؛ اینترنت رو بررسی کن و دوباره امتحان کن."));
@@ -1007,6 +1015,7 @@ function render() {
     if (pjs.length) h += `<div class="m41-h2">پروژه‌های من <span class="n">${fa(pjs.length)}</span></div>` + pjs.map(pjCard).join("");
     h += reportHTML(today, late);
   }
+  h = offlineBanner() + h;
   $("#app").innerHTML = h;
   const ta = $("#repText");
   if (ta) { ta.value = draft; ta.oninput = () => { draft = ta.value; try { localStorage.setItem("me-draft-" + TOKEN, draft); } catch (_) {} }; }
@@ -1379,6 +1388,7 @@ function renderTeam() {
   let h = segHTML() + tpHead();
   h += TP.range === "week" ? tWeek() : TP.range === "month" ? tMonth() : TP.who === "all" ? tTodayAll() : tTodayOne();
   h += `<div class="thold">${DND ? "کار رو بکش روی روز دیگه یا راست‌کلیک کن تا جابه‌جا بشه" : "کار رو نگه دار تا جابه‌جا بشه"}؛ با یک لمس، یادداشت و جزئیات.</div>`;
+  h = offlineBanner() + h;
   $("#app").innerHTML = `<div class="tpg${entered ? " enter" : ""}">${h}</div>`;
   document.querySelectorAll(".ring .fg[data-do]").forEach(c => { c.style.strokeDashoffset = 2 * Math.PI * 36;
     requestAnimationFrame(() => requestAnimationFrame(() => { c.style.strokeDashoffset = c.dataset.do; })); });
@@ -1693,6 +1703,11 @@ document.addEventListener("click", async ev => {
   const se = () => find($("#sheet").dataset.k);
   if (act === "pg") { goPage(a.dataset.p); return; }
   if (act === "pg-back") { pageBack(); return; }
+  if (act === "retry") { a.disabled = true;
+    try { adoptD(await api(""));
+      if (D.support && !RO && VIEW === "team") adoptT(await api("/team"));
+      LAST_OK = new Date().toISOString(); OFFLINE = null; snapSave(); render(); toast("وصل شد ✓"); }
+    catch (err) { a.disabled = false; toast(err.message); } return; }
   if (act === "fl") { FL[a.dataset.k] = a.dataset.v; flSave(); render(); return; }
   if (act === "fl-x") { FL = {st: "", pj: "", kind: "", tm: "", q: "", df: "", dt: ""}; flSave(); render(); return; }
   if (act === "cal") { openCal(a.dataset.end); return; }
@@ -1756,11 +1771,19 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("mess
 const SNAP = "me-snap-" + TOKEN;
 let SNAP_T = 0;
 function snapSave() { if (!TOKEN || !D) return; clearTimeout(SNAP_T); SNAP_T = setTimeout(() => { try { localStorage.setItem(SNAP, JSON.stringify({at: Date.now(), D})); } catch (e) { try { localStorage.removeItem(SNAP); } catch (_) {} } }, 800); }
+let OFFLINE = null, LAST_OK = null;   /* OFFLINE = snapshot time while cached data is on screen */
+function offlineBanner() {
+  if (!OFFLINE) return "";
+  return `<div class="offbar fade">📴 آفلاین — این آخرین وضعیت ذخیره‌شده‌ست <small>(${esc(whenFa(OFFLINE))})</small><button class="lnk" data-act="retry">تلاش دوباره</button></div>`;
+}
 function snapLoad() { try { if (!TOKEN) return null; const x = JSON.parse(localStorage.getItem(SNAP) || "null"); if (!x || !x.D || !x.D.events || Date.now() - x.at > 6 * 36e5) return null; return x; } catch (e) { return null; } }
 async function load(quiet) {
   try {
+    const wasOff = OFFLINE;
     adoptD(await api(""));
+    LAST_OK = new Date().toISOString(); OFFLINE = null;
     document.title = "کارهای " + D.member.name;
+    if (wasOff && !meBusy()) render();
     if (!quiet) { try {
       if (!location.hash && TOKEN && !new URLSearchParams(location.search).get("task") && !sessionStorage.getItem("ritm-open-task")) {
         const pg = sessionStorage.getItem("me-pg-" + TOKEN);
@@ -1773,8 +1796,10 @@ async function load(quiet) {
     try { const w = sessionStorage.getItem("ritm-open-task"); if (w && !quiet) { sessionStorage.removeItem("ritm-open-task"); want = encodeURIComponent(w); } } catch (_) {}
     if (want && !quiet) { history.replaceState(null, "", location.pathname); openWanted(decodeURIComponent(want)); }
   } catch (err) {
-    if (!D) $("#app").innerHTML = `<div class="err"><div><b>${esc(err.message)}</b>${err.message.includes("لینک") ? "از مدیرپروژه بخواه لینک تازه بفرسته." : (location.protocol === "https:" ? "کامپیوتر دفتر در دسترس نیست؛ کمی بعد دوباره باز کن." : "به Wi-Fi دفتر وصل شو و دوباره باز کن.")}</div></div>`;
-    else toast(quiet ? "ارتباط با دفتر قطعه" : err.message);
+    if (D) { toast(quiet ? "ارتباط با دفتر قطعه" : err.message); return; }
+    const snap = snapLoad();
+    if (snap) { D = snap.D; OFFLINE = new Date(snap.at).toISOString(); document.title = "کارهای " + (D.member ? D.member.name : "من"); render(); return; }
+    $("#app").innerHTML = `<div class="err"><div><b>${esc(err.message)}</b>${err.message.includes("لینک") ? "از مدیرپروژه بخواه لینک تازه بفرسته." : (location.protocol === "https:" ? "کامپیوتر دفتر در دسترس نیست؛ کمی بعد دوباره باز کن." : "به Wi-Fi دفتر وصل شو و دوباره باز کن.")}</div></div>`;
   }
 }
 /* «مدیر»: the app on the home screen opens here (?hub=1) and asks every time — my own tasks, or the whole system */
@@ -1819,7 +1844,12 @@ function hubChoose(force) {
     if (b.dataset.h === "all") { b.disabled = true; hubAll(o); }
     else { o.classList.remove("on"); setTimeout(() => o.remove(), 300); } };
 }
-{ const snap = snapLoad(); if (snap) { D = snap.D; document.title = "کارهای " + (D.member ? D.member.name : "من"); try { render(); } catch (e) { D = null; } } }
+{ const snap = snapLoad(); if (snap) { D = snap.D; document.title = "کارهای " + (D.member ? D.member.name : "من");
+  if (navigator.onLine === false) OFFLINE = new Date(snap.at).toISOString();
+  try { render(); } catch (e) { D = null; } } }
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/me/sw.js", {scope: "/me/"}).catch(() => {});
+addEventListener("offline", () => { if (D && !OFFLINE && !meBusy()) { OFFLINE = LAST_OK || new Date().toISOString(); render(); } });
+addEventListener("online", () => load(true));
 load().then(() => hubChoose(false));
 /* «پیام‌ها»: the team's own chat, from anyone's page */
 function chatStart() {
@@ -1869,11 +1899,20 @@ function liveStart(busy, reload) {
 }
 const meBusy = () => $("#sheet").classList.contains("on") || typing() || reportEditing;
 liveStart(meBusy, async () => {
-  const nd = await api("");
-  const nt = nd.support && !RO && VIEW === "team" ? await api("/team") : null;
+  let nd, nt = null;
+  try {
+    nd = await api("");
+    if (nd.support && !RO && VIEW === "team") nt = await api("/team");
+  } catch (_) {   // offline mid-visit: keep the data, raise the banner (never under the fingers)
+    if (D && !OFFLINE && !meBusy()) { OFFLINE = LAST_OK || new Date().toISOString(); render(); }
+    return false;
+  }
   if (meBusy()) return false;
+  const wasOff = OFFLINE;
+  LAST_OK = new Date().toISOString(); OFFLINE = null;
   adoptD(nd);
   if (nt) adoptT(nt);
+  if (wasOff && !PEND.size) render();
 });
 setInterval(() => document.visibilityState === "visible" && !meBusy() && load(true), 300000);   // a new day starts on its own
 </script>
