@@ -8,6 +8,8 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/static/icons/icon-192.png?v=41">
+<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png?v=41">
+<script>(function(){var m=location.pathname.match(/^\/(me\/[\w-]+)/),l=document.createElement("link");l.rel="manifest";l.href=m?"/"+m[1]+"/manifest.webmanifest":"/manifest.webmanifest";document.head.appendChild(l)})()</script>
 <title>سناریو</title>
 <style>
 @font-face{font-family:"Vazirmatn";src:url("/static/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
@@ -155,24 +157,40 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (orientation:landscape) and (max-height:500px){.page{padding-left:max(16px,calc(env(safe-area-inset-left,0px) + 8px));padding-right:max(16px,calc(env(safe-area-inset-right,0px) + 8px))}}
 @media (pointer:coarse){.back{min-height:44px}.strip button{position:relative}.strip button::after{content:"";position:absolute;inset:-14px -2px}.fld.team textarea{font-size:16px}.tools button{height:44px;padding:0 16px}a.fact{position:relative}a.fact::after{content:"";position:absolute;inset:-7px -4px}details.seen summary{padding:12px 0}}
 
+
 /* lux: a slow golden-green aurora behind everything — transform-only, composited, near-free on phones.
    body goes transparent so the wash lives on <html> and the blobs (z:-1) sit between them and all content. */
 body{background:transparent}
 .lux{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.lux i{position:absolute;border-radius:50%;filter:blur(70px);will-change:transform}
-.lux i:nth-child(1){width:62vmax;height:62vmax;top:-19vmax;right:-15vmax;
-  background:radial-gradient(circle,color-mix(in srgb,#d8b45c 24%,transparent) 0,transparent 65%);animation:luxA 48s ease-in-out infinite alternate}
-.lux i:nth-child(2){width:74vmax;height:74vmax;bottom:-25vmax;left:-19vmax;
-  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 19%,transparent) 0,transparent 65%);animation:luxB 38s ease-in-out infinite alternate-reverse}
-.lux i:nth-child(3){width:54vmax;height:54vmax;top:32%;left:20%;
-  background:radial-gradient(circle,color-mix(in srgb,#7dd3c0 15%,transparent) 0,transparent 65%);animation:luxC 56s ease-in-out infinite alternate}
-@keyframes luxA{to{transform:translate(-9vmax,7vmax) scale(1.12)}}
-@keyframes luxB{to{transform:translate(8vmax,-6vmax) scale(.92)}}
-@media (prefers-color-scheme:dark){.lux i{opacity:.65}}
+.lux i{position:absolute;border-radius:50%;filter:blur(55px);will-change:transform}
+.lux i:nth-child(1){width:72vmax;height:72vmax;top:-22vmax;right:-17vmax;
+  background:radial-gradient(circle,color-mix(in srgb,#d8b45c 34%,transparent) 0,transparent 62%);animation:luxA 30s ease-in-out infinite alternate}
+.lux i:nth-child(2){width:86vmax;height:86vmax;bottom:-28vmax;left:-22vmax;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 28%,transparent) 0,transparent 62%);animation:luxB 24s ease-in-out infinite alternate-reverse}
+.lux i:nth-child(3){width:64vmax;height:64vmax;top:30%;left:16%;
+  background:radial-gradient(circle,color-mix(in srgb,#7dd3c0 22%,transparent) 0,transparent 62%);animation:luxC 36s ease-in-out infinite alternate}
+@keyframes luxA{to{transform:translate(-13vmax,10vmax) scale(1.18)}}
+@keyframes luxB{to{transform:translate(12vmax,-9vmax) scale(1.14)}}
+@keyframes luxC{to{transform:translate(-10vmax,-12vmax) scale(.9)}}
+/* the sheen: a slow shaft of light crossing the screen every ~half minute — the motion you can feel */
+.lux b{position:absolute;top:-25%;bottom:-25%;left:-40%;width:34%;transform:skewX(-12deg);
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.11),transparent);animation:luxS 26s ease-in-out infinite}
+@keyframes luxS{0%{left:-40%}55%,100%{left:110%}}
+@media (prefers-color-scheme:dark){.lux i{opacity:.8}}
+
+/* pwa: one quiet install strip; gone once installed, dismissed, or already standalone */
+.pwa{position:sticky;top:0;z-index:14;display:flex;align-items:center;justify-content:center;gap:10px;padding:9px 14px;
+  background:color-mix(in srgb,var(--ink) 90%,transparent);color:var(--bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.pwa img{width:32px;height:32px;border-radius:9px;flex:none}
+.pwa div{font-size:13px;line-height:1.5;min-width:0}
+.pwa b{display:block;font-size:13.5px}
+.pwa span{opacity:.72;font-size:12px}
+.pwa [data-p="go"]{flex:none;height:34px;padding:0 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;font-size:14px}
+.pwa [data-p="x"]{flex:none;width:30px;height:30px;border-radius:50%;opacity:.6;font-size:18px;line-height:1}
 </style>
 </head>
 <body>
-<div class="lux" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="lux" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
 <div class="top"><a class="back" id="back" href="#"><b>‹</b><span id="backTx">بازگشت</span></a><div class="save" id="save"></div></div>
 <main class="page" id="app"><div class="err"><div><b>…</b></div></div></main>
 <div class="toast" id="toast"></div>
@@ -233,6 +251,20 @@ let tt;
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); }
 /* safety net: a tap that fails anywhere still tells the user — aborted polls stay silent */
 addEventListener("unhandledrejection",e=>{try{const r=e.reason||{};if(r&&r.name==="AbortError")return;e.preventDefault();const v=r&&r.message?r.message:(typeof r==="string"||typeof r==="number"?r:"خطایی پیش آمد.");const m=String(v);if(typeof toast==="function")toast(m)}catch(_){}});
+/* PWA install: one quiet offer, on every page; gone once installed, dismissed, or already standalone */
+(function(){let ev=null,el=null;const K="ritm-pwa-no",OK="ritm-installed";
+const done=()=>{try{if(localStorage.getItem(OK)||localStorage.getItem(K))return true}catch(_){}return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true};
+const hide=()=>{try{localStorage.setItem(OK,"1")}catch(_){}if(el){el.remove();el=null}};
+const show=()=>{if(el||done())return;el=document.createElement("div");el.className="pwa";
+el.innerHTML=`<img src="/static/icons/icon-192.png?v=41" alt=""><div><b>ریتم روی گوشی</b><span>با یه لمس باز می‌شه و خبرت می‌کنه</span></div><button data-p="go">نصب</button><button data-p="x" aria-label="بستن">×</button>`;
+document.body.prepend(el);
+el.querySelector('[data-p="x"]').onclick=()=>{try{localStorage.setItem(K,"1")}catch(_){}el.remove();el=null};
+el.querySelector('[data-p="go"]').onclick=async()=>{if(!ev){toast("از دکمه Share گزینه «Add to Home Screen» رو بزنین");return};
+try{ev.prompt();const c=await ev.userChoice;if(c&&c.outcome==="accepted")hide();else ev=null}catch(_){ev=null}};};
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;show()});
+addEventListener("appinstalled",hide);
+if(/iPhone|iPad|iPod/.test(navigator.userAgent))show();})();
+
 function when(at) {
   if (!at) return "";
   const d = new Date(at), now = new Date(), t = fa(at.slice(11, 16));
