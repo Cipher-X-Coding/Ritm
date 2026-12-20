@@ -38,7 +38,7 @@ KEYFRAMES = {
               "vtInF", "vtOutF", "vtInB", "vtOutB", "vtFade", "vtRise",
               "barGrow", "bump", "rpLand", "shimmer", "lnDot", "isIn", "scan", "ubar",
               "tokShake", "srflash", "luxBreathe", "ring",
-              "lnRing", "lnBar", "lnRise"},
+              "lnRing", "lnBar", "lnRise", "beatThump"},
     "me": {"skm", "fade", "cfTip", "mqGo", "luxBreathe"},
     "c": {"skm", "fade", "cfTip", "cfPop", "barShine", "nPulse", "luxBreathe"},
     "studio": {"pulse", "fade", "luxBreathe"},
@@ -251,6 +251,25 @@ def main():
        "animation:luxBreathe 3.2s ease-in-out infinite alternate" in idx)
     ok("index: fill reuses shimmer",
        ".ln-track i{" in idx and "animation:shimmer 1.4s linear infinite" in idx)
+
+    # beat: a live heart-monitor sweep, not a still line (index only)
+    bt = full["index"]
+    ok("index: beat carries a hidden motion trace",
+       'id="beatTrace"' in bt and '<mpath href="#beatTrace"/>' in bt)
+    ok("index: beat pulse head + trailer loop forever",
+       'class="pulse"' in bt and 'class="pulse-tr"' in bt
+       and bt.count("repeatCount=\"indefinite\"") == 2)
+    ok("index: beat trailer trails behind", 'begin="-.35s"' in bt)
+    ok("index: beat motion only when motion is on", 'const motion=RM()?"":' in bt)
+    ok("index: beat races while work is late",
+       '${racing?" racing":""}' in bt and "const racing=late.length>0" in bt)
+    ok("index: today thumps lub-dub",
+       "animation:beatThump 1s ease-in-out infinite" in idx
+       and "scale(1.45)" in kfs["index"].get("beatThump", ""))
+    ok("index: racing heart beats faster + red",
+       ".beat.racing .now{fill:var(--red);animation-duration:var(--t-hero)}" in idx
+       and ".beat.racing .pulse,.beat.racing .pulse-tr{fill:var(--red)}" in idx)
+    ok("index: reduced motion stills the thump", ".beat .now{animation:none}" in idx)
 
     # 10. WAAPI speaks through the tokens (index is the only WAAPI page)
     js = re.sub(r"<style.*?</style>", "", full["index"], flags=re.S)

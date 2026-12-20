@@ -345,7 +345,8 @@ code{font-family:ui-monospace,Consolas,monospace;background:var(--line-2);border
 .ev.done .t b{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent)}
 em.mv{font-style:normal;color:var(--orange);font-size:12px}
 .dchips{display:flex;flex-wrap:wrap;gap:8px}
-/* «ضربان استودیو»: two weeks in one line; calm when on time, a red spike where something was left behind */
+/* «ضربان استودیو»: two weeks in one line; a live pulse sweeps it like a heart monitor, today thumps lub-dub —
+   calm when on time, racing red while something is left behind */
 .beat{position:relative;background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:12px 14px 10px;margin-bottom:14px}
 .beat-h{display:flex;align-items:baseline;gap:8px;font-size:12.5px;font-weight:700;color:var(--muted)}
 .beat-h b{flex:1;font-weight:700} .beat-h span{font-weight:650}
@@ -355,7 +356,13 @@ em.mv{font-style:normal;color:var(--orange);font-size:12px}
 .beat .bp-past{stroke:var(--green)} .beat .bp-late{stroke:var(--red);stroke-width:2.6} .beat .bp-next{stroke:color-mix(in srgb,var(--muted) 55%,transparent)}
 .beat .bp-flat{stroke:var(--line)}
 .beat.draw path{stroke-dasharray:240;stroke-dashoffset:240;animation:draw var(--t-hero) var(--m-out) forwards}
-.beat .now{fill:var(--accent)} .beat .now-r{fill:none;stroke:var(--accent);stroke-width:1.5;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:beatring 2.4s ease-out infinite}
+.beat .pulse{fill:var(--accent)} .beat .pulse-tr{fill:var(--accent);opacity:.28}
+.beat.racing .pulse,.beat.racing .pulse-tr{fill:var(--red)}
+.beat .now{fill:var(--accent);transform-box:fill-box;transform-origin:center;animation:beatThump 1s ease-in-out infinite}
+@keyframes beatThump{0%,100%{transform:scale(1)}12%{transform:scale(1.45)}24%{transform:scale(1)}36%{transform:scale(1.22)}50%{transform:scale(1)}}
+.beat.racing .now{fill:var(--red);animation-duration:var(--t-hero)}
+.beat .now-r{fill:none;stroke:var(--accent);stroke-width:1.5;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:beatring 2.4s ease-out infinite}
+.beat.racing .now-r{stroke:var(--red)}
 @keyframes beatring{0%{opacity:.8;transform:scale(.6)}80%,100%{opacity:0;transform:scale(2.6)}}
 .beat .hit{fill:transparent;cursor:pointer} .beat .hit:hover{fill:var(--line-2)}
 .beat-x{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:2px}
@@ -368,7 +375,7 @@ em.mv{font-style:normal;color:var(--orange);font-size:12px}
 .wk .ppl{font-size:13px;opacity:.92;margin-bottom:10px}
 .wk button{background:#fff;color:#0b6b55;border-radius:999px;padding:12px 16px;font-weight:750;font-size:14px}
 .wk button:disabled{opacity:.7}
-@media (prefers-reduced-motion:reduce){.beat.draw path{animation:none;stroke-dashoffset:0}.beat .now-r{animation:none;opacity:0}}
+@media (prefers-reduced-motion:reduce){.beat.draw path{animation:none;stroke-dashoffset:0}.beat .now-r{animation:none;opacity:0}.beat .now{animation:none}}
 .dchip{display:flex;flex-direction:column;align-items:center;padding:8px 12px;border-radius:14px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;min-width:86px;transition:background var(--t-tap) ease,border-color var(--t-tap) ease,box-shadow var(--t-tap) ease,color var(--t-tap) ease,opacity var(--t-tap) ease,transform var(--t-tap) ease}
 .dchip small{color:var(--muted);font-size:12px} .dchip:hover{box-shadow:inset 0 0 0 1px var(--accent)}
 .dchip.on{box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-soft)} .dchip:disabled{opacity:.35;cursor:not-allowed}
@@ -4154,7 +4161,7 @@ function beatHTML(){
   const s=since(), late=overdueEvents(), lateD=new Set(late.map(e=>e.d));
   const days=[...Array(15)].map((_,i)=>TODAY-7+i);
   const W=300,H=58,B=36,step=W/15;
-  let paths="",hits="";
+  let paths="",hits="";const tpts=[];
   days.forEach((d,i)=>{
     const ev=AGENDA.events.filter(e=>e.d===d&&KIND[e.kind]), tot=ev.length;
     const x1=W-i*step, x0=x1-step, xm=(x0+x1)/2;
@@ -4163,12 +4170,17 @@ function beatHTML(){
     const cls=!tot?"bp-flat":isLate?"bp-late":past||d===TODAY&&ev.every(e=>e.done)?"bp-past":"bp-next";
     const pts=!tot?[[x1,B],[x0,B]]:[[x1,B],[xm+6,B],[xm+3,B-a*.28],[xm+1.2,B+a*.22],[xm-.6,B-a],[xm-2.6,B+a*.38],[xm-5,B],[x0,B]];
     paths+=`<path class="${cls}" d="M${pts.map(p=>p.map(v=>v.toFixed(1)).join(" ")).join(" L")}"/>`;
+    tpts.push(...pts.map(p=>p.map(v=>v.toFixed(1)).join(" ")));
     const n=lateD.has(d)?late.filter(e=>e.d===d).length:0;
     hits+=`<rect class="hit" x="${x0.toFixed(1)}" y="0" width="${step.toFixed(1)}" height="${H}" rx="6" onclick="${n?"overdueSheet()":`goDay(${d})`}"><title>${wname(d)} ${nice(d)}${tot?`، ${faNum(tot)} کار`:""}${n?`، ${faNum(n)} عقب`:""}</title></rect>`;
   });
   const xt=W-7*step-step/2, draw=!BEAT_DRAWN&&!RM();BEAT_DRAWN=true;
-  return `<div class="beat${draw?" draw":""}"><div class="beat-h"><b>ضربان استودیو</b>${late.length?`<span class="bad">${faNum(late.length)} کار عقب، لمس کنین</span>`:`<span class="ok">همه‌چیز سر وقته</span>`}</div>
-    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="ضربان دو هفته">${paths}
+  const racing=late.length>0;
+  const motion=RM()?"":`<path id="beatTrace" d="M${tpts.join(" L")}" fill="none" stroke="none"/>`
+    +`<circle class="pulse-tr" r="6"><animateMotion dur="7.5s" begin="-.35s" repeatCount="indefinite"><mpath href="#beatTrace"/></animateMotion></circle>`
+    +`<circle class="pulse" r="3.4"><animateMotion dur="7.5s" repeatCount="indefinite"><mpath href="#beatTrace"/></animateMotion></circle>`;
+  return `<div class="beat${draw?" draw":""}${racing?" racing":""}"><div class="beat-h"><b>ضربان استودیو</b>${late.length?`<span class="bad">${faNum(late.length)} کار عقب، لمس کنین</span>`:`<span class="ok">همه‌چیز سر وقته</span>`}</div>
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="ضربان دو هفته">${paths}${motion}
       <circle class="now-r" cx="${xt}" cy="${B}" r="4"/><circle class="now" cx="${xt}" cy="${B}" r="3.2"/>${hits}</svg>
     <div class="beat-x"><span>هفته پیش</span><span style="color:var(--accent);font-weight:700">امروز</span><span>هفته بعد</span></div></div>`;
 }
