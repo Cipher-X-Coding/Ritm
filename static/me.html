@@ -678,17 +678,26 @@ function vupInner(x) {
       <small>${archOnly ? "گروه کارفرما وصل نیست؛ فعلاً فقط در آرشیو تو می‌ره" : "همین فایل با کیفیت اصلی در گروه کارفرما می‌ره"}</small></span></button><input type="file" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" hidden>`;
   const pct = u.st === "up" ? Math.floor(u.have * 100 / (u.total || 1)) : u.st === "posting" ? (u.pct || 0) : 100;
   const st = vupStText(u, nv);
-  const acts = u.st === "up" ? `<div class="vup-acts"><button data-act="vup-stop">لغو</button></div>` :
+  const acts = (u.st === "up" || u.st === "posting") ? `<div class="vup-acts"><button data-act="vup-stop">لغو</button></div>` :
     u.st === "done" ? `<div class="vup-acts">${u.tg ? `<a href="${esc(u.tg)}" target="_blank" rel="noopener" class="pri">دیدن در گروه</a>` : ""}<button data-act="vup-clear">باشه</button></div>` :
     u.st === "bad" ? `<div class="vup-acts"><button class="pri" data-act="vup-again">انتخاب دوباره</button><button data-act="vup-clear">بستن</button></div>` : "";
   return `<div class="vup-run ${u.st === "done" ? "ok" : u.st === "bad" ? "bad" : u.st}"><div class="vup-h"><span>${esc(u.name)}</span><em>${u.st === "bad" || u.st === "done" ? "" : fa(pct) + "٪"}</em></div>
     ${u.st === "bad" || u.st === "done" ? "" : `<div class="vup-bar"><i style="width:${pct}%"></i></div>`}<div class="vup-st">${st}</div>${acts}
     ${u.st === "bad" ? `<input type="file" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" hidden>` : ""}</div>`;
 }
+function vupSpd(u) {
+  const v = u.spd || 0; if (v <= 0) return "";
+  return v >= 1048576 ? ` · ${fa((v / 1048576).toFixed(1))} مگ/ث` : ` · ${fa(Math.round(v / 1024))} کیلو/ث`;
+}
+function vupElapsed(u) {
+  if (!u.t0) return "";
+  const s = Math.max(0, Math.floor((Date.now() - u.t0) / 1000));
+  return ` · ${fa(Math.floor(s / 60))}:${fa(String(s % 60).padStart(2, "0"))}`;
+}
 function vupStText(u, nv) {
   const ao = !!u.arch;
-  return u.st === "up" ? `${mb(u.have)} از ${mb(u.total)} مگابایت${u.msg ? " · " + esc(u.msg) : ""}` :
-    u.st === "posting" ? `در حال گذاشتن در ${ao ? "آرشیو" : "گروه کارفرما"}…${u.pct ? ` ${fa(u.pct)}٪` : ""}` :
+  return u.st === "up" ? `${mb(u.have)} از ${mb(u.total)} مگابایت${vupSpd(u)}${u.msg ? " · " + esc(u.msg) : ""}` :
+    u.st === "posting" ? `در حال گذاشتن در ${ao ? "آرشیو" : "گروه کارفرما"}…${u.pct ? ` ${fa(u.pct)}٪` : ""}${vupElapsed(u)}` :
     u.st === "done" ? `✓ نسخه ${fa(u.v || nv)} در ${ao ? "آرشیو" : "گروه کارفرما"} گذاشته شد` : esc(u.msg || "نشد");
 }
 function vupPaint() {
@@ -709,6 +718,13 @@ function vupTarget() {
   if (x.kind === "video") return (D.revisions || []).find(r => r.kind === "video" && vupKey(r) === vupKey(x)) || x;
   return find(ekey(x)) || x;
 }
+function vupStop() {
+  const u = VUP; if (!u || (u.st !== "up" && u.st !== "posting")) return;
+  u.stop = true;
+  if (u.ctl) { try { u.ctl.abort(); } catch (_) {} }
+  if (u.key) fetch(`/api/up/${u.key}/cancel`, {method: "POST"}).catch(() => {});
+  toast("لغو شد");
+}
 async function vupSend(x, file) {
   if (VUP && (VUP.st === "up" || VUP.st === "posting")) { toast("یک ویدیو در حال رفتنه؛ صبر کن تمام بشه."); return; }
   VUP = {k: vupKey(x), pid: x.pid, month: x.month, code: x.code, st: "up", have: 0, total: file.size, name: file.name, msg: "", stop: false, arch: x.chat === false};
@@ -723,29 +739,46 @@ async function vupSend(x, file) {
   let have = 0, fails = 0;
   while (have < file.size) {
     if (u.stop) { VUP = null; vupPaint2(x); return; }
+    let cto = null;
     try {
-      const r = await fetch(`/api/up/${j.key}/chunk?offset=${have}`, {method: "PUT", body: file.slice(have, Math.min(file.size, have + j.chunk)), headers: {"Content-Type": "application/octet-stream"}});
+      u.ctl = new AbortController();
+      cto = setTimeout(() => { try { u.ctl.abort(); } catch (_) {} }, 60000);
+      const r = await fetch(`/api/up/${j.key}/chunk?offset=${have}`, {method: "PUT", signal: u.ctl.signal, body: file.slice(have, Math.min(file.size, have + j.chunk)), headers: {"Content-Type": "application/octet-stream"}});
+      clearTimeout(cto); u.ctl = null;
       const k = await r.json().catch(() => ({}));
       if (r.status === 409 && typeof k.have === "number") { have = Math.min(k.have, file.size); continue; }
       if (!r.ok) { if (r.status < 500 && r.status !== 429) return bad(k.error || "نشد"); throw new Error(k.error || "خطا"); }
       have = k.have; fails = 0; u.msg = "";
     } catch (err) {
+      clearTimeout(cto);
+      if (u.stop) { VUP = null; vupPaint2(x); return; }
       if (++fails > 30) return bad("اینترنت قطع شد؛ دوباره انتخاب کن.");
       u.msg = "اینترنت قطع شد؛ دوباره تلاش…"; vupProg();
       await new Promise(r => setTimeout(r, Math.min(15000, 1000 * fails)));
     }
-    u.have = have; vupProg();
+    u.have = have;
+    const now = Date.now();
+    if (u._t && now > u._t) { const v = (have - u._h) * 1000 / (now - u._t); u.spd = u.spd == null ? v : u.spd * 0.7 + v * 0.3; }
+    u._t = now; u._h = have;
+    vupProg();
   }
-  u.st = "posting"; u.pct = 0; vupPaint();
+  u.st = "posting"; u.pct = 0; u.t0 = Date.now(); vupPaint();
   try {
-    const r = await fetch(`/api/up/${j.key}/done`, {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"});
+    const dctl = new AbortController();
+    const dtimer = setTimeout(() => { try { dctl.abort(); } catch (_) {} }, 30000);
+    const r = await fetch(`/api/up/${j.key}/done`, {method: "POST", signal: dctl.signal, headers: {"Content-Type": "application/json"}, body: "{}"});
+    clearTimeout(dtimer);
     const k = await r.json().catch(() => ({}));
     if (!r.ok) return bad(k.error || "ثبت نشد");
   } catch (err) { return bad("ارتباط قطع شد؛ دوباره امتحان کن."); }
   for (let i = 0; i < 3600; i++) {                 // the bot's own upload to Telegram: a few seconds, or minutes for a big file
     await new Promise(r => setTimeout(r, i < 10 ? 1200 : 2500));
+    if (u.stop || VUP !== u) { VUP = null; const xt = vupTarget(); if (xt) vupPaint2(xt); return; }
     let k;
-    try { k = await (await fetch(`/api/up/${j.key}`, {cache: "no-store"})).json(); } catch (_) { continue; }
+    const pctl = new AbortController();
+    const ptimer = setTimeout(() => { try { pctl.abort(); } catch (_) {} }, 25000);
+    try { k = await (await fetch(`/api/up/${j.key}`, {cache: "no-store", signal: pctl.signal})).json(); } catch (_) { clearTimeout(ptimer); continue; }
+    clearTimeout(ptimer);
     if (k.state === "done") { VUPS = null; u.st = "done"; u.tg = k.tg; u.v = k.v; buzz && buzz(); vupPaint(); load(true); return; }
     if (k.state === "error") return bad(k.err || "گذاشتن در گروه نشد.");
     if (k.pct !== u.pct) { u.pct = k.pct; vupProg(); }
@@ -1746,7 +1779,7 @@ document.addEventListener("click", async ev => {
   else if (act === "rev") { const x = (D.revisions || [])[+a.dataset.i]; if (x) x.kind === "video" ? openVideoRev(x) : openStudio(x, x.code); }
   else if (act === "vup-open") { const x = VUP_LIST[+a.dataset.i]; if (x) openVupSheet(x); }
   else if (act === "vup" || act === "vup-again") { const x = vupTarget(); if (x) vupPick(x); }
-  else if (act === "vup-stop") { if (VUP) VUP.stop = true; }
+  else if (act === "vup-stop") { vupStop(); }
   else if (act === "vup-clear") { VUP = null; const x = vupTarget(); if (x) vupPaint2(x); }
   else if (act === "vjump") { const vd = $("#vd"); if (vd) { vd.currentTime = +a.dataset.t; vd.play().catch(() => {}); } }
   else if (act === "all-late") { showAllLate = true; render(); }
