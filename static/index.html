@@ -1299,6 +1299,7 @@ body{background:transparent}
 <div class="undo" id="undo"></div>
 
 <script src="/static/core.js?v=1"></script>
+<script src="/static/ctx.js?v=1"></script>
 <script>
 /* zoom stays locked: iOS ignores the viewport's user-scalable, so the pinch is stopped here */
 addEventListener("gesturestart", e => e.preventDefault());
@@ -3760,17 +3761,33 @@ async function markAllDone(list){
       return api(`/api/projects/${pid}/months/${month}/done`,{method:"POST",body:JSON.stringify({keys,done:false})})}));
     renderView()});
 }
-/* touch: swipe a row to the left to reveal «فردا» / «جابه‌جا…» */
+/* touch: swipe a row left to reveal «فردا» / «جابه‌جا…», right to tick it done (or back) */
 function bindSwipe(root){
   if(!root||root._sw) return; root._sw=1;
   let x0=null,y0=0,row=null;
-  root.addEventListener("touchstart",e=>{row=e.target.closest(".ev");if(!row||row.classList.contains("done"))return row=null;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  root.addEventListener("touchstart",e=>{row=e.target.closest(".ev");if(!row)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
   root.addEventListener("touchend",e=>{if(!row||x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=Math.abs(e.changedTouches[0].clientY-y0);
-    if(dy<40){if(dx<-45){document.querySelectorAll(".ev.swiped").forEach(r=>r!==row&&r.classList.remove("swiped"));row.classList.add("swiped");row._swAt=Date.now()}
-      else if(dx>45)row.classList.remove("swiped")}
-    x0=null},{passive:true});
-  root.addEventListener("click",e=>{const r=e.target.closest(".ev.swiped");if(r&&!e.target.closest(".qa")&&Date.now()-(r._swAt||0)<400){e.stopPropagation();e.preventDefault()}},true);
+    if(dy<40){if(dx<-45&&!row.classList.contains("done")){document.querySelectorAll(".ev.swiped").forEach(r=>r!==row&&r.classList.remove("swiped"));row.classList.add("swiped");row._swAt=Date.now()}
+      else if(dx>60){if(row.classList.contains("swiped"))row.classList.remove("swiped");else{const k=(row.dataset.k||"").split("|");row._swAt=Date.now();if(k.length===3&&k[2]&&findEv(k[0],k[1],k[2]))toggleDone(null,k[0],k[1],k[2])}}}
+    x0=null;row=null},{passive:true});
+  root.addEventListener("click",e=>{const r=e.target.closest(".ev");if(r&&!e.target.closest(".qa")&&Date.now()-(r._swAt||0)<400){e.stopPropagation();e.preventDefault()}},true);
 }
+/* the row's own menu: right-click on desktop, long-press on the phone (swipe stays in bindSwipe) */
+(function(){
+  if(typeof CTX==="undefined")return;
+  const keyOf=el=>{const k=(el.dataset.k||"").split("|");return k.length===3&&k[2]?k:null;};
+  CTX.attach(document,".ev",{swipe:false,
+    title:el=>{const k=keyOf(el),e=k&&findEv(k[0],k[1],k[2]);return e?shortT(e.title):"";},
+    items:el=>{const k=keyOf(el),e=k&&findEv(k[0],k[1],k[2]);if(!e)return[];
+      return [e.done?{id:"undo",ic:"\u21A9",t:"برگرداندن"}:{id:"done",ic:"\u2713",t:"انجام شد"},
+        {id:"tom",ic:"\uD83D\uDCC5",t:"فردا"},{id:"move",ic:"\uD83D\uDD00",t:"جابه‌جا…"}];},
+    onPick:(el,id)=>{const k=keyOf(el);if(!k)return;
+      if(id==="done")toggleDone(null,k[0],k[1],k[2],true);
+      else if(id==="undo")toggleDone(null,k[0],k[1],k[2],false);
+      else if(id==="tom")quickTomorrow(k[0],k[1],k[2],null);
+      else if(id==="move")taskSheet(k[0],k[1],k[2]);}
+  });
+})();
 function shiftBody(key,d){return JSON.stringify({key,date:isoJ(d)})}
 async function quickTomorrow(pid,month,key,btn){
   const e=findEv(pid,month,key);if(!e)return;

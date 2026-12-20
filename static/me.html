@@ -541,6 +541,7 @@ body{background:transparent}
 <div class="toast" id="toast"></div>
 <button class="cfab" id="cfab" hidden aria-label="پیام‌ها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/></svg><i id="cfabN"></i><span class="cfab-tip" id="cfabTip">پیام‌ها اینجاست</span></button>
 <script src="/static/core.js?v=1"></script>
+<script src="/static/ctx.js?v=1"></script>
 <script>
 "use strict";
 const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1563,26 +1564,40 @@ function taskForm(e, pre) {
   };
 }
 
-let HOLD = null, HELD = false;
-const holdOff = () => { if (HOLD) { clearTimeout(HOLD.t); HOLD.r.classList.remove("press"); HOLD = null; } };
-document.addEventListener("pointerdown", ev => {
-  HELD = false; holdOff();
-  const r = ev.target.closest && ev.target.closest(".trow");
-  if (!r || ev.target.closest(".chk") || ev.pointerType === "mouse") return;
-  r.classList.add("press");
-  HOLD = {r, x: ev.clientX, y: ev.clientY, t: setTimeout(() => {
-    const e = tfind(r.dataset.k); holdOff(); if (!e) return;
-    HELD = true; buzz(); moveSheet(e); setTimeout(() => { HELD = false; }, 900);
-  }, 480)};
-}, {passive: true});
-document.addEventListener("pointermove", ev => { if (HOLD && Math.hypot(ev.clientX - HOLD.x, ev.clientY - HOLD.y) > 9) holdOff(); }, {passive: true});
-["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, holdOff, {passive: true}));
-addEventListener("scroll", holdOff, {passive: true});
-document.addEventListener("contextmenu", ev => {
-  const r = ev.target.closest && ev.target.closest(".trow"); if (!r) return;
-  ev.preventDefault(); if (HELD) return;
-  const e = tfind(r.dataset.k); if (e) moveSheet(e);
-});
+let HELD = false;
+/* the row's own menu: right-click on desktop, long-press on the phone.
+   Swipe right ticks the task; swipe left opens this same menu. */
+(function () {
+  if (typeof CTX === "undefined") return;
+  const touchHeld = () => { HELD = true; setTimeout(() => { HELD = false; }, 900); };
+  CTX.attach(document, ".trow", {
+    except: ".chk",
+    title: el => { const e = tfind(el.dataset.k); return e ? e.label : ""; },
+    items: el => {
+      const e = tfind(el.dataset.k); if (!e) return [];
+      const out = [e.done ? {id: "undo", ic: "\u21A9", t: "برگرداندن"} : {id: "done", ic: "\u2713", t: "انجام شد"},
+        {id: "note", ic: "\uD83D\uDCAC", t: "یادداشت"}, {id: "move", ic: "\uD83D\uDCC5", t: "جابه‌جا"}];
+      if (e.pid === IN) out.push({id: "edit", ic: "\u2710\uFE0F", t: "ویرایش"}, {id: "del", ic: "\uD83D\uDDD1\uFE0F", t: "حذف", red: 1});
+      return out;
+    },
+    onOpen: (el, via) => { if (via !== "menu") touchHeld(); },
+    primary: el => { const e = tfind(el.dataset.k); if (!e) return false; supTick(e, !e.done); return true; },
+    onPick: async (el, id) => {
+      const e = tfind(el.dataset.k); if (!e) return;
+      if (id === "done") supTick(e, true);
+      else if (id === "undo") supTick(e, false);
+      else if (id === "note") supSheet(e);
+      else if (id === "move") moveSheet(e);
+      else if (id === "edit") taskForm(e);
+      else if (id === "del") {
+        try { const r = await api("/sup/task", {delete: true, id: e.key}); T = r; render();
+          toast(`«${e.label}» حذف شد`, "برگرداندن", () => supCall("/sup/task", {restore: r.undo}, "برگشت")); }
+        catch (err) { toast(err.message); }
+      }
+    }
+  });
+})();
+
 let DRAGK = null;
 const dropOff = () => document.querySelectorAll(".dropon").forEach(x => x.classList.remove("dropon"));
 document.addEventListener("dragstart", ev => { const r = ev.target.closest && ev.target.closest(".trow"); if (!r) return;

@@ -381,6 +381,7 @@ body{background:transparent}
 <div class="toast" id="toast"></div>
 <script src="/static/voice.js?v=33"></script>
 <script src="/static/core.js?v=1"></script>
+<script src="/static/ctx.js?v=1"></script>
 <script>
 "use strict";
 
@@ -963,6 +964,24 @@ function chatLazy() {
   js("/static/chat.js?v=38", chatStart);
 }
 chatLazy();
+
+/* the rows' own menu: right-click on desktop, long-press on the phone; swipe right opens the row */
+(function () {
+  if (typeof CTX === "undefined") return;
+  const Tof = (el, sel) => { const b = el.querySelector(sel); return b ? b.textContent.trim() : ""; };
+  CTX.attach(document, ".qd-r[data-i]", {
+    title: el => Tof(el, ".tx b"),
+    items: () => [{id: "open", ic: "\uD83D\uDC41", t: "دیدن"}],
+    primary: el => { el.click(); return true; },
+    onPick: el => el.click()
+  });
+  CTX.attach(document, '.row.tap[data-act="content"]', {
+    title: el => Tof(el, ".ttl"),
+    items: () => [{id: "open", ic: "\uD83D\uDC41", t: "باز کردن"}],
+    primary: el => { el.click(); return true; },
+    onPick: el => el.click()
+  });
+})();
 </script>
 <button class="cfab" id="cfab" hidden aria-label="پیام‌ها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/></svg><i id="cfabN"></i><span class="cfab-tip">گفتگو با پشتیبانی</span></button>
 </body>

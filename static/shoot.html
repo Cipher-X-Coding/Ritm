@@ -144,6 +144,7 @@ body{background:transparent}
 <div class="toast" id="toast"></div>
 <script src="/static/voice.js?v=33"></script>
 <script src="/static/core.js?v=1"></script>
+<script src="/static/ctx.js?v=1"></script>
 <script>
 "use strict";
 /* zoom stays locked: iOS ignores the viewport's user-scalable, so the pinch is stopped here */
@@ -332,6 +333,42 @@ wake();
    It never repaints under the fingers: while a sheet is open or something is being typed it waits. */
 liveStart(() => false, () => refresh(true));
 setInterval(() => document.visibilityState === "visible" && refresh(true), 60000);
+
+/* the rows' own menu: right-click on desktop, long-press on the phone.
+   On the list, swipe right ticks it shot; in the reader, swipe still turns the page. */
+(function () {
+  if (typeof CTX === "undefined") return;
+  const Iof = el => { const b = el.querySelector("[data-open]"); return b ? +b.dataset.open : -1; };
+  const Tof = i => { const it = D && D.items[i]; return it ? (it.title || "محتوای " + fa(it.code || it.n || "")) : ""; };
+  CTX.attach(document, ".list .card", {
+    title: el => Tof(Iof(el)),
+    items: el => { const i = Iof(el); if (i < 0 || !D || !D.items[i]) return [];
+      const shot = !!D.items[i].shot;
+      return [{id: "open", ic: "\uD83C\uDFAC", t: "باز کردن"},
+        shot ? {id: "back", ic: "\u21A9", t: "برگرداندن"} : {id: "shot", ic: "\u2713", t: "ضبط شد"}]; },
+    primary: el => { const i = Iof(el); if (i < 0) return false; mark(i, !D.items[i].shot); return true; },
+    onPick: (el, id) => { const i = Iof(el); if (i < 0) return;
+      if (id === "open") openAt(i);
+      else if (id === "shot") mark(i, true);
+      else if (id === "back") mark(i, false); }
+  });
+  CTX.attach(document, ".rd-h", {swipe: false,
+    title: () => Tof(cur),
+    items: () => {
+      if (!D || cur < 0 || !D.items[cur]) return [];
+      const shot = !!D.items[cur].shot, last = D.items.length - 1;
+      return [shot ? {id: "back", ic: "\u21A9", t: "برگرداندن"} : {id: "shot", ic: "\u2713", t: "ضبط شد"},
+        {id: "prev", ic: "\u203A", t: "قبلی", dis: cur <= 0 ? 1 : 0},
+        {id: "next", ic: "\u2039", t: "بعدی", dis: cur >= last ? 1 : 0},
+        {id: "close", ic: "\u2715", t: "بستن"}];
+    },
+    onPick: (el, id) => {
+      const q = s => document.querySelector('.rd-foot [data-act="' + s + '"], .rd-top [data-act="' + s + '"]');
+      const b = (id === "shot" || id === "back") ? q("done") : q(id);
+      if (b && !b.disabled) b.click();
+    }
+  });
+})();
 </script>
 </body>
 </html>
