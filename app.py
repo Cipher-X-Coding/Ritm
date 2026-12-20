@@ -2940,6 +2940,27 @@ def set_edit_topic(pid, thread, topic_name, chat_id=None):
         return p
 
 
+def set_arch_topic(mid, chat_id, thread, topic_name):
+    """One editor's archive topic. Every upload of theirs also lands here (None clears it)."""
+    with _lock:
+        db = load()
+        mem = _member(db, mid)
+        if not mem:
+            return None
+        if thread:
+            mem["edit_group"] = {"chat": int(chat_id) if re.fullmatch(r"-?\d+", str(chat_id)) else chat_id,
+                                 "thread": int(thread), "topic": topic_name or f"تاپیک #{thread}"}
+        else:
+            mem.pop("edit_group", None)
+        save(db)
+        return mem
+
+
+def _arch_of(mem):
+    g = (mem or {}).get("edit_group") or {}
+    return g if g.get("chat") and g.get("thread") else None
+
+
 def _edit_topic_reply(p):
     return T("setup.edits_set", project=p["name"])
 
@@ -3079,6 +3100,35 @@ def handle_update(cfg, u):
         rows = [[(("✓ " if p["telegram"].get("edit_thread") == thread else "") + p["name"], f"et|{p['id']}")] for p in linked[:12]]
         reply(T("setup.edits_pick"), tg.buttons(rows))
         return
+    if name == "archive":
+        db = load()
+        if not _is_mgr_user(db, msg.get("from")):
+            reply(T("setup.arch_admin"))
+            return
+        if not thread:
+            reply(T("setup.arch_thread"))
+            return
+        if arg.lower() in ("off", "خاموش"):
+            gone = []
+            with _lock:
+                db = load()
+                for m in db["settings"].get("team") or []:
+                    g = m.get("edit_group") or {}
+                    if str(g.get("chat")) == str(chat["id"]) and g.get("thread") == thread:
+                        m.pop("edit_group", None)
+                        gone.append(m["name"])
+                save(db)
+            reply(T("setup.arch_off", names="، ".join(gone)) if gone else T("setup.arch_off_none"))
+            return
+        eds = [m for m in (db["settings"].get("team") or []) if _can_vup(m)]
+        if not eds:
+            reply(T("setup.arch_nomem"))
+            return
+        rows = [[(("" if not ((m.get("edit_group") or {}).get("thread") == thread and
+                              str((m.get("edit_group") or {}).get("chat")) == str(chat["id"])) else "✓ ") + m["name"],
+                   f"ea|{m['id']}")] for m in eds[:12]]
+        reply(T("setup.arch_pick"), tg.buttons(rows))
+        return
     if name in ("link", "unlink"):
         if not tg.is_admin(cfg, chat["id"], (msg.get("from") or {}).get("id")):
             reply(T("setup.admin_only"))
@@ -3149,6 +3199,21 @@ def handle_callback(cfg, cb):
         tg.answer_callback(cfg, cb["id"], T("pop.saved") if p else T("pop.not_linked"))
         if p:
             tg.call(cfg, "editMessageText", {"chat_id": chat["id"], "message_id": msg.get("message_id"), "text": _edit_topic_reply(p)}, timeout=15)
+            _ephemeral(cfg, chat["id"], msg.get("message_id"))
+        return
+    if parts[0] == "ea" and len(parts) == 2:
+        db = load()
+        if not _is_mgr_user(db, cb.get("from")):
+            tg.answer_callback(cfg, cb["id"], T("pop.admins"), alert=True)
+            return
+        if not thread:
+            tg.answer_callback(cfg, cb["id"])
+            return
+        mem = set_arch_topic(parts[1], chat["id"], thread, tg.topic_name(st, chat["id"], thread))
+        tg.answer_callback(cfg, cb["id"], T("pop.saved") if mem else T("pop.not_linked"))
+        if mem:
+            tg.call(cfg, "editMessageText", {"chat_id": chat["id"], "message_id": msg.get("message_id"),
+                                             "text": T("setup.arch_set", name=mem["name"])}, timeout=15)
             _ephemeral(cfg, chat["id"], msg.get("message_id"))
         return
     if parts[0] == "lk" and len(parts) == 2:
@@ -3438,6 +3503,7 @@ def _me_payload(db, mem, days_ahead=7, all_done=True):
     hi = fmt(today + timedelta(days=days_ahead))
     out = []
     can_up = _can_vup(mem)
+    arch_up = bool(_arch_of(mem))
     proj = {}                                       # per project: this person's tasks in its live months → the progress bars
     win_lo, win_hi = fmt(today - timedelta(days=40)), fmt(today + timedelta(days=40))
     for e in agenda.all_events(db):
@@ -3496,7 +3562,7 @@ def _me_payload(db, mem, days_ahead=7, all_done=True):
             if vv:
                 out[-1]["video"] = vv
             if can_up and re.match(r"(edit|send)\.", str(e["key"])) and m:
-                out[-1]["vup"] = "ok" if (p.get("telegram") or {}).get("chat_id") else "nolink"
+                out[-1]["vup"] = "ok" if (p.get("telegram") or {}).get("chat_id") or arch_up else "nolink"
     reps = [r for r in db["settings"].get("reports") or [] if r.get("mid") == mem["id"]][:14]
     mname = _mgr_name(db)
     for x in out:
@@ -6603,7 +6669,7 @@ def upload_info(key):
                     "have": os.path.getsize(part) if os.path.exists(part) else 0, "chunk": 4 * 1024 * 1024,
                     "max": UPLOAD_MAX, "tg": tg_msg_link((v or {}).get("cur")) if u.get("kind") != "new" else
                     tg_msg_link({"chat": u.get("chat"), "msg": u.get("msg")}),
-                    "kind": u.get("kind") or "", "err": u.get("err") or "", "pct": u.get("pct") or 0})
+                    "kind": u.get("kind") or "", "err": u.get("err") or "", "pct": u.get("pct") or 0, "arch_err": u.get("arch_err") or ""})
 
 
 @app.put("/api/up/<key>/chunk")
@@ -6663,14 +6729,18 @@ def _vup_new(db, pid, month, code, who, mid=""):
         raise PlanError("این محتوا در برنامه پیدا نشد.")
     v = (m.get("videos") or {}).get(code) or {}
     st = db["settings"]
-    if not (p.get("telegram") or {}).get("chat_id"):
-        raise PlanError("این پروژه هنوز به گروه تلگرام کارفرما وصل نیست؛ به مدیر بگو وصلش کنه.")
+    mem = next((x for x in st.get("team") or [] if x.get("id") == mid), None)
+    arch = _arch_of(mem)
+    if not (p.get("telegram") or {}).get("chat_id") and not arch:
+        raise PlanError("این پروژه هنوز به گروه تلگرام کارفرما وصل نیست؛ به مدیر بگو وصلش کنه." if not mid else
+                        "نه گروه کارفرما وصل است نه گروه آرشیو شما؛ به مدیر بگو یکیش رو وصل کنه.")
     if not tg.config(st)["token"]:
         raise PlanError("ربات تلگرام هنوز تنظیم نشده.")
     key = uuid.uuid4().hex[:10] + uuid.uuid4().hex[:14]
     with _tg_lock:
         ups = {k: u for k, u in (INBOX_STATE.get("uploads") or {}).items() if u.get("exp", 0) > time.time()}
         ups[key] = {"kind": "new", "pid": pid, "month": month, "code": code, "by": who, "mid": mid, "st": "wait",
+                    "arch": {"chat": arch["chat"], "thread": arch["thread"]} if arch else None,
                     "exp": time.time() + 2 * 86400}
         INBOX_STATE["uploads"] = ups
         _save_tg_state()
@@ -6722,8 +6792,10 @@ def _vup_send(cfg, st, chat, thread, default_thread, path, f, cap, kb, u):
     """sendVideo (≤ 50 MB) or the MTProto login (bigger). Tries: in reply → plain in the topic → the main topic.
     -> (message, thread used)."""
     def bot(th, rt):
-        params = {"chat_id": chat, "message_thread_id": th, "caption": cap, "reply_markup": json.dumps(kb, ensure_ascii=False),
+        params = {"chat_id": chat, "message_thread_id": th, "caption": cap,
                   "supports_streaming": "true", "width": f["w"] or None, "height": f["h"] or None, "duration": f["dur"] or None}
+        if kb is not None:
+            params["reply_markup"] = json.dumps(kb, ensure_ascii=False)
         if rt:
             params["reply_parameters"] = json.dumps({"message_id": rt, "allow_sending_without_reply": True})
         with open(path, "rb") as fh:
@@ -6734,6 +6806,8 @@ def _vup_send(cfg, st, chat, thread, default_thread, path, f, cap, kb, u):
         def prog(done, total):
             u["pct"] = int(done * 100 / total) if total else 0
         mid = tgvideo.mt_send_video(st, chat, path, cap, f["w"], f["h"], f["dur"], reply_to=rt or th, progress=prog)
+        if kb is None:
+            return {"message_id": mid}
         try:                                        # the buttons (and the Bot API's own file id) come with this edit
             return tg.call(cfg, "editMessageCaption", {"chat_id": chat, "message_id": mid, "caption": cap, "reply_markup": kb},
                            timeout=30)
@@ -6755,6 +6829,28 @@ def _vup_send(cfg, st, chat, thread, default_thread, path, f, cap, kb, u):
             if not _topicish(e):
                 break
     raise err
+
+
+def _arch_cap(p, cap):
+    """The archive spans projects, so it names its project; the card text stays the client's."""
+    name = re.sub(r"\s*\(.*?\)\s*", " ", p["name"]).strip()
+    return f"{name}\n{cap}"
+
+
+def _arch_send(cfg, st, p, path, f, cap, arch, chat, cres, u):
+    """The uploader's archive copy: the client post's file_id when there is one (no second upload),
+    else a full send. -> (r, used), shaped like _vup_send."""
+    text = _arch_cap(p, cap)
+    achat, ath = arch["chat"], arch.get("thread") or None
+    af = {**f, "rt": None}
+    if cres:
+        nv0 = cres.get("video") or cres.get("document") or {}
+        if nv0.get("file_id"):
+            nf = _video_repost(cfg, achat, ath, {**af, "fid": nv0["file_id"], "chat": chat, "msg": cres["message_id"]},
+                               text, None, delete=False)
+            if nf:
+                return {"message_id": nf["msg"], "video": {"file_id": nf.get("fid")}}, ath
+    return _vup_send(cfg, st, achat, ath, ath, path, af, text, None, u)
 
 
 def _vup_post(key):
@@ -6783,8 +6879,9 @@ def _vup_post(key):
             return fail("این محتوا دیگه در برنامه نیست.")
         link = p.get("telegram") or {}
         chat = link.get("chat_id")
-        if not chat:
-            return fail("این پروژه به گروه تلگرام کارفرما وصل نیست؛ به مدیر بگو وصلش کنه.")
+        arch = u.get("arch") or None
+        if not chat and not arch:
+            return fail("نه گروه کارفرما وصل است نه گروه آرشیو؛ به مدیر بگو یکیش رو وصل کنه.")
         v0 = (m.get("videos") or {}).get(code) or {}
         meta = vmeta.info(path)
         ext = os.path.splitext(path)[1]
@@ -6794,7 +6891,6 @@ def _vup_post(key):
              "as": "video", "w": meta["w"], "h": meta["h"], "dur": meta["dur"], "thread": thread, "by": u["by"], "by_id": None,
              "at": now, "note": "", "rt": _reply_anchor(v0, chat), "via": "ritm"}
         cap, kb = _vcard(st, db, p, m, code, {"v": v0.get("v", 0) + 1, "state": "sent", "cur": f}, f)
-        r, used = _vup_send(cfg, st, chat, thread, link.get("thread_id") or None, path, f, cap, kb, u)
     except tgvideo.VideoError as e:
         return fail(str(e))
     except tg.TgError as e:
@@ -6802,8 +6898,29 @@ def _vup_post(key):
     except Exception as e:  # noqa: BLE001
         print("vup:", type(e).__name__, e)
         return fail("گذاشتن در گروه نشد؛ دوباره امتحان کن.")
+    cres = ares = None
+    errs = []
+    if chat:
+        try:
+            cres, cused = _vup_send(cfg, st, chat, thread, link.get("thread_id") or None, path, f, cap, kb, u)
+        except Exception as e:  # noqa: BLE001 — one target failing must not take the other with it
+            print("vup client:", type(e).__name__, e)
+            errs.append(f"کارفرما: {e}")
+    if arch:
+        try:
+            ares = _arch_send(cfg, st, p, path, f, cap, arch, chat, cres, u)
+        except Exception as e:  # noqa: BLE001 — one target failing must not take the other with it
+            print("vup arch:", type(e).__name__, e)
+            errs.append(f"آرشیو: {e}")
+    if not cres and not ares:
+        return fail("؛ ".join(errs) or "گذاشتن در گروه نشد؛ دوباره امتحان کن.")
+    if errs:
+        with _tg_lock:
+            u["arch_err"] = "؛ ".join(errs)
+            _save_tg_state()
+    (r, used), here = (cres, cused) if cres else ares, chat if cres else arch["chat"]
     nv = r.get("video") or r.get("document") or {}
-    cid = int(chat) if re.fullmatch(r"-?\d+", str(chat)) else chat
+    cid = int(here) if re.fullmatch(r"-?\d+", str(here)) else here
     f.update(chat=cid, msg=r["message_id"], thread=used, post=True, local=u["file"], lsize=u["size"], lat=now)
     if nv.get("file_id"):
         f["fid"] = nv["file_id"]
@@ -6814,7 +6931,8 @@ def _vup_post(key):
         alt = tgvideo.pick_quality(nv.get("qualities"))
         if alt:
             f["alt"] = alt
-    f["card"] = {"msg": f["msg"], "cap": True}
+    if cres:
+        f["card"] = {"msg": f["msg"], "cap": True}
     with _tg_lock:
         vids = {k: x for k, x in (INBOX_STATE.get("vids") or {}).items() if x.get("exp", 0) > time.time()}
         vids[f"{cid}:{f['msg']}"] = {**f, "pids": [u["pid"]], "exp": time.time() + 14 * 86400}
@@ -6822,7 +6940,10 @@ def _vup_post(key):
         _save_tg_state()
     rr = video_register(u["pid"], u["month"], code, f, u["by"])
     if not rr:
-        tg.delete_message(cfg, cid, f["msg"])
+        if cres:
+            tg.delete_message(cfg, cid, f["msg"])
+        if ares:
+            tg.delete_message(cfg, arch["chat"], ares[0]["message_id"])
         return fail("این محتوا دیگه در برنامه نیست.")
     p, m, v = rr
     db = load()
@@ -6831,7 +6952,8 @@ def _vup_post(key):
     push_client(p, "vid", T("push.vid_next_t" if v.get("v", 1) > 1 else "push.vid_t"),
                 T("push.vid_b", label=name).translate(FA), tag=f"vid{code}", open_=f"{m['month']}:{code}")
     try:
-        video_card_refresh(p["id"], m["month"], code, cur=False, old=True)
+        if cres:
+            video_card_refresh(p["id"], m["month"], code, cur=False, old=True)
     except Exception as e:  # noqa: BLE001 — the post is already there; an old card not updating is not a failure
         print("vup cards:", e)
     with _tg_lock:
@@ -6887,7 +7009,7 @@ def _vups_payload(db, mem):
         if months:
             out.append({"pid": pid, "name": p["name"], "group": p.get("group") or "",
                         "chat": bool((p.get("telegram") or {}).get("chat_id")), "months": months})
-    return {"projects": sorted(out, key=lambda g: g["name"])}
+    return {"projects": sorted(out, key=lambda g: g["name"]), "arch": bool(_arch_of(mem))}
 
 
 @app.get("/api/me/<token>/vups")
@@ -8058,7 +8180,7 @@ def _video_revisions_for(db, mem):
                                     "code": code, "n": engine.cnum(code), "title": (m.get("titles") or {}).get(code, ""), "team": team,
                                     "note": x.get("note", ""), "t": x.get("t"), "by": "تیم" if team else x.get("by", ""), "at": x.get("at", ""),
                                     "voice": x.get("voice"), "video": view,
-                                    "vup": ("ok" if (p.get("telegram") or {}).get("chat_id") else "nolink") if _can_vup(mem) else None})
+                                    "vup": ("ok" if (p.get("telegram") or {}).get("chat_id") or _arch_of(mem) else "nolink") if _can_vup(mem) else None})
     out.sort(key=lambda x: x["at"])
     return out
 
