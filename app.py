@@ -3493,8 +3493,7 @@ def _me_payload(db, mem, days_ahead=7, all_done=True):
                              f"/api/me/{mem['me_token']}/video/{e['pid']}/{e['month']}/{e['code']}")
             if vv:
                 out[-1]["video"] = vv
-            if can_up and re.match(r"(edit|send)\.", str(e["key"])) and m and \
-                    (((m.get("videos") or {}).get(e["code"]) or {}).get("state") != "approved"):
+            if can_up and re.match(r"(edit|send)\.", str(e["key"])) and m:
                 out[-1]["vup"] = "ok" if (p.get("telegram") or {}).get("chat_id") else "nolink"
     reps = [r for r in db["settings"].get("reports") or [] if r.get("mid") == mem["id"]][:14]
     mname = _mgr_name(db)
@@ -3506,7 +3505,7 @@ def _me_payload(db, mem, days_ahead=7, all_done=True):
     projects = sorted(proj.values(), key=lambda g: (g["pid"] == agenda.IN_PID, -g["late"], g["next"] or "9", g["name"]))
     return {"member": {"id": mem["id"], "name": mem["name"], "roles": mem.get("roles") or [], "title": _clean_title(mem.get("chat_title")),
                        "photo": to_int(mem.get("photo"), 0), "since": mem.get("since") or "", "boss": _is_boss(db, mem)},
-            "support": _is_sup(mem) or _is_boss(db, mem), "projects": projects, "since": since,
+            "support": _is_sup(mem) or _is_boss(db, mem), "projects": projects, "since": since, "can_vup": can_up,
             "days": [{"d": fmt(today + timedelta(days=i)), "wd": engine.wd(today + timedelta(days=i)), "nice": agenda.nice(today + timedelta(days=i)),
                       "fri": engine.is_friday(today + timedelta(days=i))} for i in range(0, 62)],
             "revisions": _scn_revisions_for(db, mem) + _video_revisions_for(db, mem), "today": ts, "today_label": f"{engine.wd(today)} {agenda.nice(today)}", "events": out, "reports": reps,
@@ -6579,8 +6578,6 @@ def _vup_new(db, pid, month, code, who, mid=""):
     if not p or not m or not any(e["kind"] == "publish" and e["code"] == code for e in agenda.month_events(db, p, m)):
         raise PlanError("این محتوا در برنامه پیدا نشد.")
     v = (m.get("videos") or {}).get(code) or {}
-    if v.get("state") == "approved":
-        raise PlanError("ویدیوی این محتوا رو کارفرما تأیید کرده.")
     st = db["settings"]
     if not (p.get("telegram") or {}).get("chat_id"):
         raise PlanError("این پروژه هنوز به گروه تلگرام کارفرما وصل نیست؛ به مدیر بگو وصلش کنه.")
@@ -6705,8 +6702,6 @@ def _vup_post(key):
         if not chat:
             return fail("این پروژه به گروه تلگرام کارفرما وصل نیست؛ به مدیر بگو وصلش کنه.")
         v0 = (m.get("videos") or {}).get(code) or {}
-        if v0.get("state") == "approved":
-            return fail("ویدیوی این محتوا در همین فاصله تأیید شد.")
         meta = vmeta.info(path)
         ext = os.path.splitext(path)[1]
         thread = _client_thread(p, "vid")
@@ -6758,6 +6753,65 @@ def _vup_post(key):
     with _tg_lock:
         u.update(st="done", chat=cid, msg=f["msg"], v=v.get("v", 1))
         _save_tg_state()
+
+
+def _month_live(m, evs, ts):
+    """Same «not over» as the client's page: last publish ahead, or a session still to come."""
+    s = m.get("summary") or {}
+    last_pub = (s.get("last_publish") or {}).get("date") or ""
+    if not last_pub:
+        pubs = [e["date"] for e in evs if e["kind"] == "publish"]
+        last_pub = max(pubs) if pubs else ""
+    if last_pub >= ts:
+        return True
+    return any(e["date"] >= ts for e in evs if e["kind"] in ("recording", "report", "meeting"))
+
+
+def _vups_payload(db, mem):
+    """«آپلود ادیت»: my projects (tasks in the live window) → live months → all publish contents."""
+    today = agenda.today()
+    ts = fmt(today)
+    since = _mem_since(db, mem, ts)
+    win_lo, win_hi = fmt(today - timedelta(days=40)), fmt(today + timedelta(days=40))
+    pids = set()
+    for e in agenda.all_events(db):
+        if e["pid"] == agenda.IN_PID or not _mine(mem, e):
+            continue
+        if win_lo <= e["date"] <= win_hi or (not e["done"] and since <= e["date"] < ts):
+            pids.add(e["pid"])
+    out = []
+    for pid in pids:
+        p = _proj(db, pid)
+        if not p:
+            continue
+        months = []
+        for m in p.get("months") or []:
+            evs = agenda.month_events(db, p, m)
+            if not _month_live(m, evs, ts):
+                continue
+            pubs = sorted((e for e in evs if e["kind"] == "publish" and e.get("code")), key=lambda e: e["date"])
+            if not pubs:
+                continue
+            vids = m.get("videos") or {}
+            months.append({"month": m["month"], "label": f"ماه {int(m['month'])}",
+                           "contents": [{"code": e["code"], "clabel": engine.clabel(e["code"]), "title": e.get("ctitle") or "",
+                                         "type": "اسلاید" if e["ctype"] == "اسلاید" else "ریل",
+                                         "date": e["date"], "wd": engine.wd(parse_jdate(e["date"])),
+                                         "nice": agenda.nice(parse_jdate(e["date"])),
+                                         "video": {"state": (vids.get(e["code"]) or {}).get("state") or "",
+                                                   "v": (vids.get(e["code"]) or {}).get("v", 0)}} for e in pubs]})
+        if months:
+            out.append({"pid": pid, "name": p["name"], "group": p.get("group") or "",
+                        "chat": bool((p.get("telegram") or {}).get("chat_id")), "months": months})
+    return {"projects": sorted(out, key=lambda g: g["name"])}
+
+
+@app.get("/api/me/<token>/vups")
+def member_vups(token):
+    db, mem = _me_auth(token)
+    if not _can_vup(mem):
+        raise PlanError("گذاشتن ویدیوی نهایی با ادیتوره.")
+    return jsonify(_vups_payload(db, mem))
 
 
 @app.post("/api/me/<token>/vup")
