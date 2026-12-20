@@ -639,8 +639,21 @@ function videoBox(v) {
 /* ---- «گذاشتن ویدیو»: upload in Ritm → the bot posts this very file (original quality) in the client's group */
 const VUP_SVG = `<svg viewBox="0 0 24 24"><path d="M12 16V4M6.5 9.5 12 4l5.5 5.5M5 20h14"/></svg>`;
 let VUP = null;                                   // the one upload in flight: {k, pid, month, code, st, have, total, name, msg, tg, pct}
+let VUPS = null, VUP_LIST = [];                     // «آپلود ادیت»: per-project listing, and the flat contents of the open project
 const vupKey = x => `${x.pid}|${x.month}|${x.code}`;
 const mb = n => fa((n / 1048576).toFixed(n < 104857600 ? 1 : 0));
+async function vupsLoad() {
+  try { VUPS = await api("/vups"); } catch (err) { VUPS = {error: err.message}; }
+  if ((PAGE() || "").startsWith("vup") && !$("#sheet").classList.contains("on")) render();
+}
+const VST_FA = {approved: "تأیید شده ✓", sent: "منتظر نظر کارفرما", changes: "اصلاحیه"};
+function openVupSheet(x) {
+  const vs = (x.video && x.video.state) || "";
+  openSheet(`<h4>محتوای ${fa(x.clabel)}</h4><div class="p">${esc(x.project)}، ${esc(x.mlabel)}${x.title ? ` · «${esc(x.title)}»` : ""} · ${esc(x.type)} ${esc(x.wd)} ${esc(fa(x.nice))}</div>
+    ${vs ? `<div class="p">${vs === "approved" ? `نسخه ${fa(x.video.v)} تأیید شده؛ این آپلود نسخه ${fa(x.video.v + 1)} می‌سازه.` : `نسخه ${fa(x.video.v)}: ${VST_FA[vs] || vs}؛ این آپلود نسخه تازه می‌سازه.`}</div>` : ""}
+    ${vupHTML(x)}`);
+  $("#sheet")._vupx = x;
+}
 function vupHTML(x) {
   if (RO || !x.vup || !x.code) return "";
   if (x.vup === "nolink") return `<div class="vup off"><b>گذاشتن ویدیوی نهایی</b>این پروژه هنوز به گروه تلگرام کارفرما وصل نیست؛ به مدیر بگو وصلش کنه.</div>`;
@@ -710,7 +723,7 @@ async function vupSend(x, file) {
     await new Promise(r => setTimeout(r, i < 10 ? 1200 : 2500));
     let k;
     try { k = await (await fetch(`/api/up/${j.key}`, {cache: "no-store"})).json(); } catch (_) { continue; }
-    if (k.state === "done") { u.st = "done"; u.tg = k.tg; u.v = k.v; buzz && buzz(); vupPaint(); load(true); return; }
+    if (k.state === "done") { VUPS = null; u.st = "done"; u.tg = k.tg; u.v = k.v; buzz && buzz(); vupPaint(); load(true); return; }
     if (k.state === "error") return bad(k.err || "گذاشتن در گروه نشد.");
     if (k.pct !== u.pct) { u.pct = k.pct; vupPaint(); }
   }
@@ -984,6 +997,28 @@ function pageHTML(p, X) {
     return head("تازه برای تو", n.length ? "کار تازه‌ای که بهت دادن یا جابه‌جا شد، یا پیام تازه توی «روند»" : "چیز تازه‌ای نیست ✓")
       + listCard(n, "چیز تازه‌ای نیست ✓");
   }
+  if (p === "vup") {
+    if (!VUPS) { vupsLoad(); return head("آپلود ادیت", "دارم پروژه‌هات رو میارم…") + `<div class="card calm">…</div>`; }
+    if (VUPS.error) return head("آپلود ادیت", "") + `<div class="card calm">${esc(VUPS.error)}</div>`;
+    const ps = VUPS.projects || [];
+    const n = ps.reduce((a, g) => a + g.months.reduce((x, m) => x + m.contents.length, 0), 0);
+    return head("آپلود ادیت", ps.length ? `${fa(ps.length)} پروژه، ${fa(n)} محتوا؛ انتخاب کن و ویدیوی نهایی رو بذار` : "فعلاً پروژه‌ای برای آپلود نیست")
+      + (ps.length ? ps.map(g => { const c = g.months.reduce((x, m) => x + m.contents.length, 0);
+          return `<button class="m41-sec m41-sh" data-act="pg" data-p="vup:${esc(g.pid)}"><span class="ic">📁</span><span class="tx"><b>${esc(g.name)}</b><small>${fa(g.months.length)} ماه زنده، ${fa(c)} محتوا${g.chat ? "" : " · گروه وصل نیست"}</small></span><span class="chev">‹</span></button>`; }).join("") : `<div class="card calm">فعلاً پروژه‌ای برای آپلود نیست.</div>`);
+  }
+  if (p.startsWith("vup:")) {
+    if (!VUPS) { vupsLoad(); return head("آپلود ادیت", "دارم محتواها رو میارم…") + `<div class="card calm">…</div>`; }
+    const g = (VUPS.projects || []).find(x => x.pid === p.slice(4));
+    if (VUPS.error || !g) return head("آپلود ادیت", "") + `<div class="card calm">${VUPS.error ? esc(VUPS.error) : "این پروژه دیگه کاری برای آپلود نداره."}</div>`;
+    VUP_LIST = [];
+    const rows = g.months.map(m => `<div class="m41-h2">${esc(fa(m.label))} <span class="n">${fa(m.contents.length)}</span></div>` + m.contents.map(c => {
+      const i = VUP_LIST.push({pid: g.pid, month: m.month, code: c.code, clabel: c.clabel, title: c.title, type: c.type, wd: c.wd, nice: c.nice,
+        project: g.name, mlabel: m.label, vup: g.chat ? "ok" : "nolink", video: {v: c.video.v, state: c.video.state}}) - 1;
+      const vs = c.video.state;
+      const tag = !vs ? `<span class="tag">بدون ویدیو</span>` : vs === "approved" ? `<span class="tag green">تأیید شده ✓</span>` : vs === "changes" ? `<span class="tag orange">اصلاحیه</span>` : `<span class="tag">نسخه ${fa(c.video.v)} رفت</span>`;
+      return `<button class="m41-sec m41-sh" data-act="vup-open" data-i="${i}"><span class="ic">🎬</span><span class="tx"><b>محتوای ${fa(c.clabel)}${c.title ? ` «${esc(c.title)}»` : ""}</b><small>${esc(c.type)} · ${esc(c.wd)} ${esc(fa(c.nice))}</small></span>${tag}<span class="chev">‹</span></button>`; }).join("")).join("");
+    return head(g.name, `${fa(g.months.length)} ماه زنده؛ روی هر محتوا بزن و ویدیوش رو بذار`) + rows;
+  }
   if (p === "today") {
     const t = X.today.slice().sort(sortEv);
     return head("کارهای امروز", t.length ? `${fa(X.todayOpen)} کار مونده، ${fa(t.length - X.todayOpen)} تا انجام شد` : "امروز کاری با تو نیست")
@@ -1053,6 +1088,7 @@ function render() {
     const nw = freshEv();                                   /* round 42: something new for you is visible from home */
     if (nw.length) h += tileHTML("new", "new", "✨", "تازه برای تو", nw.slice(0, 2).map(e => esc(e.label)).join("، ") + (nw.length > 2 ? "…" : ""), fa(nw.length));
     h += tileHTML("next", "next", "🗓", "روزهای بعد", next.length ? `${fa(next.length)} کار تا یه هفته دیگه، اولیش ${esc(next[0].rel)}` : "تا یه هفته دیگه کاری نیست", "");
+    if (D.can_vup) h += tileHTML("vup", "up", "📤", "آپلود ادیت", "انتخاب پروژه و گذاشتن ویدیوی نهایی", "");
     h += tileHTML("fl", "fls", "🔎", "فیلتر و جستجو", "انجام شده یا نه، پروژه، نوع کار…", "");
     h += `</div>`;
     const pjs = D.projects || [];
@@ -1668,6 +1704,7 @@ document.addEventListener("click", async ev => {
   if (act === "studio") { const e = se(); if (e) openStudio(e); }
   else if (act === "shoot") { const e = find(a.dataset.k); if (e) openShoot(e); }
   else if (act === "rev") { const x = (D.revisions || [])[+a.dataset.i]; if (x) x.kind === "video" ? openVideoRev(x) : openStudio(x, x.code); }
+  else if (act === "vup-open") { const x = VUP_LIST[+a.dataset.i]; if (x) openVupSheet(x); }
   else if (act === "vup" || act === "vup-again") { const x = vupTarget(); if (x) vupPick(x); }
   else if (act === "vup-stop") { if (VUP) VUP.stop = true; }
   else if (act === "vup-clear") { VUP = null; const x = vupTarget(); if (x) vupPaint2(x); }
