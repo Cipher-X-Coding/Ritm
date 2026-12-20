@@ -81,7 +81,7 @@ apt_get() { wait_for_apt; apt-get -o DPkg::Lock::Timeout=900 "$@"; }
 say "Preparing the system (1-3 minutes)"
 export DEBIAN_FRONTEND=noninteractive
 apt_get update -qq
-apt_get install -y -qq python3 curl ca-certificates gnupg >/dev/null
+apt_get install -y -qq python3 python3-pil curl ca-certificates gnupg >/dev/null
 # Caddy's own install notes list these too; they are not needed on Ubuntu and some images lack them, so never fatal
 apt_get install -y -qq debian-keyring debian-archive-keyring apt-transport-https >/dev/null 2>&1 || true
 . /etc/os-release 2>/dev/null || true

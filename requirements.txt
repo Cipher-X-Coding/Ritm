@@ -4,3 +4,7 @@ openpyxl
 waitress
 segno
 telethon
+pillow
+arabic-reshaper
+python-bidi==0.4.2  # newer needs a compiled ext; 0.4.2 is pure-python (vendored)
+six
