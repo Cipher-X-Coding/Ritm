@@ -17,13 +17,13 @@
 @font-face{font-family:"Vazirmatn";src:url("/static/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
 :root{
   --bg:#f2f6f3;--surface:#fff;--ink:#1d1d1f;--ink-2:#424245;--muted:#86868b;--line:rgba(0,0,0,.08);--line-2:rgba(0,0,0,.05);
-  --accent:#0b7a52;--green:#1d9a5b;--green-soft:rgba(29,154,91,.10);--orange:#c46a00;--orange-soft:rgba(232,140,20,.12);
+  --accent:#0b7a52;--red:#d70015;--green:#1d9a5b;--green-soft:rgba(29,154,91,.10);--orange:#c46a00;--orange-soft:rgba(232,140,20,.12);
   --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.06);
   --font:"Vazirmatn",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;
   --sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px);
 }
 @media (prefers-color-scheme:dark){:root{--bg:#000;--surface:#1c1c1e;--ink:#f5f5f7;--ink-2:#d1d1d6;--muted:#8e8e93;--line:rgba(255,255,255,.10);
-  --line-2:rgba(255,255,255,.06);--green:#30d158;--green-soft:rgba(48,209,88,.14);--orange:#ff9f0a;--orange-soft:rgba(255,159,10,.14);--shadow:0 1px 0 rgba(255,255,255,.04)}}
+  --line-2:rgba(255,255,255,.06);--red:#ff453a;--green:#30d158;--green-soft:rgba(48,209,88,.14);--orange:#ff9f0a;--orange-soft:rgba(255,159,10,.14);--shadow:0 1px 0 rgba(255,255,255,.04)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
 button,textarea,input{font:inherit;color:inherit}
@@ -288,6 +288,20 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .cmh{padding:8px 16px 4px;font-size:12px;font-weight:750;color:var(--muted);background:var(--line-2)}
 .cmh+.row::before{display:none}
 .cempty{padding:18px;color:var(--muted);font-size:14px;text-align:center}
+.cfab{position:fixed;left:16px;bottom:calc(var(--sab) + 18px);z-index:19;width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:grid;place-items:center;
+  box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 38%,transparent),0 2px 6px rgba(0,0,0,.12);cursor:pointer;transition:transform .2s,opacity .2s}
+.cfab[hidden]{display:none}
+.cfab:active{transform:scale(.92)}
+.cfab svg{width:26px;height:26px}
+.cfab i{position:absolute;top:-3px;right:-3px;min-width:22px;height:22px;border-radius:11px;background:var(--red);color:#fff;font-style:normal;font-size:12.5px;font-weight:700;display:grid;place-items:center;padding:0 6px;box-shadow:0 0 0 2.5px var(--bg)}
+.cfab i:empty{display:none}
+.cfab-tip{position:absolute;left:68px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;padding:6px 12px;border-radius:10px;pointer-events:none;display:none}
+.cfab-tip::before{content:"";position:absolute;left:-5px;top:50%;margin-top:-5px;border:5px solid transparent;border-left:0;border-right-color:var(--ink)}
+.cfab.tip .cfab-tip{display:block;animation:cfTip 2.4s ease-in-out infinite}
+@keyframes cfTip{50%{transform:translate(4px,-50%)}}
+body.sheeted .cfab,body.rc-open .cfab{opacity:0;pointer-events:none;transform:scale(.6)}
+body.has-cfab #app{padding-bottom:calc(var(--sab) + 96px)}
+@media (prefers-reduced-motion:reduce){.cfab.tip .cfab-tip{animation:none}}
 </style>
 </head>
 <body>
@@ -690,7 +704,8 @@ const OV = (() => {
 })();
 const SHX = `<button class="shx" data-x aria-label="بستن"><svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
 function openSheet(html) { const s = $("#sheet"); s.innerHTML = `<div class="shbar"><div class="handle"></div>${SHX}</div>` + html; s.classList.add("on"); $("#scrim").classList.add("on"); s.scrollTop = 0; OV.arm(); }
-OV.setup(() => $("#sheet").classList.contains("on"), () => closeSheet({pop: true}));
+OV.setup(() => $("#sheet").classList.contains("on") || !!(window.RitmChat && RitmChat.isOpen()),
+         () => { if (window.RitmChat && RitmChat.isOpen()) RitmChat.back(); else closeSheet({pop: true}); });
 function closeSheet(o) { if (window.RitmVoice) RitmVoice.cancelAll(); REC = null; if (!(o && o.pop)) OV.disarm(); document.querySelectorAll("#sheet video").forEach(v => { try { v.pause(); } catch (_) {} });
   $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); }
 
@@ -871,6 +886,26 @@ liveStart(cBusy, async () => {
     if (wasOff) toast("وصل شدین ✓");
   }
 });
+/* «پیام‌ها»: the client talks only with support — requests and follow-ups (the same chat engine as the team) */
+function chatStart() {
+  if (!TOKEN || !window.RitmChat) return;
+  const fab = $("#cfab"), n = $("#cfabN");
+  fab.hidden = false; document.body.classList.add("has-cfab");
+  try { if (!localStorage.getItem("c-seen-fab")) fab.classList.add("tip"); } catch (_) {}
+  fab.onclick = () => { fab.classList.remove("tip"); RitmChat.open(); };
+  document.addEventListener("ritmchat", e => document.body.classList.toggle("rc-open", e.detail.open));
+  RitmChat.init({base: `/api/c/${TOKEN}/chat`, sw: "/c/sw.js", swScope: "/c/", arm: () => OV.arm(), disarm: () => OV.disarm(),
+    onUnread: c => { n.textContent = c ? fa(c > 99 ? "99+" : c) : ""; fab.setAttribute("aria-label", c ? `پیام‌ها، ${fa(c)} پیام تازه` : "پیام‌ها"); }});
+}
+/* chat arrives after the first paint: ~150KB off the critical path */
+function chatLazy() {
+  if (window.RitmChat || chatLazy.on) return; chatLazy.on = 1;
+  const js = (s, ok) => { const e = document.createElement("script"); e.src = s; e.onload = ok;
+    e.onerror = () => { chatLazy.on = 0; addEventListener("online", chatLazy, {once: true}) }; document.head.appendChild(e) };
+  js("/static/chat.js?v=38", chatStart);
+}
+chatLazy();
 </script>
+<button class="cfab" id="cfab" hidden aria-label="پیام‌ها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/></svg><i id="cfabN"></i><span class="cfab-tip">گفتگو با پشتیبانی</span></button>
 </body>
 </html>

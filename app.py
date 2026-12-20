@@ -4556,6 +4556,10 @@ def _chat_people(db):
     team = st.get("team") or []
     out = [{"id": m["id"], "name": m["name"], "roles": (m.get("roles") or []) + (["مدیر"] if m.get("boss") else []),
             "title": _clean_title(m.get("chat_title")), "photo": to_int(m.get("photo"), 0), "boss": bool(m.get("boss"))} for m in team]
+    for p in db.get("projects") or []:
+        if p.get("client_token"):
+            out.append({"id": "c:" + p["id"], "name": p.get("name") or "پروژه", "roles": ["کارفرما"], "title": "کارفرما",
+                        "photo": 0, "boss": False})
     out.append({"id": "mgr", "name": _mgr_name(db), "roles": [CHAT_BOSS], "title": _clean_title(st.get("mgr_title")),
                 "photo": to_int(st.get("mgr_photo"), 0)})
     for p in out:
@@ -4595,6 +4599,8 @@ def _av_drop(uid):
 def chat_profile(token=None):
     """Everyone sets (or removes) their own photo. The page sends it already cut square and small."""
     uid, name, people, db = _chat_who(token)
+    if uid.startswith("c:"):
+        raise PlanError("پروفایل کارفرما عکس نداره.")
     if not CHAT._rate_ok("av:" + uid, 30, 3600):
         return jsonify({"error": "چند بار پشت هم عوض شد؛ کمی بعد دوباره امتحان کنین."}), 429
     if request.mimetype == "application/json":
@@ -4649,15 +4655,24 @@ def _chat_free(uid, people):
     return bool(p and (p.get("boss") or set(p.get("roles") or []) & set(CHAT_STAFF)))
 
 
+def _is_support_id(pid, people):
+    p = next((x for x in people if x["id"] == pid), None)
+    return bool(p and "پشتیبان" in (p.get("roles") or []))
+
+
 def _dm_rule(uid, cid, people):
     """Everyone else writes only to support and project managers; to the مدیر کل only once he has written to them.
     Two such people never had a reason to talk here: their old conversation leaves both lists (it is not deleted)."""
     if not cid.startswith("d:"):
-        return "open"
+        return "hidden" if uid.startswith("c:") else "open"
     ab = cid[2:].split("|")
     if uid not in ab or len(ab) != 2:
         return "open"
     other = ab[1] if ab[0] == uid else ab[0]
+    if uid.startswith("c:") or other.startswith("c:"):
+        # the client talks only with support: one side the client, the other a «پشتیبان» (the manager reads along)
+        peer = other if uid.startswith("c:") else uid
+        return "open" if (uid.startswith("c:") != other.startswith("c:")) and _is_support_id(peer, people) else "hidden"
     if _chat_free(uid, people) or (other != "mgr" and _chat_free(other, people)):
         return "open"
     if other == "mgr":
@@ -4685,8 +4700,12 @@ def _chat_who(token):
     people = _chat_people(db)
     if token is None:
         return "mgr", people[-1]["label"], people, db
-    mem = _me_member(db, token) or abort(404)
-    return mem["id"], _chat_label(mem["name"], _clean_title(mem.get("chat_title"))), people, db
+    mem = _me_member(db, token)
+    if mem:
+        return mem["id"], _chat_label(mem["name"], _clean_title(mem.get("chat_title"))), people, db
+    p = _client_project(db, token) or abort(404)
+    me = next(x for x in people if x["id"] == "c:" + p["id"])
+    return me["id"], me["label"], people, db
 
 
 def _chat_state(uid, people, spy_all=False):
@@ -4701,10 +4720,17 @@ def _chat_state(uid, people, spy_all=False):
                 if rc:
                     c["rec"] = rc
         free = _chat_free(uid, people)
-        ppl = [dict(p, dm=p["id"] != uid and (free or _dm_rule(uid, chat_mod.dm_id(uid, p["id"]), people) == "open")) for p in people]
+        ppl = [dict(p, dm=p["id"] != uid and (_is_support_id(uid, people) if p["id"].startswith("c:")
+                             else (free or _dm_rule(uid, chat_mod.dm_id(uid, p["id"]), people) == "open"))) for p in people]
+        locked_text = "" if free else _locked_text(people)
+        if uid.startswith("c:"):
+            sup = {p["id"] for p in people if _is_support_id(p["id"], people)}
+            convs = [c for c in convs if c["id"].startswith("d:")]
+            ppl = [p for p in ppl if p["id"] == uid or p["id"] in sup]
+            locked_text = ""
         return {"me": uid, "rev": CHAT.rev, "convs": convs, "people": ppl, "presence": CHAT.presence(ids),
                 "unread": sum(c["unread"] for c in convs if c["mine"] and not c["muted"]), "reacts": list(chat_mod.REACTS),
-                "can_group": free, "locked_text": "" if free else _locked_text(people)}
+                "can_group": free, "locked_text": locked_text}
 
 
 def _chat_open(uid, cid, ids, v=0):
@@ -4759,6 +4785,7 @@ def _chat_push(db, cid, m, mem, title, people):
     """One quiet line per new message, to the phones of everyone in it — not the sender, not whoever is looking at it,
     not a conversation someone muted (unless they were @mentioned). It says who, where and how many are waiting."""
     tokens = {t["id"]: t.get("me_token") for t in db["settings"].get("team") or []}
+    cmap = {p["id"]: p.get("client_token") for p in db.get("projects") or []}
     body = (m.get("text") or "").strip()
     body = (body[:180] + "…" if len(body) > 180 else body) or "🎤 پیام صوتی"
     if m.get("fwd"):
@@ -4767,6 +4794,8 @@ def _chat_push(db, cid, m, mem, title, people):
     with CHAT.lock:
         for u in mem:
             if u == m["from"] or CHAT.looking(u, cid):
+                continue
+            if u.startswith("c:") and not cid.startswith("d:"):
                 continue
             men = u in (m.get("men") or [])
             pf = CHAT.prefs(u)
@@ -4790,6 +4819,8 @@ def _chat_push(db, cid, m, mem, title, people):
                 items.append(("mgr", dict(data, url="/" + q)))
             elif tokens.get(u):
                 items.append(("m:" + u, dict(data, url=f"/me/{tokens[u]}{q}")))
+            elif u.startswith("c:") and cmap.get(u[2:]):
+                items.append((u[2:], dict(data, url=f"/c/{cmap[u[2:]]}{q}")))
     if items:
         push_people(items)
 
@@ -4878,7 +4909,7 @@ def chat_send(token=None):
             raise PlanError("این پیام رو نمی‌شه هدایت کرد.")
         fwd = (src, str(b["fwd"].get("id") or ""))
     if _dm_rule(uid, cid, people) == "hidden":
-        raise PlanError("فقط به مدیرپروژه‌ها و پشتیبان‌ها می‌شه پیام داد.")
+        raise PlanError("گفتگو فقط با پشتیبانه." if uid.startswith("c:") else "فقط به مدیرپروژه‌ها و پشتیبان‌ها می‌شه پیام داد.")
     _chat_gate(uid, cid, people, write=True)
     men = [str(x) for x in b.get("mentions") or [] if isinstance(x, str)][:20]
     m, mem = _chat_err(lambda: CHAT.send(uid, name, cid, ids, b.get("text"),
@@ -5021,7 +5052,7 @@ def chat_push_sub(token=None):
             assert len(webpush.unb64u(clean["keys"]["auth"])) >= 16
         except Exception:  # noqa: BLE001
             raise PlanError("این مرورگر اعلان رو پشتیبانی نمی‌کنه.")
-    k = "mgr" if uid == "mgr" else "m:" + uid
+    k = "mgr" if uid == "mgr" else (uid[2:] if uid.startswith("c:") else "m:" + uid)
     with _push_lock:
         d = _push_db()
         lst = [x for x in d["subs"].get(k) or [] if x.get("endpoint") != ep]
@@ -5032,7 +5063,7 @@ def chat_push_sub(token=None):
         _push_write(d)
     if b.get("test") and not b.get("off"):
         push_people([(k, {"title": "🔔 اعلان پیام‌ها روشن شد", "body": "از این به بعد پیام تازه که بیاد، همین‌جا خبرت می‌کنیم.",
-                          "url": ("/" if uid == "mgr" else f"/me/{token}") + "?chat=", "tag": "chat-hello", "kind": "chat"})], "normal")
+                          "url": ("/" if uid == "mgr" else f"/{'c' if uid.startswith('c:') else 'me'}/{token}") + "?chat=", "tag": "chat-hello", "kind": "chat"})], "normal")
     return jsonify({"ok": True, "on": not b.get("off")})
 
 
@@ -5042,6 +5073,8 @@ def chat_group(token=None):
     if not _chat_free(uid, people):
         raise PlanError("گروه رو مدیرپروژه، پشتیبان یا مدیر کل می‌سازد.")
     b = request.get_json(force=True)
+    if any(str(m).startswith("c:") for m in b.get("members") or []):
+        raise PlanError("کارفرما فقط با پشتیبان گفتگو می‌کنه؛ به گروه اضافه نمی‌شه.")
     gid = str(b.get("id") or "") or None
     if gid:
         maker = CHAT.group_by(gid)
@@ -5059,8 +5092,7 @@ def chat_group(token=None):
     return jsonify({"ok": True, "id": gid})
 
 
-for _base, _tok in (("/api/chat", False), ("/api/me/<token>/chat", True)):
-    _sfx = "_me" if _tok else "_mgr"
+for _base, _sfx in (("/api/chat", "_mgr"), ("/api/me/<token>/chat", "_me"), ("/api/c/<token>/chat", "_c")):
     for _path, _fn, _meth in (("", chat_home, "GET"), ("/poll", chat_poll, "GET"), ("/away", chat_away, "POST"), ("/conv", chat_conv, "GET"),
                               ("/send", chat_send, "POST"), ("/read", chat_read, "POST"), ("/typing", chat_typing, "POST"),
                               ("/edit", chat_edit, "POST"), ("/voice", chat_voice_up, "POST"),
