@@ -312,7 +312,7 @@ body.has-cfab #app{padding-bottom:calc(var(--sab) + 96px)}
 @media (prefers-reduced-motion:reduce){.cfab.tip .cfab-tip{animation:none}}
 
 /* round 44: a warmer client home — same page, dressed up (overrides only; everything above still stands) */
-body{background:radial-gradient(120% 30% at 50% -8%,color-mix(in srgb,var(--accent) 11%,transparent),transparent 62%),var(--bg)}
+html{background:radial-gradient(120% 30% at 50% -8%,color-mix(in srgb,var(--accent) 11%,transparent),transparent 62%),var(--bg)}
 .brand .dot{box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 38%,transparent)}
 .c-hero{border:1px solid color-mix(in srgb,var(--accent) 12%,transparent)}
 .c-cov{height:104px;background:radial-gradient(90% 140% at 85% -30%,rgba(255,255,255,.30),transparent 55%),
@@ -353,9 +353,25 @@ h2::before{content:"";width:4px;height:15px;border-radius:2px;background:linear-
 .st.today{box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 35%,transparent)}
 .scn .hook{letter-spacing:-.01em}
 .foot{opacity:.92}
+
+/* lux: a slow golden-green aurora behind everything — transform-only, composited, near-free on phones.
+   body goes transparent so the wash lives on <html> and the blobs (z:-1) sit between them and all content. */
+body{background:transparent}
+.lux{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.lux i{position:absolute;border-radius:50%;filter:blur(70px);will-change:transform}
+.lux i:nth-child(1){width:62vmax;height:62vmax;top:-19vmax;right:-15vmax;
+  background:radial-gradient(circle,color-mix(in srgb,#d8b45c 24%,transparent) 0,transparent 65%);animation:luxA 48s ease-in-out infinite alternate}
+.lux i:nth-child(2){width:74vmax;height:74vmax;bottom:-25vmax;left:-19vmax;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 19%,transparent) 0,transparent 65%);animation:luxB 38s ease-in-out infinite alternate-reverse}
+.lux i:nth-child(3){width:54vmax;height:54vmax;top:32%;left:20%;
+  background:radial-gradient(circle,color-mix(in srgb,#7dd3c0 15%,transparent) 0,transparent 65%);animation:luxC 56s ease-in-out infinite alternate}
+@keyframes luxA{to{transform:translate(-9vmax,7vmax) scale(1.12)}}
+@keyframes luxB{to{transform:translate(8vmax,-6vmax) scale(.92)}}
+@media (prefers-color-scheme:dark){.lux i{opacity:.65}}
 </style>
 </head>
 <body>
+<div class="lux" aria-hidden="true"><i></i><i></i><i></i></div>
 <main id="app"><div aria-label="در حال باز شدن" style="padding-top:8px"><div class="sk" style="width:36%;height:18px"></div><div class="sk" style="width:58%;height:40px"></div>
   <div class="sk" style="width:70%;height:16px"></div><div class="sk" style="height:8px;margin-bottom:30px"></div><div class="sk" style="height:84px;border-radius:22px"></div><div class="sk" style="height:220px;border-radius:22px"></div></div></main>
 <div class="scrim" id="scrim"></div>

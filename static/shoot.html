@@ -119,9 +119,25 @@ details.cap div{white-space:pre-wrap;color:var(--ink-2);margin-top:6px;font-size
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (orientation:landscape) and (max-height:500px){.page{padding-left:max(18px,calc(env(safe-area-inset-left,0px) + 8px));padding-right:max(18px,calc(env(safe-area-inset-right,0px) + 8px))}}
 @media (pointer:coarse){.back{min-height:44px}.aa{position:relative}.aa::after{content:"";position:absolute;inset:-6px -8px}a.fact{position:relative}a.fact::after{content:"";position:absolute;inset:-7px -4px}details.cap summary{padding:12px 0}}
+
+/* lux: a slow golden-green aurora behind everything — transform-only, composited, near-free on phones.
+   body goes transparent so the wash lives on <html> and the blobs (z:-1) sit between them and all content. */
+body{background:transparent}
+.lux{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.lux i{position:absolute;border-radius:50%;filter:blur(70px);will-change:transform}
+.lux i:nth-child(1){width:62vmax;height:62vmax;top:-19vmax;right:-15vmax;
+  background:radial-gradient(circle,color-mix(in srgb,#d8b45c 24%,transparent) 0,transparent 65%);animation:luxA 48s ease-in-out infinite alternate}
+.lux i:nth-child(2){width:74vmax;height:74vmax;bottom:-25vmax;left:-19vmax;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 19%,transparent) 0,transparent 65%);animation:luxB 38s ease-in-out infinite alternate-reverse}
+.lux i:nth-child(3){width:54vmax;height:54vmax;top:32%;left:20%;
+  background:radial-gradient(circle,color-mix(in srgb,#7dd3c0 15%,transparent) 0,transparent 65%);animation:luxC 56s ease-in-out infinite alternate}
+@keyframes luxA{to{transform:translate(-9vmax,7vmax) scale(1.12)}}
+@keyframes luxB{to{transform:translate(8vmax,-6vmax) scale(.92)}}
+@media (prefers-color-scheme:dark){.lux i{opacity:.65}}
 </style>
 </head>
 <body>
+<div class="lux" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="top"><a class="back" id="back" href="#"><b>‹</b><span id="backTx">کارهای من</span></a><span class="net" id="net" hidden></span></div>
 <main class="page" id="app"><div class="err"><div><b>…</b></div></div></main>
 <section class="rd" id="rd" aria-modal="true" role="dialog"></section>
