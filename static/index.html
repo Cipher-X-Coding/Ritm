@@ -1330,6 +1330,8 @@ const vPlay = vo => window.RitmVoice && vo && vo.id ? RitmVoice.player(vo, `/api
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let META=null, SETTINGS={}, PROJECTS=[];
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2400)}
+/* safety net: a tap that fails anywhere still tells the user — aborted polls stay silent */
+addEventListener("unhandledrejection",e=>{try{const r=e.reason||{};if(r&&r.name==="AbortError")return;e.preventDefault();const v=r&&r.message?r.message:(typeof r==="string"||typeof r==="number"?r:"خطایی پیش آمد.");const m=String(v);if(typeof toast==="function")toast(m)}catch(_){}});
 function download(f){const a=document.createElement("a");a.href="/files/"+encodeURIComponent(f);a.download=f;document.body.appendChild(a);a.click();a.remove()}
 const X=`<button class="icon-btn close" onclick="closeSheet()" aria-label="بستن"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
 $("#scrim").addEventListener("mousedown",e=>{if(e.target.id==="scrim")closeSheet()});
@@ -3816,7 +3818,7 @@ async function freshStart(btn){
 function undoToast(msg,onUndo,ms=6500){
   const u=$("#undo");u.innerHTML=`<span>${esc(msg)}</span><button>برگرداندن</button><i class="ubar" style="animation-duration:${ms}ms"></i>`;u.classList.add("on");
   clearTimeout(u._t);let used=false;
-  u.querySelector("button").onclick=async()=>{if(used)return;used=true;u.classList.remove("on");await onUndo()};
+  u.querySelector("button").onclick=async()=>{if(used)return;used=true;u.classList.remove("on");try{await onUndo()}catch(e){toast(e.message)}};
   u._t=setTimeout(()=>u.classList.remove("on"),ms);
 }
 const PENDING=new Map();
@@ -4643,7 +4645,7 @@ ${st.server?"":`     <div class="opt"><div class="l"><b>اعلان روی صفح
   $("#lUp").onclick=()=>$("#lFile").click();
   $("#lFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
     r.onload=async()=>{try{SETTINGS=await api("/api/brand/logo",{method:"POST",body:JSON.stringify({data_url:r.result})});toast("لوگو ذخیره شد");openSettings()}catch(er){toast(er.message)}};r.readAsDataURL(f)};
-  const ld=$("#lDel");if(ld)ld.onclick=async()=>{SETTINGS=await api("/api/brand/logo",{method:"DELETE"});openSettings()};
+  const ld=$("#lDel");if(ld)ld.onclick=async()=>{ld.disabled=true;try{SETTINGS=await api("/api/brand/logo",{method:"DELETE"});openSettings()}catch(er){ld.disabled=false;toast(er.message)}};
 }
 
 $("#btnSettings").onclick=()=>openSettings();

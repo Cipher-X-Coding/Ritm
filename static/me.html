@@ -562,6 +562,8 @@ function toast(msg, action, fn) {
   t.classList.add("on");
   clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), action ? 5200 : 2600);
 }
+/* safety net: a tap that fails anywhere still tells the user — aborted polls stay silent */
+addEventListener("unhandledrejection",e=>{try{const r=e.reason||{};if(r&&r.name==="AbortError")return;e.preventDefault();const v=r&&r.message?r.message:(typeof r==="string"||typeof r==="number"?r:"خطایی پیش آمد.");const m=String(v);if(typeof toast==="function")toast(m)}catch(_){}});
 const buzz = () => { try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} };
 
 function hhmm(iso) { return iso ? fa(iso.slice(11, 16)) : ""; }
