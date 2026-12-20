@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Project + month pages: status-first heroes, months as cards, pager.
+"""Month page: tap a project, land in its month, everything categorized.
 
 Run:  python3 tests/test_project.py   (stdlib only, exit 0 = all green)
 
-The rewrite (both pages rebuilt from scratch):
-  project  hero (health + bottleneck + progress + next + next-month),
-           decisions, months as detailed cards, connections row
-  month    hero (progress + pulse + tiles + crew), client, contents,
-           plan, changes, prev/next pager
+The design (the project page is gone; the month is the only project view):
+  tap project     -> its current month, months one tap away (chips)
+  top of month    -> one slim line (progress + client badge -> client sheet)
+  body of month   -> categorized rows (5 loud groups + everything else),
+                     each row ticks, moves and opens like home
+  per content     -> «مسیر محتوا» in the row's own menu (titles live there)
 
-Pins: composition + order of both pages, the retired markup gone
-(.mo/.nm rows, crewBlock section, the dead animateRhythm call), and the
-headers, menus, film/river ids and actions untouched.
+Pins: the redirect, chips, slim line, categories, journey item, the full
+month menu, the retired heroes/cards/pager gone, and every kept behavior.
 """
 import re
 import sys
@@ -19,6 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = (ROOT / "static" / "index.html").read_text(encoding="utf-8")
+CSS = "\n".join(re.findall(r"<style.*?>(.*?)</style>", SRC, re.S))
 
 passed, failed = 0, 0
 
@@ -40,101 +41,124 @@ def fn(name):
     return SRC[i:j]
 
 
-# ---------------------------------------------------------------- P1. project page composition + order
-P = fn("renderProjectPage")
-for bit in ["${pstatHTML(p,h,m)}", "attentionHTML(p.id,true)", "monthCard(",
-            "${tgCard(p)}", "${clientCard(p)}"]:
-    ok(f"P1. project page has {bit[:22]}", bit in P, bit)
-ok("P1. order: hero < decisions < months < connections",
-   P.find("${pstatHTML(p,h,m)}") < P.find("${attn?") < P.find("monthCard(") < P.find("${clientCard(p)}"))
-for gone in ["focusHTML(", "nextMonthHTML", "pulseHTML", 'class="mo"', "panel months",
-             "stateOf(p)"]:
-    ok(f"P1. retired `{gone}` gone from project page", gone not in P, gone)
+# ---------------------------------------------------------------- R1. a project IS its current month
+V = fn("renderView")
+ok("R1. project route redirects (replace, before anything else)",
+   'ROUTE.v==="project"' in V and "curMonth(pp)" in V
+   and 'go(`#/p/${pp.id}/${cm.month}`,{replace:true})' in V
+   and V.find('ROUTE.v==="project"') < V.find('use("v:"'))
+ok("R1. month-less projects bounce to the list with words",
+   "هنوز ماهی نداره" in V and 'go("#/projects",{replace:true})' in V)
+ok("R1. renderProjectPage is gone", "function renderProjectPage(" not in SRC)
+O = fn("openProject")
+for bit in ["curMonth(p)", "`#/p/${pid}/${m.month}`", "هنوز ماهی نداره", 'go("#/projects")']:
+    ok(f"R1. openProject: {bit[:26]}", bit in O, bit)
 
-# ---------------------------------------------------------------- P2. project hero
-H = fn("pstatHTML")
-for bit in ["status ${h.cls}", "focusOf(p)", "progressHTML(p,m,true)", "nextHTML(p)",
-            "nextMonthMini(p)", "ps-div", 'aria-label="وضعیت پروژه"', "ps-line", "ps-top"]:
-    ok(f"P2. hero has {bit[:22]}", bit in H, bit)
-ok("P2. hero links to the bottleneck", 'onclick="go(\'${f.go}\')" role="link"' in H)
+# ---------------------------------------------------------------- R2. month chips
+H = fn("mchipsHTML")
+for bit in ["mchips", "role=\"tablist\"", "p.months.map", 'class="rchip',
+            "monthSheet(", "ماه ${faNum", "aria-selected", "customNext(",
+            "+ ماه ${faNum(p.next.month)}", "rchip add"]:
+    ok(f"R2. chips: {bit[:26]}", bit in H, bit)
 
-# ---------------------------------------------------------------- P3. next-month row
-N = fn("nextMonthMini")
-ok("P3. build actions kept", N.count("customNext(") == 2, N.count("customNext("))
-for bit in ["ساخت ماه", "ساخت زودتر", "ps-nm", '"red"', '"hot"']:
-    ok(f"P3. row has {bit}", bit in N, bit)
-for gone in ["nextMonthHTML", 'class="nm', ".nm{"]:
-    ok(f"P3. retired `{gone}` gone everywhere", gone not in SRC, gone)
+# ---------------------------------------------------------------- R3. slim status line
+L = fn("mlineHTML")
+for bit in ["mline", "approvalSheet(", "approvalBadge(p,m)", '<div class="prog">',
+            '<i class="d"', '<i class="l"', "منتشر شد", "اولین انتشار",
+            "role=\"link\"", "chev"]:
+    ok(f"R3. slim line: {bit[:24]}", bit in L, bit)
 
-# ---------------------------------------------------------------- P4. month card
-C = fn("monthCard")
-for bit in ["monthSheet(", "approvalBadge(p,m)", '<div class="prog">', '<i class="d"',
-            '<i class="l"', "mc-meta", "جاری", "mc-num", "جابه‌جایی", "ضبط"]:
-    ok(f"P4. card has {bit[:20]}", bit in C, bit)
+# ---------------------------------------------------------------- R4. client sheet (was the client block)
+A = fn("approvalSheet")
+for bit in ["openSheet(", "کارفرما — ماه", "approved", "changes_requested", "pending",
+            "sendCalendar(", "approvalAction(", "clientLink(", "client_changes",
+            "'approve'", "'resolve'"]:
+    ok(f"R4. sheet: {bit[:24]}", bit in A, bit)
+ok("R4. titles note points at the journey (no film strip left)",
+   "«مسیر محتوا»" in A and "نوار بالا" not in A)
+ok("R4. approvalBlock is gone", "function approvalBlock(" not in SRC)
 
-# ---------------------------------------------------------------- P5. client card
-L = fn("clientCard")
-for bit in ["clientLink(", "صفحه کارفرما", "clic", "tgcard", "has_client_link"]:
-    ok(f"P5. client card has {bit}", bit in L, bit)
+# ---------------------------------------------------------------- R5. categories
+for bit in ['{id:"publish",t:"انتشارها"}', '{id:"trial",t:"تریال‌ها"}',
+            '{id:"recording",t:"ضبط‌ها"}', '{id:"meeting",t:"جلسه‌ها"}',
+            '{id:"report",t:"گزارش‌ها"}', '{id:"etc",t:"سایر کارها"}']:
+    ok(f"R5. MCAT: {bit[6:20]}", bit in SRC, bit)
+C = fn("catHTML")
+for bit in ['class="section-t"', 'class="n"', "از ${faNum(all.length)}",
+            '<div class="tasks">', "donebox", "انجام‌شده", "mcatRow",
+            "کاری ثبت نشده", ".sort((a,b)=>a.d-b.d)", ".sort((a,b)=>b.d-a.d)"]:
+    ok(f"R5. groups: {bit[:24]}", bit in C, bit)
+R = fn("mcatRow")
+for bit in ["انتشار", "تریال", "محتوای ${cnum(e.code)}", "ctitle", "جلسه ضبط",
+            "جلسه تحلیل", "گزارش عملکرد", "OTHER[e.kind]", "KIND[e.kind].t",
+            "wname(e.d)", "nice(e.d)", '<b class="bad">', "عقب اعلام شد",
+            "از جمعه منتقل شد", "محتواهای ${faNum(e.codes)}", "evRow(e,{title,sub})"]:
+    ok(f"R5. row: {bit[:26]}", bit in R, bit)
 
-# ---------------------------------------------------------------- P6. month hero
-M = fn("mstatHTML")
-for bit in ["progressHTML(p,m,true)", "pulseHTML(p,m)", "crewLine(p,m)",
-            "ضبط</small>", "جابه‌جایی</small>", "عنوان‌ها</small>", "ماه بعد از</small>",
-            'aria-label="وضعیت ماه"', '<div class="dates">']:
-    ok(f"P6. month hero has {bit[:22]}", bit in M, bit)
-ok("P6. pulse moved into the month hero", "pulseHTML" in M and "pulseHTML" not in P)
+# ---------------------------------------------------------------- R6. journey in the row menu
+ok("R6. «مسیر محتوا» for publish/trial rows with a code",
+   'id:"journey"' in SRC and 't:"مسیر محتوا"' in SRC
+   and '(e.kind==="publish"||e.kind==="trial")&&e.code' in SRC)
+ok("R6. journey opens the content sheet",
+   "contentSheet(k[0],k[1],je.code)" in SRC)
+ok("R6. titles stay editable in the journey",
+   'id="csT"' in SRC and "editTitle(t,pid,month,code" in SRC)
 
-# ---------------------------------------------------------------- P7. crew row
-W = fn("crewLine")
-for bit in ["crewRoles(", "crewSheet(", "ms-crew", 'class="cw"', "نیروها", "تغییر"]:
-    ok(f"P7. crew row has {bit}", bit in W, bit)
-ok("P7. crewBlock retired", "crewBlock" not in SRC)
-
-# ---------------------------------------------------------------- P8. month pager
-G = fn("monthPager")
-for bit in ["monthSheet(", "openProject(", "همه ماه‌ها", "pager", "pg-p", "pg-n",
-            "if(!prev&&!next)"]:
-    ok(f"P8. pager has {bit}", bit in G, bit)
-
-# ---------------------------------------------------------------- P9. month page composition + order
+# ---------------------------------------------------------------- R7. header + the full menu
 MP = fn("renderMonthPage")
-ok("P9. order: hero < client < film < river < pager",
-   MP.find("mstatHTML") < MP.find("approvalBlock") < MP.find('id="film"')
-   < MP.find('id="river"') < MP.find("monthPager"))
-for bit in ['id="roots"', 'id="ccs"', 'id="ccSum"', 'id="fcap"', 'id="filmK"',
-            "RV_PM={p,m}", "renderRiver(p,m)", "renderContents(p,m)", "resetShift(",
-            "resetAll(", "openRiver("]:
-    ok(f"P9. month keeps {bit}", bit in MP, bit)
+ok("R7. title is name + month, name morphs from the card",
+   "document.title=`${p.name}، ماه ${m.month}`" in MP
+   and "view-transition-name:${vtName(p.id)}" in MP
+   and "view-transition-name:m-" not in MP)
+ok("R7. crumbs go home only", '[["#/projects","پروژه‌ها"]]' in MP
+   and "#/p/${p.id}" not in MP.split('$("#content")')[0])
+ok("R7. subline is just the date range",
+   "تا ${nice(parseJ(s.last_publish.date))}" in MP and "منتشر شد" not in MP.split('$("#content")')[0])
+for bit in ["openClientPage(", "linkTelegram(", "crewSheet(", "monthDetails(",
+            "download(", "Excel میزیتو", "Excel تغییرات", "editProject(",
+            "delMonth(", "delProject("]:
+    ok(f"R7. menu: {bit[:20]}", bit in MP, bit)
+ok("R7. two danger items", MP.count('class="danger"') == 2, MP.count('class="danger"'))
 
-# ---------------------------------------------------------------- P10. pulse mounts on the month page
-ok("P10. pulse mounts on project + month",
-   'if(ROUTE.v==="project"||ROUTE.v==="month")mountPulse(' in SRC)
-ok("P10. dead animateRhythm call gone", "animateRhythm" not in SRC)
+# ---------------------------------------------------------------- R8. body order, no film, no river
+ok("R8. order: chips < slim < categories < changes",
+   MP.find("mchipsHTML") < MP.find("mlineHTML") < MP.find("catHTML")
+   < MP.find("تغییر نسبت به برنامه اولیه"))
+ok("R8. swipe bound for the rows", 'bindSwipe($("#content"))' in MP)
+for gone in ["renderRiver(", "renderContents(", "RV_PM=", "RIVER_OPEN", 'id="film"',
+             'id="river"', 'id="roots"', 'id="ccs"', "openRiver(", "mstatHTML",
+             "monthPager", "approvalBlock("]:
+    ok(f"R8. month has no {gone}", gone not in MP, gone)
 
-# ---------------------------------------------------------------- P11. CSS: new in, retired out
-CSS = "\n".join(re.findall(r"<style.*?>(.*?)</style>", SRC, re.S))
-for sel in [".pstat{", ".ps-top{", ".ps-line{", ".ps-div{", ".ps-nm{", ".mlist{",
-            ".mocard{", ".mc-top{", ".mc-num{", ".mocard .prog{", ".mc-meta{",
-            ".conns{", ".clic{", ".panel.mstat{", ".ms-crew{", ".pager{"]:
-    ok(f"P11. css has {sel}", sel in CSS, sel)
-for sel in [".months{", ".mo{", "a.mo{", ".panel.months", ".nm{"]:
-    ok(f"P11. css retired {sel}", sel not in CSS, sel)
+# ---------------------------------------------------------------- R9. retired, gone everywhere
+for gone in ["function pstatHTML(", "function nextMonthMini(", "function monthCard(",
+             "function clientCard(", "function tgCard(", "function mstatHTML(",
+             "function crewLine(", "function monthPager(", "function pulseHTML(",
+             "mountPulse(!", 'ROUTE.v==="project")mountPulse',
+             ".st ${h.cls}", "panel pstat", "panel mstat"]:
+    ok(f"R9. js retired: {gone[:28]}", gone not in SRC, gone)
+for gone in [".pstat{", ".ps-top{", ".ps-line{", ".ps-div{", ".ps-nm{", ".mlist{",
+             ".mocard{", ".conns{", ".clic{", ".panel.mstat{", ".ms-crew{", ".pager{",
+             ".panel{", ".panel .prog.big", ".prog.big", ".crewline{",
+             ".crewline .cw{", ".crewline small"]:
+    ok(f"R9. css retired: {gone}", gone not in CSS, gone)
+for sel in [".mchips{", ".mchips .rchip{", ".mchips .rchip.add{", ".mline{",
+            ".mline .chev{"]:
+    ok(f"R9. css new: {sel}", sel in CSS, sel)
 
-# ---------------------------------------------------------------- P12. headers, menus, addresses intact
-ok("P12. project crumbs", 'crumbs([["#/projects","پروژه‌ها"]])' in P)
-ok("P12. project menu", 'id="pm"' in P and "editProject(" in P and "delProject(" in P)
-ok("P12. month menu",
-   all(b in MP for b in ['id="mm"', "openClientPage(", "download(", "monthDetails(",
-                                "delMonth(", "Excel میزیتو"]))
-ok("P12. view-transition names kept",
-   "vtName(p.id)" in P and "view-transition-name:m-" in MP)
-ok("P12. project subline keeps the package meta",
-   all(b in P for b in ["package_label", "reels_between", "recordings"]))
-ok("P12. month subline kept",
-   "last_publish.date" in MP and "next_start.date" in MP)
-ok("P12. routes unchanged",
-   '#/p/${p.id}/${m.month}' in SRC and "monthSheet(pid,month)" in SRC)
+# ---------------------------------------------------------------- R10. kept behavior
+ok("R10. month route + aliases", "monthSheet(pid,month)" in SRC
+   and "const monthSummary=monthSheet" in SRC)
+ok("R10. taskSheet links to the month",
+   "صفحه ماه" in SRC and "صفحه پروژه" not in SRC)
+ok("R10. changes block keeps its resets", "resetShift(" in MP and "resetAll(" in MP)
+ok("R10. pulse still paints the result sheet",
+   "mountPulse(true,$(\"#resPulse\"))" in SRC)
+ok("R10. cards keep progress + focus + next",
+   "progressHTML(p,m)" in SRC and "focusHTML(p,true)" in SRC and "nextHTML(p)" in SRC)
+ok("R10. project decisions still live on Today",
+   "decisionsHTML()" in SRC and "attentionHTML(pid" in SRC)
+ok("R10. crew sheet reachable", "function crewSheet(" in SRC and "crewPicker(" in SRC)
 
 print(f"\nproject: {passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

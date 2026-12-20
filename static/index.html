@@ -182,41 +182,13 @@ details.adv summary::-webkit-details-marker{display:none}
 /* project detail */
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 .chip{background:var(--line-2);border-radius:999px;padding:4px 11px;font-size:13px;color:var(--ink-2)}
-/* project hero: status first — health, the bottleneck, this month's progress, what's next */
-.pstat{gap:14px}
-.ps-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.ps-line{display:flex;align-items:center;gap:12px;padding:2px}
-.ps-line>i{width:10px;height:10px;border-radius:50%;flex:none;background:var(--green)}
-.ps-line.bad>i{background:var(--red)} .ps-line.wait>i{background:var(--orange)} .ps-line.calm>i{background:var(--accent)}
-.ps-line>div{flex:1;min-width:0} .ps-line b{display:block;font-size:16px;font-weight:650} .ps-line span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-.ps-line.go{cursor:pointer} .ps-line .chev{color:var(--muted);flex:none}
-.ps-div{height:1px;background:var(--line-2)}
-.ps-nm{display:flex;align-items:center;gap:12px;border-radius:16px;padding:12px 14px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line-2)}
-.ps-nm .tx{flex:1;min-width:0} .ps-nm .tx b{display:block;font-size:14.5px} .ps-nm .tx span{color:var(--muted);font-size:13px}
-.ps-nm.hot{background:color-mix(in srgb,var(--accent) 10%,transparent);box-shadow:none}
-.ps-nm.red{background:color-mix(in srgb,var(--red) 10%,transparent);box-shadow:none}
-/* months as cards: each its own progress, approval and counts */
-.mlist{display:flex;flex-direction:column;gap:12px}
-.mocard{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 20px 16px;cursor:pointer;transition:transform var(--t-soft) var(--m-out),box-shadow var(--t-soft)}
-.mocard:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(0,0,0,.04),0 18px 40px rgba(0,0,0,.09)}
-.mc-top{display:flex;align-items:center;gap:12px}
-.mc-num{width:44px;height:44px;border-radius:13px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:16px;flex:none}
-.mc-tt{flex:1;min-width:0} .mc-tt b{font-size:15.5px;font-weight:650} .mc-tt span{display:block;color:var(--muted);font-size:13px;margin-top:1px}
-.mocard .chev{color:var(--muted);flex:none}
-.mocard .prog{margin:14px 0 8px}
-.mc-meta{font-size:13px;color:var(--ink-2)} .mc-meta b{font-weight:700}
-/* connections + month pager */
-.conns{display:grid;gap:12px} .conns .tgcard{margin-top:0}
-@media (min-width:700px){.conns{grid-template-columns:1fr 1fr}}
-.clic{width:38px;height:38px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
-/* month hero: progress, pulse, tiles, crew */
-.panel.mstat{gap:14px}
-.ms-crew{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.ms-crew .ms-h{font-size:13px;color:var(--muted);font-weight:600}
-.ms-crew .cw{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line-2)}
-.ms-crew .link{margin-inline-start:auto}
-.pager{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:26px 0 8px}
-.pager .pg-p{justify-self:start} .pager .pg-n{justify-self:end}
+/* month view: chips to switch months, one slim status line, then categorized rows */
+.mchips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.mchips::-webkit-scrollbar{display:none}
+.mchips .rchip{flex:none}
+.mchips .rchip.add{background:var(--accent-soft);color:var(--accent)}
+.mline{cursor:pointer;margin:0 0 4px}
+.mline .chev{color:var(--muted);flex:none}
 .menu{position:relative}
 .menu .pop{position:absolute;top:40px;left:0;background:var(--surface);border-radius:14px;box-shadow:var(--shadow-lg);padding:6px;min-width:180px;display:none;z-index:5}
 .menu.open .pop{display:block}
@@ -416,8 +388,7 @@ em.mv{font-style:normal;color:var(--orange);font-size:12px}
 .prog .bar i{display:block;height:100%;transition:width var(--t-enter) var(--m-out)} .prog .bar i.d{background:var(--g-progress)} .prog .bar i.l{background:var(--red)}
 .prog .pl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;font-size:13px;color:var(--ink-2)}
 .prog .pl>span:last-child{display:flex;gap:8px;align-items:center}.prog .vd{font-weight:700;font-size:12.5px}.prog .vd.ok{color:var(--green)}.prog .vd.mid{color:var(--orange)}.prog .vd.bad{color:var(--red)}
-.card .prog{margin:14px 0 4px}.panel .prog.big{margin:4px 0 18px}
-.prog.big .bar{height:10px;border-radius:10px} .prog.big .pl{font-size:15px}
+.card .prog{margin:14px 0 4px}
 .focus{display:flex;align-items:center;gap:12px;padding:14px 18px;margin:0 0 16px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow);cursor:pointer}
 .focus>i{width:10px;height:10px;border-radius:50%;flex:none;background:var(--green)}
 .focus>div{flex:1;min-width:0} .focus b{display:block;font-size:15.5px;font-weight:650} .focus span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
@@ -433,7 +404,6 @@ em.mv{font-style:normal;color:var(--orange);font-size:12px}
 .crewmiss{margin-top:12px;padding:11px 14px;border-radius:14px;background:color-mix(in srgb,var(--orange) 10%,transparent);font-size:13.5px;line-height:1.8}
 .crewmiss span{display:block;color:var(--muted);font-size:12.5px} .crewmiss .link{font-size:12.5px;margin-inline-end:6px}
 .nx{font-size:14px;color:var(--ink-2)} .nx small{color:var(--muted);font-size:12px;margin-inline-end:8px} .nx b{font-weight:600}
-.panel{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 20px;display:flex;flex-direction:column;gap:12px}
 .buildrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:20px}
 .actrow{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
 .alert.blue .ic{background:var(--accent-soft);color:var(--accent)}
@@ -984,7 +954,7 @@ html[data-nav=side]::view-transition-new(page){animation:vtRise var(--t-move) va
   .film-in::before,.film-in::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='9'%3E%3Crect x='5' y='0.5' width='10' height='8' rx='2.2' fill='%233a3a3c'/%3E%3C/svg%3E")}}
 @media (min-width:641px){.film{--fw:146px;--fh:170px}}
 @media (max-width:360px){.film{--fw:112px;--fh:136px}.fr-top b{font-size:22px}}
-@media (max-width:640px){.ps-nm.hot,.ps-nm.red{flex-wrap:wrap}.ps-nm.hot .pill,.ps-nm.red .pill{width:100%}
+@media (max-width:640px){
   .roots .alert{flex-wrap:wrap}.roots .alert .tx{flex:1 1 calc(100% - 60px)}.roots .alert .pill{margin-inline-start:50px}}
 /* ================= FIRST RUN — a flatline waiting for its first beat ================= */
 .first{text-align:center;padding:10px 16px 60px;max-width:560px;margin:0 auto}
@@ -1170,10 +1140,8 @@ html[data-nav=side]::view-transition-new(page){animation:vtRise var(--t-move) va
 .crow{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line-2)}
 .crow .cr{width:118px;flex:none;font-size:13.5px;font-weight:650;color:var(--ink-2)}
 .crew1{display:flex;flex-wrap:wrap;gap:6px 14px;padding-top:10px;border-top:1px solid var(--line-2);font-size:13.5px}
-.crew1 small,.crewline small{color:var(--muted);margin-inline-end:5px;font-size:12.5px}
+.crew1 small{color:var(--muted);margin-inline-end:5px;font-size:12.5px}
 .crew0{margin:14px 0 2px;color:var(--muted);font-size:13.5px}
-.crewline{display:flex;flex-wrap:wrap;gap:8px}
-.crewline .cw{background:var(--surface);box-shadow:var(--shadow);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:600}
 .scnc.rec{background:var(--g-rec)}
 .vmgr{margin:12px 0 4px;border-radius:18px;background:var(--bg);padding:12px}
 .vmgr>small{display:flex;gap:8px;align-items:center;color:var(--muted);font-weight:700;font-size:12.5px;margin:0 2px 8px}
@@ -1537,7 +1505,9 @@ function goDay(d){
   _goDay(d);
 }
 function _goDay(d){const o=SEL;SEL=d;if(ROUTE.v!=="today")go("#/today");else{renderToday();daySwap(Math.sign(d-o),false)}window.scrollTo({top:0,behavior:RM()?"auto":"smooth"})}
-function openProject(pid){go(`#/p/${pid}`)}
+function openProject(pid){const p=PROJECTS.find(x=>x.id===pid),m=p&&curMonth(p);
+  if(!m){if(p)toast(`«${p.name}» هنوز ماهی نداره`);return go("#/projects")}
+  go(`#/p/${pid}/${m.month}`)}
 function monthSheet(pid,month){go(`#/p/${pid}/${month}`)}
 const monthSummary=monthSheet;
 window.addEventListener("hashchange",()=>{if(document.body.classList.contains("sheet-open"))closeSheet({keep:true});if(CMD)closeCmd(true);onHash()});
@@ -1568,16 +1538,19 @@ function onHash(){
   else{run();if(!RM()){const x=dir==="fwd"?-30:dir==="back"?30:0;$("main").animate([{opacity:0,transform:`translate(${x}px,${x?0:8}px)`},{opacity:1,transform:"none"}],{duration:MT("--t-move"),easing:ME("--m-out")})}}
 }
 function renderView(){
-  ROUTE=parseRoute(); VIEW=ROUTE.v==="today"?"today":ROUTE.v==="team"?"team":ROUTE.v==="mine"?"mine":"projects";
+  ROUTE=parseRoute();
+  if(ROUTE.v==="project"){const pp=PROJECTS.find(x=>x.id===ROUTE.pid),cm=pp&&curMonth(pp);
+    if(cm) return go(`#/p/${pp.id}/${cm.month}`,{replace:true});
+    if(pp) toast(`«${pp.name}» هنوز ماهی نداره`);return go("#/projects",{replace:true})}
+  VIEW=ROUTE.v==="today"?"today":ROUTE.v==="team"?"team":ROUTE.v==="mine"?"mine":"projects";
   {const k=routeKey(ROUTE),same=k===LASTKEY;if(!same){NAVSEQ++;LASTKEY=k;use("v:"+ROUTE.v)}$("#content").classList.toggle("static",same)}
-  queueMicrotask(()=>{renderIsland();if(ROUTE.v==="project"||ROUTE.v==="month")mountPulse(!$("#content").classList.contains("static"))});
+  queueMicrotask(()=>{renderIsland()});
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===VIEW));
   paintMine();
   navThumb(NAVSEQ>1);
   if(typeof syncTabs==="function") syncTabs();
   const p=ROUTE.pid&&PROJECTS.find(x=>x.id===ROUTE.pid);
   if(ROUTE.v==="month"){const m=p&&p.months.find(x=>x.month===ROUTE.month);if(m)return renderMonthPage(p,m);if(p)return go(`#/p/${p.id}`,{replace:true});return go("#/projects",{replace:true})}
-  if(ROUTE.v==="project"){if(p)return renderProjectPage(p);return go("#/projects",{replace:true})}
   if(ROUTE.v==="projects") return renderProjects();
   if(ROUTE.v==="team") return renderTeam();
   if(ROUTE.v==="mine") return renderMine();
@@ -1646,13 +1619,13 @@ function nextStep(p){
   const evs=AGENDA.events.filter(e=>e.pid===p.id&&e.d>=TODAY&&!e.done&&KIND[e.kind]);
   return evs.find(e=>["recording","meeting","planning","calendar","report"].includes(e.kind))||evs[0]||null;
 }
-function progressHTML(p,m,big){
+function progressHTML(p,m){
   if(!m) return "";
   const g=progressOf(p,m), pct=x=>g.total?Math.round(100*x/g.total):0;
   const txt=g.done===0&&g.first>TODAY?`اولین انتشار ${wname(g.first)} ${nice(g.first)} <span class="hint">(${rel(g.first)})</span>`
     :`<b>${faNum(g.done)}</b> از ${faNum(g.total)} منتشر شد${g.late?`، <span class="bad">${faNum(g.late)} عقب</span>`:""}`;
   const v=rhythmOf(p,m),diff=v.pub-v.time,vd=TODAY<v.first||v.pub>=.999?"":diff>=-.1?`<span class="vd ok">طبق برنامه</span>`:`<span class="vd ${diff>=-.25?"mid":"bad"}">عقب از برنامه</span>`;
-  return `<div class="prog ${big?"big":""}"><div class="pl"><span>ماه ${faNum(m.month)}، ${txt}</span><span>${vd}${/badge (bad|wait)/.test(approvalBadge(p,m))?approvalBadge(p,m):""}</span></div>
+  return `<div class="prog"><div class="pl"><span>ماه ${faNum(m.month)}، ${txt}</span><span>${vd}${/badge (bad|wait)/.test(approvalBadge(p,m))?approvalBadge(p,m):""}</span></div>
     <div class="bar"><i class="d" style="width:${pct(g.done)}%"></i><i class="l" style="width:${pct(g.late)}%"></i></div></div>`;
 }
 /* «گلوگاه»: what stands in this project's way right now, in one sentence — late work first, then the client, then nobody-owns-it */
@@ -2290,7 +2263,6 @@ function rhythmOf(p,m){
   return {g,pub:g.total?g.done/g.total:0,work:due.length?dn/due.length:0,time,dueN:due.length,doneN:dn,first,last};
 }
 /* ---- the month's pulse ---- */
-function pulseHTML(p,m){return m?`<div class="pulse" id="pulse" data-pid="${p.id}" data-m="${m.month}"></div><div class="pulse-k"><span><i style="background:var(--green)"></i>منتشر شد</span><span><i style="background:var(--red)"></i>عقب</span><span><i style="background:var(--accent)"></i>ضبط</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--muted)"></i>در راه</span></div>`:""}
 function mountPulse(animate,el){
   const host=el||$("#pulse");if(!host)return;
   const p=PROJECTS.find(x=>x.id===host.dataset.pid),m=p&&p.months.find(x=>x.month===host.dataset.m);if(!m)return;
@@ -2472,49 +2444,6 @@ const RIVER_OPEN=new Set();
 function openRiver(btn){const k=FILM.key||"";RIVER_OPEN.add(k);const r=$("#river");r.hidden=false;btn.remove();renderRiver(RV_PM.p,RV_PM.m);if(FILM.cs)rvMark(FILM.cs[FILM.i]);
   if(!RM())r.animate([{opacity:0,transform:"translateY(-8px)"},{opacity:1,transform:"none"}],{duration:MT("--t-move"),easing:"ease-out"})}
 let RV_PM={};
-/* next month, one row inside the project hero: build it, or watch it approach */
-function nextMonthMini(p){
-  if(!p.next) return "";
-  const s=stateOf(p);if(!s.ns) return "";
-  if(s.k==="wait") return `<div class="ps-nm"><div class="tx"><b>ماه ${faNum(p.next.month)}، برنامه‌ریزی ${rel(s.plan)}</b><span>شروع ${wname(s.ns)} ${nice(s.ns)}</span></div>
-    <button class="pill ghost" onclick="customNext('${p.id}')">ساخت زودتر</button></div>`;
-  return `<div class="ps-nm ${s.k==="late"?"red":"hot"}"><div class="tx"><b>${s.label}</b><span>شروع ${s.k==="late"?"پیشنهادی ":""}${wname(s.ns)} ${nice(s.ns)}، ${rel(s.ns)}</span></div>
-    <button class="pill big" onclick="customNext('${p.id}')">ساخت ماه ${faNum(p.next.month)}</button></div>`;
-}
-/* project hero: health, the one sentence that matters, this month's progress, what's next */
-function pstatHTML(p,h,m){
-  const f=focusOf(p);
-  return `<section class="panel pstat" aria-label="وضعیت پروژه">
-    <div class="ps-top"><span class="status ${h.cls}"><i></i>${esc(h.label)}</span></div>
-    <div class="ps-line ${f.tone}${f.go?" go":""}"${f.go?` onclick="go('${f.go}')" role="link"`:""}><i></i><div><b>${f.t}</b>${f.s?`<span>${f.s}</span>`:""}</div>${f.go?`<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>`:""}</div>
-    ${m?progressHTML(p,m,true):`<div class="hint">هنوز ماهی ساخته نشده.</div>`}
-    <div class="ps-div"></div>
-    ${nextHTML(p)}
-    ${nextMonthMini(p)}
-  </section>`;
-}
-/* one month as a card: its own progress, approval and counts — tap to open it */
-function monthCard(p,m,cur){
-  const g=progressOf(p,m), pct=x=>g.total?Math.round(100*x/g.total):0;
-  const txt=g.done===0&&g.first>TODAY?`اولین انتشار ${rel(g.first)}`
-    :`<b>${faNum(g.done)}</b> از ${faNum(g.total)} منتشر شد${g.late?`، <span class="bad">${faNum(g.late)} عقب</span>`:""}`;
-  const nsh=(m.changes||[]).length, nrec=AGENDA.events.filter(e=>e.pid===p.id&&e.month===m.month&&e.kind==="recording").length;
-  return `<article class="mocard" onclick="monthSheet('${p.id}','${m.month}')">
-    <div class="mc-top"><div class="mc-num">${faNum(m.month)}</div>
-      <div class="mc-tt"><b>ماه ${faNum(m.month)}${cur?` <span class="badge ok">جاری</span>`:""}</b>
-        <span>${nice(parseJ(m.start))} تا ${nice(parseJ(m.summary.last_publish.date))}</span></div>
-      ${approvalBadge(p,m)}
-      <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></div>
-    <div class="prog"><div class="bar"><i class="d" style="width:${pct(g.done)}%"></i><i class="l" style="width:${pct(g.late)}%"></i></div></div>
-    <div class="mc-meta">${txt} · ${faNum(nrec)} ضبط${nsh?` · ${faNum(nsh)} جابه‌جایی`:""}</div>
-  </article>`;
-}
-/* the client's page covers every month, so it lives here — beside the telegram group */
-function clientCard(p){
-  return `<div class="tgcard"><div class="clic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
-    <div class="tx"><b>صفحه کارفرما</b><span>${p.has_client_link?"تقویم همه ماه‌ها، تأیید با یک لمس":"یک لینک ساده: تقویم ماه، عنوان محتواها، تأیید با یک لمس"}</span></div>
-    <button class="pill ghost" onclick="clientLink('${p.id}')">باز کردن</button></div>`;
-}
 
 /* ================= FIRST RUN ================= */
 function firstBeat(btn){
@@ -2729,60 +2658,92 @@ function renderProjects(){
     </article>`}).join("")}${inCardHTML(shown.length)}</div>`;
 }
 
-/* ============ project page ============ */
 function crumbs(parts){return parts.map(([h,t])=>{const m=h.match(/^#\/p\/([^/]+)$/);return `<a class="crumb" href="${h}"${m?` style="view-transition-name:${vtName(m[1])}"`:""}>${CHEV_BACK}${t}</a>`}).join("")}
-function renderProjectPage(p){
-  const h=health(p), m=curMonth(p);
-  document.title=p.name;
-  $("#today").innerHTML=crumbs([["#/projects","پروژه‌ها"]]);
-  $("#headline").innerHTML=`<span style="view-transition-name:${vtName(p.id)}">${esc(p.name)}</span>
-    <span class="menu" id="pm"><button class="icon-btn" onclick="this.parentElement.classList.toggle('open')" aria-label="بیشتر">${MENU_DOTS}</button>
-      <span class="pop"><button onclick="editProject('${p.id}')">ویرایش پروژه</button><button class="danger" onclick="delProject('${p.id}')">حذف پروژه</button></span></span>`;
-  $("#subline").innerHTML=`${esc(p.package_label)}، ${faNum(p.contents)} محتوا، ${faNum(p.reels_between)} ریل بین اسلایدها، ${faNum(p.recordings)} ضبط`;
-  const months=[...p.months].reverse(), attn=attentionHTML(p.id,true);
-  $("#content").innerHTML=`
-    ${pstatHTML(p,h,m)}
-    ${attn?`<div class="section-t">تصمیم‌ها <span class="n">${faNum(DECS.length)}</span></div>${attn}`:""}
-    <div class="section-t">ماه‌ها <span class="n">${faNum(months.length)}</span></div>
-    <div class="mlist">${months.map(x=>monthCard(p,x,m&&x.month===m.month)).join("")||`<div class="hint">ماهی ساخته نشده.</div>`}</div>
-    <div class="section-t">اتصال‌ها</div>
-    <div class="conns">${tgCard(p)}${clientCard(p)}</div>`;
-}
 
-/* ============ month page: river + content cards ============ */
+/* ============ month page: pick a month, see it categorized ============ */
+/* the month, categorized: five loud groups plus everything else.
+   Every row ticks, moves and opens like home — the month is just tidier. */
+const MCAT=[
+  {id:"publish",t:"انتشارها"},
+  {id:"trial",t:"تریال‌ها"},
+  {id:"recording",t:"ضبط‌ها"},
+  {id:"meeting",t:"جلسه‌ها"},
+  {id:"report",t:"گزارش‌ها"},
+  {id:"etc",t:"سایر کارها"},
+];
+const mcatOf=e=>e.kind==="publish"||e.kind==="trial"||e.kind==="recording"||e.kind==="meeting"||e.kind==="report"?e.kind:"etc";
+function mcatRow(e){
+  const s=since(), late=!e.done&&e.d>=s&&e.d<TODAY;
+  const r=e.done?"":(late?`<b class="bad">${rel(e.d)}</b>`:rel(e.d));
+  let title, sub=`${wname(e.d)} ${nice(e.d)}${r?`، ${r}`:""}`;
+  if(e.kind==="publish"||e.kind==="trial"){
+    title=e.code?`${e.kind==="publish"?"انتشار":"تریال"} محتوای ${cnum(e.code)}${e.ctitle?` — «${esc(e.ctitle)}»`:""}`:esc(faNum(shortT(e.title)));
+  }else if(e.kind==="recording"){
+    const n=(e.key.match(/^r(\d+)/)||[])[1];
+    title=`جلسه ضبط${n?` ${faNum(n)}`:""}`;
+    if(e.codes) sub+=`، محتواهای ${faNum(e.codes)}`;
+    if(e.moved) sub+=`، <em class="mv">از جمعه منتقل شد</em>`;
+  }else if(e.kind==="meeting"){title="جلسه تحلیل"}
+  else if(e.kind==="report"){title="گزارش عملکرد"}
+  else{title=(KIND[e.kind]?KIND[e.kind].t:OTHER[e.kind]||faNum(shortT(e.title)))+(e.code?` محتوای ${cnum(e.code)}`:"");
+    title=esc(title);
+    if(e.who&&e.who.length) sub+=`، ${e.who.map(esc).join("، ")}`}
+  if(e.delay) sub+=`، <em class="mv">⏰ عقب اعلام شد</em>`;
+  return evRow(e,{title,sub});
+}
+function catHTML(p,m){
+  const evs=AGENDA.events.filter(e=>e.pid===p.id&&e.month===m.month&&e.key);
+  if(!evs.length) return `<div class="calm"><div class="big">☀︎</div><b>کاری ثبت نشده.</b></div>`;
+  return MCAT.map(c=>{
+    const all=evs.filter(e=>mcatOf(e)===c.id);
+    if(!all.length) return "";
+    const open=all.filter(e=>!e.done).sort((a,b)=>a.d-b.d), done=all.filter(e=>e.done).sort((a,b)=>b.d-a.d);
+    return `<div class="section-t">${c.t} <span class="n">${faNum(done.length)} از ${faNum(all.length)}</span></div>`
+      +(open.length?`<div class="tasks">${open.map(mcatRow).join("")}</div>`:"")
+      +(done.length?`<details class="donebox"><summary>انجام‌شده (${faNum(done.length)})</summary><div class="tasks">${done.map(mcatRow).join("")}</div></details>`:"");
+  }).join("");
+}
+/* months are one tap away, and the next one is built from here too */
+function mchipsHTML(p,m){
+  return `<div class="mchips" role="tablist" aria-label="ماه‌ها">${p.months.map(x=>`<button type="button" role="tab" aria-selected="${x.month===m.month}" class="rchip${x.month===m.month?" on":""}" onclick="monthSheet('${p.id}','${x.month}')">ماه ${faNum(x.month)}</button>`).join("")}${p.next?`<button type="button" class="rchip add" onclick="customNext('${p.id}')">+ ماه ${faNum(p.next.month)}</button>`:""}</div>`;
+}
+/* the whole top of the month: progress plus the client's badge — tap for the client sheet */
+function mlineHTML(p,m){
+  const g=progressOf(p,m), pct=x=>g.total?Math.round(100*x/g.total):0;
+  const txt=g.done===0&&g.first>TODAY?`اولین انتشار ${rel(g.first)}`:`<b>${faNum(g.done)}</b> از ${faNum(g.total)} منتشر شد${g.late?`، <span class="bad">${faNum(g.late)} عقب</span>`:""}`;
+  return `<div class="mline" onclick="approvalSheet('${p.id}','${m.month}')" role="link" aria-label="کارفرما"><div class="prog"><div class="pl"><span>${txt}</span><span>${approvalBadge(p,m)}<svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></span></div><div class="bar"><i class="d" style="width:${pct(g.done)}%"></i><i class="l" style="width:${pct(g.late)}%"></i></div></div></div>`;
+}
 function renderMonthPage(p,m){
   const s=m.summary, ch=m.changes||[], shifts=Object.keys(m.shifts||{});
   const explicit=shifts.map(k=>ch.find(c=>c.key===k)).filter(Boolean);
-  document.title=`ماه ${m.month} — ${p.name}`;
-  $("#today").innerHTML=crumbs([["#/projects","پروژه‌ها"],[`#/p/${p.id}`,esc(p.name)]]);
-  $("#headline").innerHTML=`<span style="view-transition-name:m-${p.id}-${m.month}">ماه ${faNum(m.month)}</span>
+  document.title=`${p.name}، ماه ${m.month}`;
+  $("#today").innerHTML=crumbs([["#/projects","پروژه‌ها"]]);
+  $("#headline").innerHTML=`<span style="view-transition-name:${vtName(p.id)}">${esc(p.name)}</span>، ماه ${faNum(m.month)}
     <span class="menu" id="mm"><button class="icon-btn" onclick="this.parentElement.classList.toggle('open')" aria-label="بیشتر">${MENU_DOTS}</button>
       <span class="pop">
         <button onclick="openClientPage('${p.id}')">صفحه کارفرما</button>
+        <button onclick="linkTelegram('${p.id}')">گروه تلگرام</button>
+        <button onclick="crewSheet('${p.id}','${m.month}')">نیروهای ماه</button>
+        <button onclick="monthDetails('${p.id}','${m.month}')">جزئیات ماه</button>
         <button onclick="download('${esc(m.file)}')">Excel میزیتو</button>
         ${m.changes_file&&ch.length?`<button onclick="download('${esc(m.changes_file)}')">Excel تغییرات</button>`:""}
-        <button onclick="monthDetails('${p.id}','${m.month}')">جزئیات ماه</button>
+        <button onclick="editProject('${p.id}')">ویرایش پروژه</button>
         <button class="danger" onclick="delMonth('${p.id}','${m.month}')">حذف این ماه</button>
+        <button class="danger" onclick="delProject('${p.id}')">حذف پروژه</button>
       </span></span>`;
-  const g=progressOf(p,m), rvClosed=PHONE()&&!RIVER_OPEN.has(p.id+"|"+m.month);
-  $("#subline").innerHTML=`${nice(parseJ(m.start))} تا ${nice(parseJ(s.last_publish.date))}، ${g.first>TODAY?`اولین انتشار ${rel(g.first)}`:`${faNum(g.done)} از ${faNum(g.total)} منتشر شد`}، ماه بعد از ${nice(parseJ(s.next_start.date))}`;
+  $("#subline").innerHTML=`${nice(parseJ(m.start))} تا ${nice(parseJ(s.last_publish.date))}`;
   $("#content").innerHTML=`
-    ${mstatHTML(p,m)}
-    ${approvalBlock(p,m)}
-    <div class="sec film-sec"><h3>محتواها <span class="hint" id="ccSum"></span></h3><div class="roots" id="roots"></div>
-      <div class="film" id="film" tabindex="0" role="listbox" aria-label="محتواهای ماه — با فلش‌ها جابه‌جا بشین"><div class="film-in" id="ccs"></div></div>
-      <div class="fcap" id="fcap" aria-live="polite"></div><div class="film-k" id="filmK"></div></div>
-    <div class="sec"><h3>برنامه ماه</h3>${rvClosed?`<button class="rv-open" onclick="openRiver(this)"><span>برنامه کامل ماه</span><small>${faNum(AGENDA.events.filter(e=>e.pid===p.id&&e.month===m.month).length)} کار، نمایش ▾</small></button>`:""}<div id="river"${rvClosed?" hidden":""}></div></div>
+    ${mchipsHTML(p,m)}
+    ${mlineHTML(p,m)}
+    ${catHTML(p,m)}
     ${explicit.length?`<div class="sec"><h3>تغییر نسبت به برنامه اولیه</h3><div class="box" style="padding:8px 16px">
       ${explicit.map(c=>`<div class="chg"><span>${esc(faNum(shortT(c.title)))} <small class="hint">${nice(parseJ(c.from))} ← ${nice(parseJ(c.to))}</small></span>
         <button class="link" onclick="resetShift('${p.id}','${m.month}','${c.key}',this)">بازگشت</button></div>`).join("")}
       <div class="foot" style="margin:4px 0 8px;justify-content:space-between"><span class="hint">${faNum(ch.length)} فعالیت جابه‌جا شده</span>
         <button class="link" style="color:var(--red)" onclick="resetAll('${p.id}','${m.month}',this)">بازگشت کامل به برنامه اولیه</button></div>
     </div></div>`:""}
-    ${monthPager(p,m)}
 `;
-  RV_PM={p,m};if(!rvClosed)renderRiver(p,m);
-  renderContents(p,m);
+  bindSwipe($("#content"));
 }
 function monthDetails(pid,month){const p=PROJECTS.find(x=>x.id===pid),m=p.months.find(x=>x.month===month);
   openSheet(`<h2>جزئیات ماه ${faNum(month)}</h2><div class="sub">${esc(p.name)}</div>${summaryTable(m)}`)}
@@ -3855,12 +3816,15 @@ function bindSwipe(root){
     items:el=>{const k=keyOf(el),e=k&&findEv(k[0],k[1],k[2]);if(!e)return[];
       const tick=e.done?{id:"undo",ic:"\u21A9",t:"برگرداندن"}:{id:"done",ic:"\u2713",t:"انجام شد"};
       if(k[0]===IN_PID) return [tick,{id:"move",ic:"\uD83D\uDD00",t:"جابه‌جا…"}];
-      return [tick,{id:"tom",ic:"\uD83D\uDCC5",t:"فردا"},{id:"move",ic:"\uD83D\uDD00",t:"جابه‌جا…"}];},
+      const out=[tick,{id:"tom",ic:"\uD83D\uDCC5",t:"فردا"},{id:"move",ic:"\uD83D\uDD00",t:"جابه‌جا…"}];
+      if((e.kind==="publish"||e.kind==="trial")&&e.code)out.push({id:"journey",ic:"\u25C8",t:"مسیر محتوا"});
+      return out;},
     onPick:(el,id)=>{const k=keyOf(el);if(!k)return;
       if(id==="done")toggleDone(null,k[0],k[1],k[2],true);
       else if(id==="undo")toggleDone(null,k[0],k[1],k[2],false);
       else if(id==="tom")quickTomorrow(k[0],k[1],k[2],null);
-      else if(id==="move")taskSheet(k[0],k[1],k[2]);}
+      else if(id==="move")taskSheet(k[0],k[1],k[2]);
+      else if(id==="journey"){const je=findEv(k[0],k[1],k[2]);if(je&&je.code)contentSheet(k[0],k[1],je.code)}}
   });
 })();
 function shiftBody(key,d){return JSON.stringify({key,date:isoJ(d)})}
@@ -3970,42 +3934,6 @@ function crewPicker(id,init){
     if(st.has(id)){if(st.size===1){toast(`برای «${b.dataset.r}» حداقل یک نفر لازمه`);haptic([8,40,8]);return}st.delete(id)}else st.add(id);
     b.classList.toggle("on",st.has(id));haptic(4)});
   return {get:()=>Object.fromEntries(Object.entries(sel).map(([r,st])=>[r,[...st]]))};
-}
-/* the month's crew, one row inside the month hero */
-function crewLine(p,m){
-  const rs=crewRoles(), c=m.crew||{};
-  if(!rs.length) return "";
-  const pills=rs.map(({r,people})=>{const ids=(c[r]||[]).filter(i=>people.some(x=>x.id===i));
-    const names=(ids.length?people.filter(x=>ids.includes(x.id)):people).map(x=>x.name);
-    return `<span class="cw"><small>${esc(r)}</small>${esc(names.join("، "))}</span>`}).join("");
-  return `<div class="ms-crew"><span class="ms-h">نیروها</span><div class="crewline">${pills}</div>${rs.some(x=>x.people.length>1)?`<button class="link" onclick="crewSheet('${p.id}','${m.month}')">تغییر</button>`:""}</div>`;
-}
-/* month hero: progress, the month's own pulse, tiles, crew */
-function mstatHTML(p,m){
-  const recs=AGENDA.events.filter(e=>e.pid===p.id&&e.month===m.month&&e.kind==="recording").sort((a,b)=>a.d-b.d);
-  const nx=recs.find(e=>!e.done&&e.d>=TODAY);
-  const nsh=(m.changes||[]).length, un=contentsOf(p,m).filter(x=>!x.title&&x.cur>=0).length, s=m.summary;
-  return `<section class="panel mstat" aria-label="وضعیت ماه">
-    ${progressHTML(p,m,true)}
-    ${pulseHTML(p,m)}
-    <div class="dates">
-      <div class="dt"><small>ضبط</small><b>${faNum(recs.length)} جلسه${nx?`، بعدی ${rel(nx.d)}`:""}</b></div>
-      <div class="dt"><small>جابه‌جایی</small><b>${nsh?faNum(nsh)+" فعالیت":"طبق برنامه اولیه"}</b></div>
-      <div class="dt"><small>عنوان‌ها</small><b>${un?faNum(un)+" بدون عنوان":"همه نوشته شده"}</b></div>
-      <div class="dt"><small>ماه بعد از</small><b>${nice(parseJ(s.next_start.date))}</b></div>
-    </div>
-    ${crewLine(p,m)}
-  </section>`;
-}
-/* months are a journey: step to the previous or next one without going back */
-function monthPager(p,m){
-  const ms=p.months, i=ms.findIndex(x=>x.month===m.month), prev=ms[i-1], next=ms[i+1];
-  if(!prev&&!next) return "";
-  return `<nav class="pager" aria-label="ماه‌ها">
-    ${prev?`<button class="pill ghost pg-p" onclick="monthSheet('${p.id}','${prev.month}')">ماه ${faNum(prev.month)} ›</button>`:"<span></span>"}
-    <button class="link" onclick="openProject('${p.id}')">همه ماه‌ها</button>
-    ${next?`<button class="pill ghost pg-n" onclick="monthSheet('${p.id}','${next.month}')">‹ ماه ${faNum(next.month)}</button>`:"<span></span>"}
-  </nav>`;
 }
 function crewSheet(pid,month){
   const p=PROJECTS.find(x=>x.id===pid),m=p.months.find(x=>x.month===month);
@@ -4254,7 +4182,7 @@ function taskSheet(pid,month,key,preD){
     <div class="err" id="err"></div>
     <div class="foot"><button class="pill big ${e.done?"ghost":""}" id="doneBtn">${e.done?"انجام نشده":"انجام شد ✓"}</button>
       <button class="pill big" id="mvGo" style="display:none">ثبت جابه‌جایی</button><div class="grow"></div>
-      <button class="link" onclick="openProject('${pid}')">صفحه پروژه</button></div>`);
+      <button class="link" onclick="openProject('${pid}')">صفحه ماه</button></div>`);
   let target=null;
   const preview=async d=>{
     target=d;document.querySelectorAll(".dchip").forEach(b=>b.classList.toggle("on",+b.dataset.d===d));
@@ -4366,7 +4294,9 @@ async function approvalAction(pid,month,action,btn){
     toast(action==="approve"?"تأیید ثبت شد ✓":"ثبت شد")}
   catch(e){toast(e.message);if(btn)btn.disabled=false}
 }
-function approvalBlock(p,m){
+/* the client, on demand: what they said plus every answer — send, resolve, approve */
+function approvalSheet(pid,month){
+  const p=PROJECTS.find(x=>x.id===pid), m=p.months.find(x=>x.month===month);
   const a=m.approval||{}, c=m.calendar_sent;
   let body;
   if(a.status==="approved") body=`<b class="ok">✓ تأیید شد</b><span>${esc(a.by||"")}${a.at?"، "+faWhen(a.at):""}</span>`;
@@ -4385,8 +4315,10 @@ function approvalBlock(p,m){
   if(cc.length){const un=cc.filter(x=>!x.seen).length;
     body+=`<span style="display:block;margin-top:4px">بعد از تأیید ${faNum(cc.length)} تغییر داده شد؛ در صفحه کارفرما نشان داده می‌شه${un?` (<b style="color:var(--orange)">${faNum(un)} مورد هنوز دیده نشده</b>)`:"، کارفرما دید ✓"}.</span>`}
   const nT=a.status==="approved"?0:contentsOf(p,m).filter(x=>!x.title&&x.cur>=0).length;
-  if(nT) body+=`<span class="wt" style="display:block;margin-top:4px">${faNum(nT)} محتوا هنوز عنوان نداره؛ کارفرما فقط کدشان رو می‌بینه («محتوای ${cnum(m.month+"01")}، ${cnum(m.month+"02")}، …»). عنوان‌ها رو در نوار بالا بنویسین.</span>`;
-  return `<div class="sec"><h3>کارفرما</h3><div class="box apbox"><div class="tx">${body}</div><div class="row" style="flex:none;gap:8px;flex-wrap:wrap">${acts.join("")}</div></div></div>`;
+  if(nT) body+=`<span class="wt" style="display:block;margin-top:4px">${faNum(nT)} محتوا هنوز عنوان نداره؛ کارفرما فقط کدشان رو می‌بینه («محتوای ${cnum(m.month+"01")}، ${cnum(m.month+"02")}، …»). عنوان‌ها رو از «مسیر محتوا»ی هر سطر بنویسین.</span>`;
+  openSheet(`<h2>کارفرما — ماه ${faNum(month)}</h2><div class="sub">${esc(p.name)}</div>
+    <div class="box apbox" style="display:block"><div class="tx">${body}</div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">${acts.join("")}</div></div>`);
 }
 /* the client's own page: one link per project */
 function linkSheetBody(r,kind){
@@ -4433,12 +4365,6 @@ async function sendCalendar(pid,month,btn,reopen){
   catch(e){toastLong(e.message)}finally{if(btn)btn.disabled=false}
 }
 function toastLong(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),6000)}
-function tgCard(p){
-  const l=p.telegram;
-  return `<div class="tgcard"><div class="tgic">${PLANE}</div>
-    <div class="tx"><b>${l?tgWhere(l):"گروه تلگرام"}</b><span>${l?AUTO_LABEL[l.auto||"day0"]+(l.edit_thread?` · 🎬 ادیت‌ها در «${esc(l.edit_topic||"تاپیک")}»`:""):"وصل نیست — با اتصال، تقویم محتوایی هر ماه در تاپیک گروه ارسال می‌شه."}</span></div>
-    <button class="pill ghost" onclick="linkTelegram('${p.id}')">${l?"تنظیم":"اتصال"}</button></div>`;
-}
 async function linkTelegram(pid){
   const p=PROJECTS.find(x=>x.id===pid), l=p.telegram||{};
   if(!(SETTINGS.telegram&&SETTINGS.telegram.effective)) return botSetup(()=>linkTelegram(pid),()=>openProject(pid));
