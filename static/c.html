@@ -36,10 +36,18 @@ main{max-width:620px;margin:0 auto;padding:calc(var(--sat) + 18px) 20px calc(var
 .brand .dot{width:28px;height:28px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
 .hi{color:var(--muted);font-size:15px;font-weight:500}
 h1{font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.2;margin:2px 0 6px}
-.sub{color:var(--ink-2);font-size:15.5px}
-.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:16px 0 4px}
-.bar i{display:block;height:100%;background:var(--green);border-radius:3px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
-.barl{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.c-hero{position:relative;border-radius:26px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.c-cov{height:88px;position:relative;background:radial-gradient(130% 160% at 100% 0,color-mix(in srgb,var(--accent) 68%,#fff) 0,var(--accent) 52%,color-mix(in srgb,var(--accent) 76%,#000) 100%)}
+.c-cov::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='88'%3E%3Cpath d='M0 58h30l10-26 16 52 12-34h92' fill='none' stroke='%23ffffff' stroke-opacity='.14' stroke-width='3'/%3E%3C/svg%3E") repeat-x}
+.c-in{display:flex;align-items:flex-end;gap:14px;padding:0 18px;position:relative}
+.c-av{width:76px;height:76px;flex:none;margin-top:-38px;border-radius:50%;background:var(--surface);color:var(--accent);border:4px solid var(--surface);box-shadow:0 6px 18px rgba(0,0,0,.16);display:grid;place-items:center;font-size:30px;font-weight:800}
+.c-nm{flex:1;min-width:0;padding:10px 0 2px}
+.c-nm .hi{font-size:13.5px}
+.c-nm h1{font-size:25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-sub{padding:8px 18px 0;color:var(--ink-2);font-size:14.5px}
+.c-bar{height:8px;border-radius:5px;background:var(--line-2);overflow:hidden;margin:12px 18px 5px}
+.c-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--accent),var(--green));box-shadow:0 0 12px color-mix(in srgb,var(--green) 55%,transparent);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.c-barl{display:flex;justify-content:space-between;padding:0 18px 16px;color:var(--muted);font-size:13px}
 
 .tabs{display:flex;gap:6px;margin:22px 0 0;background:var(--line-2);border-radius:12px;padding:3px;width:max-content}
 .tabs button{height:34px;padding:0 16px;border-radius:9px;font-weight:650;font-size:14px;color:var(--ink-2)}
@@ -267,9 +275,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .door{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border-radius:22px;background:var(--surface);box-shadow:var(--shadow);text-align:start;min-height:78px}
 .door:active{transform:scale(.985)}
 .door .ic{width:48px;height:48px;border-radius:15px;flex:none;display:grid;place-items:center;font-size:23px}
-.door.c1 .ic{background:color-mix(in srgb,var(--accent) 13%,transparent)}
-.door.c2 .ic{background:rgba(224,49,63,.11)}
-.door.c3 .ic{background:rgba(194,120,3,.13)}
+.door.c1 .ic{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 20%,transparent),color-mix(in srgb,var(--accent) 7%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 14%,transparent)}
+.door.c2 .ic{background:linear-gradient(135deg,rgba(224,49,63,.17),rgba(224,49,63,.06));box-shadow:inset 0 0 0 1px rgba(224,49,63,.10)}
+.door.c3 .ic{background:linear-gradient(135deg,rgba(194,120,3,.19),rgba(194,120,3,.07));box-shadow:inset 0 0 0 1px rgba(194,120,3,.10)}
 .door .tx{flex:1;min-width:0} .door b{display:block;font-size:18px;font-weight:800}
 .door small{display:block;color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .door .n{flex:none;min-width:28px;height:28px;padding:0 8px;border-radius:999px;background:var(--line-2);display:grid;place-items:center;font-weight:800;font-size:13.5px}
@@ -288,8 +296,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .cmh{padding:8px 16px 4px;font-size:12px;font-weight:750;color:var(--muted);background:var(--line-2)}
 .cmh+.row::before{display:none}
 .cempty{padding:18px;color:var(--muted);font-size:14px;text-align:center}
-.cfab{position:fixed;left:16px;bottom:calc(var(--sab) + 18px);z-index:19;width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:grid;place-items:center;
-  box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 38%,transparent),0 2px 6px rgba(0,0,0,.12);cursor:pointer;transition:transform .2s,opacity .2s}
+.cfab{position:fixed;left:16px;bottom:calc(var(--sab) + 18px);z-index:19;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 78%,#fff),var(--accent) 55%,color-mix(in srgb,var(--accent) 82%,#000));color:#fff;display:grid;place-items:center;
+  box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 38%,transparent),0 2px 6px rgba(0,0,0,.12),0 0 0 5px color-mix(in srgb,var(--accent) 13%,transparent);cursor:pointer;transition:transform .2s,opacity .2s}
 .cfab[hidden]{display:none}
 .cfab:active{transform:scale(.92)}
 .cfab svg{width:26px;height:26px}
@@ -299,6 +307,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .cfab-tip::before{content:"";position:absolute;left:-5px;top:50%;margin-top:-5px;border:5px solid transparent;border-left:0;border-right-color:var(--ink)}
 .cfab.tip .cfab-tip{display:block;animation:cfTip 2.4s ease-in-out infinite}
 @keyframes cfTip{50%{transform:translate(4px,-50%)}}
+.cfab i.pop{animation:cfPop .45s cubic-bezier(.2,.9,.3,1.35)}
+@keyframes cfPop{0%{transform:scale(.2)}100%{transform:scale(1)}}
 body.sheeted .cfab,body.rc-open .cfab{opacity:0;pointer-events:none;transform:scale(.6)}
 body.has-cfab #app{padding-bottom:calc(var(--sab) + 96px)}
 @media (prefers-reduced-motion:reduce){.cfab.tip .cfab-tip{animation:none}}
@@ -604,6 +614,16 @@ function doorHTML(p, ic, cls, title, sub, n) {
   return `<button class="door ${cls}" data-act="pg" data-p="${p}"><span class="ic">${ic}</span><span class="tx"><b>${title}</b><small>${sub}</small></span>${n ? `<span class="n">${n}</span>` : ""}<i class="chev">‹</i></button>`;
 }
 
+/* the home hero: cover + project avatar + progress, same family as the team's profile card */
+function heroHTML(f, total, pub) {
+  const av = ((D.project || "ر").trim()[0] || "ر");
+  return `<section class="c-hero fade"><div class="c-cov"></div><div class="c-in"><div class="c-av">${esc(av)}</div>
+    <div class="c-nm"><div class="hi">تقویم محتوایی${D.months.length > 1 ? `، ${fa(D.months.length)} ماه همکاری` : ""}</div><h1 title="${esc(D.project)}">${esc(D.project)}</h1></div></div>
+    <div class="c-sub">${esc(fa(f.label))}${f.over ? "" : "، همین ماه"}، ${fa(total)} محتوا، ${esc(fa(f.range))}</div>
+    <div class="c-bar"><i style="width:${total ? 100 * pub / total : 0}%"></i></div>
+    <div class="c-barl"><span>${pub ? `${fa(pub)} از ${fa(total)} منتشر شد` : "هنوز چیزی منتشر نشده"}</span><span>${pub === total && total ? "ماه کامل شد ✓" : ""}</span></div></section>`;
+}
+
 function render() {
   if (!D.months.length) { $("#app").innerHTML = `<div class="err"><div><b>هنوز برنامه‌ای نیست</b>به‌زودی این‌جا قرار می‌گیره.</div></div>`; return; }
   const b = D.brand;
@@ -613,11 +633,7 @@ function render() {
   const pg = PAGE();
   if (pg) { $("#app").innerHTML = pageHTML(pg, live.length ? live : [f]); document.title = "تقویم " + D.project; return; }
   const total = f.contents.length, pub = f.published;
-  let h = offlineBanner() + `<div class="brand">${b.logo ? `<img src="${API}/logo" alt="">` : `<span class="dot">${esc((b.name || "ر").trim()[0])}</span>`}<span>${esc(b.name || "تقویم محتوایی")}</span></div>
-    <section class="fade"><div class="hi">تقویم محتوایی${D.months.length > 1 ? `، ${fa(D.months.length)} ماه همکاری` : ""}</div><h1>${esc(D.project)}</h1>
-    <div class="sub">${esc(fa(f.label))}${f.over ? "" : "، همین ماه"}، ${fa(total)} محتوا، ${esc(fa(f.range))}</div>
-    <div class="bar"><i style="width:${total ? 100 * pub / total : 0}%"></i></div>
-    <div class="barl"><span>${pub ? `${fa(pub)} از ${fa(total)} منتشر شد` : "هنوز چیزی منتشر نشده"}</span><span>${pub === total && total ? "ماه کامل شد ✓" : ""}</span></div></section>`;
+  let h = offlineBanner() + `<div class="brand">${b.logo ? `<img src="${API}/logo" alt="">` : `<span class="dot">${esc((b.name || "ر").trim()[0])}</span>`}<span>${esc(b.name || "تقویم محتوایی")}</span></div>` + heroHTML(f, total, pub);
   h += helloHTML() || pushHTML();
   const un = unseen();
   if (un.length) h += `<div class="card chg fade"><div class="chg-h"><span class="ic">↻</span><div><b>تغییر در برنامه</b><span>${D.months.some(m => (m.approval || {}).status === "approved") ? "بعد از تأیید شما این موارد عوض شد" : "بعد از ارسال تقویم این موارد عوض شد"}</span></div></div>
@@ -895,7 +911,7 @@ function chatStart() {
   fab.onclick = () => { fab.classList.remove("tip"); RitmChat.open(); };
   document.addEventListener("ritmchat", e => document.body.classList.toggle("rc-open", e.detail.open));
   RitmChat.init({base: `/api/c/${TOKEN}/chat`, sw: "/c/sw.js", swScope: "/c/", arm: () => OV.arm(), disarm: () => OV.disarm(),
-    onUnread: c => { n.textContent = c ? fa(c > 99 ? "99+" : c) : ""; fab.setAttribute("aria-label", c ? `پیام‌ها، ${fa(c)} پیام تازه` : "پیام‌ها"); }});
+    onUnread: c => { n.textContent = c ? fa(c > 99 ? "99+" : c) : ""; fab.setAttribute("aria-label", c ? `پیام‌ها، ${fa(c)} پیام تازه` : "پیام‌ها"); if (c > (chatStart._p || 0)) { n.classList.remove("pop"); void n.offsetWidth; n.classList.add("pop"); } chatStart._p = c; }});
 }
 /* chat arrives after the first paint: ~150KB off the critical path */
 function chatLazy() {
