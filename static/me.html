@@ -15,7 +15,7 @@
 <title>کارهای من</title>
 <style>
 @font-face{font-family:"Vazirmatn";src:url("/static/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
-:root{
+:root{color-scheme:light dark;
   --bg:#f2f6f3;--surface:#fff;--ink:#1d1d1f;--ink-2:#424245;--muted:#86868b;--line:rgba(0,0,0,.08);--line-2:rgba(0,0,0,.05);
   --accent:#0b7a52;--accent-soft:rgba(11,122,82,.09);--green:#1d9a5b;--green-soft:rgba(29,154,91,.10);
   --orange:#c46a00;--orange-soft:rgba(232,140,20,.12);--red:#d70015;--red-soft:rgba(215,0,21,.08);
@@ -343,7 +343,7 @@ body.has-cfab #app{padding-bottom:calc(var(--sab) + 96px)}
 .m41-pf.marq .mq{animation:mqGo 8s ease-in-out infinite alternate}
 @keyframes mqGo{to{transform:translateX(var(--sh,0px))}}
 .m41-roles span{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
-.m41-roles span.boss{background:#0b7a52;color:#fff}
+.m41-roles span.boss{background:var(--accent);color:#fff}
 .m41-pf .day{padding:10px 18px 0;color:var(--muted);font-size:13.5px;font-weight:600}
 .m41-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 14px 16px}
 .m41-stats button{background:var(--bg);border-radius:16px;padding:10px 6px;text-align:center}
@@ -1035,6 +1035,61 @@ let reportEditing = false, repOpen = false;
 
 function find(k) { return D.events.find(e => ekey(e) === k); }
 
+/* rapid ticks vs. server snapshots: an in-flight tick is remembered, and any snapshot
+   (tick reply, live sync, reload) gets the pending ticks re-applied before it lands —
+   so a slow reply can never un-tick what the fingers already did. */
+const PEND = new Map();   // ekey -> {on, t}
+let PDIRTY = false;       // fresh data arrived while fingers/ticks were busy: repaint when calm
+function applyPend(nd) {
+  if (!PEND.size || !nd || !nd.events) return;
+  for (const e of nd.events) { const p = PEND.get(ekey(e)); if (p) e.done = p.on; }
+}
+function applyTeamPend(nt) {
+  if (!PEND.size || !nt || !nt.members) return;
+  const one = e => { const p = PEND.get(ekey(e)); if (p) e.done = p.on; };
+  for (const m of nt.members) (m.events || []).forEach(one);
+  (nt.internal || []).forEach(one);
+}
+/* fingers currently down: repaints wait, so a tap never lands on a swapped-out list */
+let TOUCH = 0;
+addEventListener("pointerdown", () => { TOUCH++; }, {passive: true, capture: true});
+addEventListener("pointerup", () => { if (TOUCH) TOUCH--; }, {passive: true, capture: true});
+addEventListener("pointercancel", () => { TOUCH = 0; }, {passive: true, capture: true});
+function settleRender() {
+  clearTimeout(settleRender.t);
+  settleRender.t = setTimeout(function again() {
+    const now = Date.now();
+    for (const [k, p] of PEND) if (now - p.t > 20000) PEND.delete(k);   // a hung POST never blocks paints
+    if (PEND.size || TOUCH || meBusy()) { settleRender.t = setTimeout(again, 400); return; }
+    if (PDIRTY) { PDIRTY = false; render(); }
+  }, 500);
+}
+function adoptD(nd) {
+  if (!nd || !nd.events) return;
+  applyPend(nd);
+  if (D && JSON.stringify(nd) === JSON.stringify(D)) return;
+  D = nd;
+  if (PEND.size || meBusy()) { PDIRTY = true; settleRender(); } else render();
+}
+function adoptT(nt) {
+  if (!nt || !nt.members) return;
+  applyTeamPend(nt);
+  if (T && JSON.stringify(nt) === JSON.stringify(T)) return;
+  T = nt;
+  if (VIEW !== "team") return;
+  if (PEND.size || meBusy()) { PDIRTY = true; settleRender(); } else render();
+}
+/* one row, in place: no full repaint, so fast taps never land on a swapped-out list */
+function paintTick(k, on, late) {
+  document.querySelectorAll(".row[data-k]").forEach(r => {
+    if (r.dataset.k !== k) return;
+    r.classList.toggle("done", on);
+    r.classList.toggle("late", !!late);
+    const chk = r.querySelector(".chk");
+    if (chk) chk.setAttribute("aria-label", on ? "برگرداندن" : "انجام شد");
+  });
+}
+
 function helloHTML() {
   try { if (RO || localStorage.getItem("me-hello-" + TOKEN)) return ""; } catch (_) { return ""; }
   return `<section class="card hellocard fade"><div class="hh"><b>این صفحه مال توست 👋</b>
@@ -1069,15 +1124,30 @@ function dayDone(n) {
 }
 async function tick(e, on, note) {
   if (RO) return;
-  e.done = on; buzz(); render();
+  const k = ekey(e);
+  e.done = on; PEND.set(k, {on, t: Date.now()}); buzz(); paintTick(k, on, e.when === "late" && !on);
   try {
-    D = await api("/done", {pid: e.pid, month: e.month, key: e.key, done: on, note: note || ""});
-    render();
+    const r = await api("/done?light=1", {pid: e.pid, month: e.month, key: e.key, done: on, note: note || ""});
+    PEND.delete(k);
+    if (r && r.event) {                        // the server's word for this task, merged in place
+      const cur = find(k), srv = r.event;
+      if (cur) { cur.done = srv.done; cur.done_by = srv.done_by; cur.done_at = srv.done_at;
+        if (srv.delay !== undefined) cur.delay = srv.delay;
+        if (srv.notes !== undefined) { cur.notes = srv.notes; cur.notes_n = srv.notes_n; }
+        paintTick(k, cur.done, cur.when === "late" && !cur.done); }
+    } else if (r && r.events) adoptD(r);       // old server: full snapshot, pendings win
+    PDIRTY = true; settleRender();             // counters and sections catch up once the fingers rest
     snapSave();
     const n = on && dayClosed();
     if (n && dayDone(n)) return;
-    if (on && !note) toast("ثبت شد", "نوشتن در روند", () => openTask(find(ekey(e)), "note"));
-  } catch (err) { e.done = !on; render(); toast(err.message); }
+    if (on && !note) toast("ثبت شد", "نوشتن در روند", () => openTask(find(k), "note"));
+  } catch (err) {
+    PEND.delete(k);
+    const cur = find(k);
+    if (cur) { cur.done = !on; paintTick(k, cur.done, cur.when === "late" && !cur.done); }
+    PDIRTY = true; settleRender();
+    toast(err.message);
+  }
 }
 
 /* the phone's Back closes what is open on top (and steps back one level) instead of leaving the page */
@@ -1210,7 +1280,7 @@ function openLate(e) {
     $("#lateGo").disabled = true;
     const body = {pid: e.pid, month: e.month, key: e.key, reason};
     if (days === -1) body.to = to; else body.days = days;
-    try { D = await api("/late", body); closeSheet(); render(); snapSave(); toast("به مدیر خبر داده شد"); }
+    try { const nd = await api("/late", body); closeSheet(); adoptD(nd); snapSave(); toast("به مدیر خبر داده شد"); }
     catch (err) { $("#lateGo").disabled = false; toast(err.message); }
   };
 }
@@ -1220,7 +1290,7 @@ function openLate(e) {
 const tAll = () => T ? T.members.flatMap(m => m.events).concat(T.internal) : [];
 const tfind = k => tAll().find(e => ekey(e) === k);
 async function loadTeam(quiet) {
-  try { T = await api("/team"); if (VIEW === "team" && !$("#sheet").classList.contains("on")) render(); }
+  try { adoptT(await api("/team")); }
   catch (err) { if (!quiet) toast(err.message); }
 }
 function trow(e, own) {
@@ -1408,14 +1478,19 @@ function tMonth() {
   return h;
 }
 async function supCall(path, body, msg) {
-  try { T = await api(path, body); render(); if (msg) toast(msg); api("").then(x => { D = x; }).catch(() => {}); return true; }
+  try { adoptT(await api(path, body)); if (msg) toast(msg); api("").then(adoptD, () => {}); return true; }
   catch (err) { toast(err.message); return false; }
 }
 async function supTick(e, on, note) {
-  e.done = on; buzz(); render();
+  const k = ekey(e);
+  e.done = on; PEND.set(k, {on, t: Date.now()}); buzz(); paintTick(k, on, e.when === "late" && !on);
   const ok = await supCall("/sup/done", {pid: e.pid, month: e.month, key: e.key, done: on, note: note || ""});
-  if (!ok) { e.done = !on; render(); }
-  else if (on && e.rep && !note) toast("ثبت شد؛ دفعه بعد هم خودش اضافه شد ↻");
+  PEND.delete(k);
+  const cur = tfind(k);
+  if (!ok) { if (cur) { cur.done = !on; paintTick(k, cur.done, cur.when === "late" && !cur.done); } }
+  else { if (cur) paintTick(k, cur.done, cur.when === "late" && !cur.done);
+    if (on && e.rep && !note) toast("ثبت شد؛ دفعه بعد هم خودش اضافه شد ↻"); }
+  PDIRTY = true; settleRender();
 }
 function supSheet(e) {
   if (!e) return;
@@ -1588,7 +1663,7 @@ document.addEventListener("click", async ev => {
     else if (act === "t-note") { const e = se(), text = $("#supNote").value.trim();
       if (!text) { $("#supNote").focus(); return; }
       ta.disabled = true;
-      try { T = await api("/sup/note", {pid: e.pid, month: e.month, key: e.key, text}); const ne = tfind(ekey(e));
+      try { const nt = await api("/sup/note", {pid: e.pid, month: e.month, key: e.key, text}); applyTeamPend(nt); T = nt; const ne = tfind(ekey(e));
         if (ne) { $("#thr").innerHTML = threadItems(ne); $("#thr").lastElementChild.scrollIntoView({block: "nearest", behavior: "smooth"}); }
         $("#supNote").value = ""; $("#supNote").style.height = ""; buzz(); toast("در روند ثبت شد"); }
       catch (err) { toast(err.message); }
@@ -1627,7 +1702,7 @@ document.addEventListener("click", async ev => {
     const e = se(), text = $("#noteText").value.trim();
     if (!text) { $("#noteText").focus(); return; }
     a.disabled = true;
-    try { D = await api("/note", {pid: e.pid, month: e.month, key: e.key, text}); const ne = find(ekey(e));
+    try { const nd = await api("/note", {pid: e.pid, month: e.month, key: e.key, text}); applyPend(nd); D = nd; const ne = find(ekey(e));
       if (ne) { ne.unread = 0; $("#thr").innerHTML = threadItems(ne); $("#thr").lastElementChild.scrollIntoView({block: "nearest", behavior: "smooth"}); }
       $("#noteText").value = ""; $("#noteText").style.height = ""; buzz(); toast("در روند ثبت شد؛ مدیر می‌بینه"); }
     catch (err) { toast(err.message); }
@@ -1638,9 +1713,11 @@ document.addEventListener("click", async ev => {
   else if (act === "rep-send") {
     a.disabled = true; a.textContent = "در حال فرستادن…";
     try {
-      D = await api("/report", {text: $("#repText").value.trim()});
+      const rtext = $("#repText").value.trim();
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       reportEditing = false; draft = ""; try { localStorage.removeItem("me-draft-" + TOKEN); } catch (_) {}
-      render(); buzz(); toast("گزارش برای مدیر رفت");
+      adoptD(await api("/report", {text: rtext}));
+      buzz(); toast("گزارش برای مدیر رفت");
     } catch (err) { a.disabled = false; a.textContent = "بفرست برای مدیر"; toast(err.message); }
   }
 });
@@ -1669,8 +1746,7 @@ function snapSave() { if (!TOKEN || !D) return; clearTimeout(SNAP_T); SNAP_T = s
 function snapLoad() { try { if (!TOKEN) return null; const x = JSON.parse(localStorage.getItem(SNAP) || "null"); if (!x || !x.D || !x.D.events || Date.now() - x.at > 6 * 36e5) return null; return x; } catch (e) { return null; } }
 async function load(quiet) {
   try {
-    const before = D ? JSON.stringify(D) : null;
-    D = await api("");
+    adoptD(await api(""));
     document.title = "کارهای " + D.member.name;
     if (!quiet) { try {
       if (!location.hash && TOKEN && !new URLSearchParams(location.search).get("task") && !sessionStorage.getItem("ritm-open-task")) {
@@ -1679,7 +1755,6 @@ async function load(quiet) {
       }
     } catch (_) {} }
     if (D.support && !RO && !T && VIEW !== "team") loadTeam(true);
-    if (before !== JSON.stringify(D) && !$("#sheet").classList.contains("on") && !(document.activeElement && document.activeElement.id === "repText")) render();
     snapSave();
     let want = (location.hash.match(/^#t=([^&]+)/) || [])[1] || (new URLSearchParams(location.search).get("task") ? encodeURIComponent(new URLSearchParams(location.search).get("task")) : "");
     try { const w = sessionStorage.getItem("ritm-open-task"); if (w && !quiet) { sessionStorage.removeItem("ritm-open-task"); want = encodeURIComponent(w); } } catch (_) {}
@@ -1784,10 +1859,8 @@ liveStart(meBusy, async () => {
   const nd = await api("");
   const nt = nd.support && !RO && VIEW === "team" ? await api("/team") : null;
   if (meBusy()) return false;
-  let ch = false;
-  if (JSON.stringify(nd) !== JSON.stringify(D)) { D = nd; ch = true; }
-  if (nt && JSON.stringify(nt) !== JSON.stringify(T)) { T = nt; ch = true; }
-  if (ch) render();
+  adoptD(nd);
+  if (nt) adoptT(nt);
 });
 setInterval(() => document.visibilityState === "visible" && !meBusy() && load(true), 300000);   // a new day starts on its own
 </script>

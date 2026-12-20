@@ -16,7 +16,7 @@
 <link rel="icon" href="/static/icons/icon-192.png?v=41">
 <style>
 @font-face{font-family:"Vazirmatn";src:url("/static/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
-:root{
+:root{color-scheme:light dark;
   --bg:#f2f6f3; --surface:#ffffff; --surface-2:#fbfbfd; --ink:#1d1d1f; --ink-2:#424245; --muted:#86868b;
   --line:rgba(0,0,0,.08); --line-2:rgba(0,0,0,.05);
   --accent:#0b7a52; --accent-ink:#ffffff; --accent-soft:rgba(11,122,82,.09);
@@ -1123,7 +1123,7 @@ html[data-nav=side]::view-transition-new(page){animation:vtRise .3s var(--out) b
 .sr-it{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:8px 10px;border-radius:12px;min-height:52px;transition:background .12s}
 .sr-it.on{background:var(--accent-soft)}
 .sr-it .ic{width:32px;height:32px;border-radius:9px;background:var(--line-2);color:var(--ink-2);display:grid;place-items:center;flex:none}
-.sr-it .ic.k-recording{background:color-mix(in srgb,#ff3b30 12%,transparent);color:#d70015}
+.sr-it .ic.k-recording{background:color-mix(in srgb,#ff3b30 12%,transparent);color:var(--red)}
 .sr-it .ic.k-publish,.sr-it .ic.c{background:var(--accent-soft);color:var(--accent)}
 .sr-it .ic.pr{background:var(--ink);color:var(--surface);font-weight:800;font-size:14px}
 .sr-it .ic.tm{border-radius:50%;background:var(--green-soft);color:var(--green);font-weight:800;font-size:14px}
