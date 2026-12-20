@@ -325,7 +325,7 @@ body.tdrag [data-drop]{outline:1.5px dashed transparent}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* round 20 */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-@media (pointer:coarse){.replater button{padding:10px 8px;margin:-6px -4px}}
+@media (pointer:coarse){.replater button{padding:10px 8px;margin:-6px -4px}.m41-back{position:relative}.m41-back::after{content:"";position:absolute;inset:-4px -10px}}
 
 /* «پیام‌ها»: one round button, always in reach (left: away from where the lines start) */
 .cfab{position:fixed;left:16px;bottom:calc(var(--sab) + 18px);z-index:19;width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:grid;place-items:center;
@@ -775,8 +775,8 @@ const sortEv = (a, b) => (a.done - b.done) || (a.date < b.date ? -1 : a.date > b
 /* round 42: every part opens on its own page (with a back button), the home stays a short list of doors */
 const PAGE = () => { const m = location.hash.match(/^#v=([^&]+)/); return m ? decodeURIComponent(m[1]) : ""; };
 let PG_FROM_HOME = false;
-function goPage(p) { PG_FROM_HOME = true; location.hash = "v=" + encodeURIComponent(p); }
-function pageBack() { if (PG_FROM_HOME) { PG_FROM_HOME = false; history.back(); } else history.replaceState(null, "", location.pathname + location.search), render(); }
+function goPage(p) { PG_FROM_HOME = true; try { if (TOKEN) sessionStorage.setItem("me-pg-" + TOKEN, p); } catch (_) {} location.hash = "v=" + encodeURIComponent(p); }
+function pageBack() { try { sessionStorage.removeItem("me-pg-" + TOKEN); } catch (_) {} if (PG_FROM_HOME) { PG_FROM_HOME = false; history.back(); } else history.replaceState(null, "", location.pathname + location.search), render(); }
 addEventListener("hashchange", () => { if (!/^#t=/.test(location.hash)) { closeSheet(); render(); scrollTo(0, 0); } });
 
 const freshEv = () => RO ? [] : D.events.filter(e => !e.done && (e.fresh || e.unread)).sort(sortEv);
@@ -956,7 +956,7 @@ function helloHTML() {
   try { if (RO || localStorage.getItem("me-hello-" + TOKEN)) return ""; } catch (_) { return ""; }
   return `<section class="card hellocard fade"><div class="hh"><b>این صفحه مال توست 👋</b>
     <button class="shx" data-act="hello-x" aria-label="بستن"><svg width="12" height="12" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="hello"><div><i>۱</i><span>کارهای امروزت همین پایینه.<small>کارهای روزهای بعد زیر «این هفته» میاد.</small></span></div>
+    <div class="hello"><div><i>۱</i><span>کارهای امروزت زیر کاشی «امروز»ه.<small>عقب‌افتاده‌ها و روزهای بعد هم کاشی خودشون رو دارن.</small></span></div>
     <div><i>۲</i><span>کاری رو انجام دادی؟ دایره کنارش رو بزن.<small>اشتباه زدی؟ دوباره بزن. روی خود کار بزنی، «روند کار» باز می‌شه: هر قدم رو با تاریخ و ساعت بنویس تا مدیر ببینه.</small></span></div>
     <div><i>۳</i><span>آخر روز یک خط گزارش بفرست.</span></div>
     <div><i>۴</i><span>با هم‌تیمی‌ها حرف بزن: دکمه گرد آبی پایین صفحه.<small>مثل تلگرام؛ پیام بنویس یا صدا بفرست.</small></span></div>
@@ -990,6 +990,7 @@ async function tick(e, on, note) {
   try {
     D = await api("/done", {pid: e.pid, month: e.month, key: e.key, done: on, note: note || ""});
     render();
+    snapSave();
     const n = on && dayClosed();
     if (n && dayDone(n)) return;
     if (on && !note) toast("ثبت شد", "نوشتن در روند", () => openTask(find(ekey(e)), "note"));
@@ -1127,7 +1128,7 @@ function openLate(e) {
     $("#lateGo").disabled = true;
     const body = {pid: e.pid, month: e.month, key: e.key, reason};
     if (days === -1) body.to = to; else body.days = days;
-    try { D = await api("/late", body); closeSheet(); render(); toast("به مدیر خبر داده شد"); }
+    try { D = await api("/late", body); closeSheet(); render(); snapSave(); toast("به مدیر خبر داده شد"); }
     catch (err) { $("#lateGo").disabled = false; toast(err.message); }
   };
 }
@@ -1560,18 +1561,31 @@ function openWanted(k) {
 }
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", ev => { const k = ev.data && ev.data.ritmTask;
   if (k) load(true).then(() => openWanted(k)); });
+/* snapshot: this phone opens instantly, then the fresh truth lands (same as the manager's page) */
+const SNAP = "me-snap-" + TOKEN;
+let SNAP_T = 0;
+function snapSave() { if (!TOKEN || !D) return; clearTimeout(SNAP_T); SNAP_T = setTimeout(() => { try { localStorage.setItem(SNAP, JSON.stringify({at: Date.now(), D})); } catch (e) { try { localStorage.removeItem(SNAP); } catch (_) {} } }, 800); }
+function snapLoad() { try { if (!TOKEN) return null; const x = JSON.parse(localStorage.getItem(SNAP) || "null"); if (!x || !x.D || !x.D.events || Date.now() - x.at > 6 * 36e5) return null; return x; } catch (e) { return null; } }
 async function load(quiet) {
   try {
+    const before = D ? JSON.stringify(D) : null;
     D = await api("");
     document.title = "کارهای " + D.member.name;
+    if (!quiet) { try {
+      if (!location.hash && TOKEN && !new URLSearchParams(location.search).get("task") && !sessionStorage.getItem("ritm-open-task")) {
+        const pg = sessionStorage.getItem("me-pg-" + TOKEN);
+        if (pg) history.replaceState(null, "", "#v=" + encodeURIComponent(pg));
+      }
+    } catch (_) {} }
     if (D.support && !RO && !T && VIEW !== "team") loadTeam(true);
-    if (!$("#sheet").classList.contains("on") && !(document.activeElement && document.activeElement.id === "repText")) render();
+    if (before !== JSON.stringify(D) && !$("#sheet").classList.contains("on") && !(document.activeElement && document.activeElement.id === "repText")) render();
+    snapSave();
     let want = (location.hash.match(/^#t=([^&]+)/) || [])[1] || (new URLSearchParams(location.search).get("task") ? encodeURIComponent(new URLSearchParams(location.search).get("task")) : "");
     try { const w = sessionStorage.getItem("ritm-open-task"); if (w && !quiet) { sessionStorage.removeItem("ritm-open-task"); want = encodeURIComponent(w); } } catch (_) {}
     if (want && !quiet) { history.replaceState(null, "", location.pathname); openWanted(decodeURIComponent(want)); }
   } catch (err) {
-    if (!quiet || !D) $("#app").innerHTML = `<div class="err"><div><b>${esc(err.message)}</b>${err.message.includes("لینک") ? "از مدیرپروژه بخواه لینک تازه بفرسته." : (location.protocol === "https:" ? "کامپیوتر دفتر در دسترس نیست؛ کمی بعد دوباره باز کن." : "به Wi-Fi دفتر وصل شو و دوباره باز کن.")}</div></div>`;
-    else toast("ارتباط با دفتر قطعه");
+    if (!D) $("#app").innerHTML = `<div class="err"><div><b>${esc(err.message)}</b>${err.message.includes("لینک") ? "از مدیرپروژه بخواه لینک تازه بفرسته." : (location.protocol === "https:" ? "کامپیوتر دفتر در دسترس نیست؛ کمی بعد دوباره باز کن." : "به Wi-Fi دفتر وصل شو و دوباره باز کن.")}</div></div>`;
+    else toast(quiet ? "ارتباط با دفتر قطعه" : err.message);
   }
 }
 /* «مدیر»: the app on the home screen opens here (?hub=1) and asks every time — my own tasks, or the whole system */
@@ -1616,6 +1630,7 @@ function hubChoose(force) {
     if (b.dataset.h === "all") { b.disabled = true; hubAll(o); }
     else { o.classList.remove("on"); setTimeout(() => o.remove(), 300); } };
 }
+{ const snap = snapLoad(); if (snap) { D = snap.D; document.title = "کارهای " + (D.member ? D.member.name : "من"); try { render(); } catch (e) { D = null; } } }
 load().then(() => hubChoose(false));
 /* «پیام‌ها»: the team's own chat, from anyone's page */
 function chatStart() {
