@@ -517,25 +517,6 @@ button.m41-pj{display:block;width:100%;text-align:start;padding:12px 14px 11px;m
 .m41-paged .m41-fl{padding:12px 14px}
 
 
-/* lux: a slow golden-green aurora behind everything — transform-only, composited, near-free on phones.
-   body goes transparent so the wash lives on <html> and the blobs (z:-1) sit between them and all content. */
-body{background:transparent}
-.lux{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.lux i{position:absolute;border-radius:50%;filter:blur(55px);will-change:transform}
-.lux i:nth-child(1){width:72vmax;height:72vmax;top:-22vmax;right:-17vmax;
-  background:radial-gradient(circle,color-mix(in srgb,#d8b45c 34%,transparent) 0,transparent 62%);animation:luxA 30s ease-in-out infinite alternate}
-.lux i:nth-child(2){width:86vmax;height:86vmax;bottom:-28vmax;left:-22vmax;
-  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 28%,transparent) 0,transparent 62%);animation:luxB 24s ease-in-out infinite alternate-reverse}
-.lux i:nth-child(3){width:64vmax;height:64vmax;top:30%;left:16%;
-  background:radial-gradient(circle,color-mix(in srgb,#7dd3c0 22%,transparent) 0,transparent 62%);animation:luxC 36s ease-in-out infinite alternate}
-@keyframes luxA{to{transform:translate(-13vmax,10vmax) scale(1.18)}}
-@keyframes luxB{to{transform:translate(12vmax,-9vmax) scale(1.14)}}
-@keyframes luxC{to{transform:translate(-10vmax,-12vmax) scale(.9)}}
-/* the sheen: a slow shaft of light crossing the screen every ~half minute — the motion you can feel */
-.lux b{position:absolute;top:-25%;bottom:-25%;left:-40%;width:34%;transform:skewX(-12deg);
-  background:linear-gradient(100deg,transparent,rgba(255,255,255,.11),transparent);animation:luxS 26s ease-in-out infinite}
-@keyframes luxS{0%{left:-40%}55%,100%{left:110%}}
-@media (prefers-color-scheme:dark){.lux i{opacity:.8}}
 
 /* pwa: one quiet install strip; gone once installed, dismissed, or already standalone */
 .pwa{position:sticky;top:0;z-index:14;display:flex;align-items:center;justify-content:center;gap:10px;padding:9px 14px;
@@ -546,10 +527,19 @@ body{background:transparent}
 .pwa span{opacity:.72;font-size:12px}
 .pwa [data-p="go"]{flex:none;height:34px;padding:0 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;font-size:14px}
 .pwa [data-p="x"]{flex:none;width:30px;height:30px;border-radius:50%;opacity:.6;font-size:18px;line-height:1}
+
+/* lux, Apple-cut: near-flat. A whisper of brand light up top, a breath of gold that swells once in a blue moon. */
+body{background:transparent}
+.lux{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.lux i{position:absolute;inset:0}
+.lux i:nth-child(1){background:radial-gradient(115% 42% at 50% -8%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 70%)}
+.lux i:nth-child(2){background:radial-gradient(120% 90% at 50% 115%,color-mix(in srgb,var(--ink) 5%,transparent),transparent 60%)}
+.lux i:nth-child(3){background:radial-gradient(46% 30% at 82% 12%,color-mix(in srgb,#d8b45c 7%,transparent),transparent 70%);animation:luxBreathe 18s ease-in-out infinite alternate;will-change:transform,opacity}
+@keyframes luxBreathe{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.05)}}
 </style>
 </head>
 <body>
-<div class="lux" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+<div class="lux" aria-hidden="true"><i></i><i></i><i></i></div>
 <main id="app"><div class="skw" aria-label="در حال باز شدن"><div class="sk" style="width:40%;height:16px"></div><div class="sk" style="width:62%;height:38px"></div>
   <div class="sk" style="width:48%;height:16px;margin-bottom:34px"></div><div class="sk" style="height:66px;border-radius:20px"></div><div class="sk" style="height:66px;border-radius:20px"></div><div class="sk" style="height:66px;border-radius:20px"></div></div></main>
 <div class="scrim" id="scrim"></div>
