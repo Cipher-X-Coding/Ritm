@@ -2,6 +2,7 @@
 ریتم — پلتفرم برنامه‌ریزی پروژه‌ها (خروجی Excel برای میزیتو)
 Run:  python3 app.py   (serves on 0.0.0.0:8000)
 """
+import html
 import json
 import urllib.parse
 import os
@@ -28,6 +29,7 @@ import notifier
 import tgvideo
 import telegram_bot as tg
 import voice
+import og
 import chat as chat_mod
 import reflow
 import remote
@@ -3578,11 +3580,89 @@ def _me_auth(token):
     return db, mem
 
 
+OGCACHE = os.path.join(DATA_DIR, "data", "og")  # rendered preview cards; regenerable, like videos
+
+
+def _pub_base():
+    pub = SERVER_URL if SERVER else remote.public_url()
+    return pub if pub.startswith("https://") else ""
+
+
+def _og_page(filename, title, desc, img):
+    """The static page + link-preview tags (cheap: one file read, no payload)."""
+    with open(os.path.join(app.static_folder, filename), encoding="utf-8") as f:
+        body = f.read()
+    tags = ('<meta property="og:type" content="website">\n<meta property="og:locale" content="fa_IR">\n'
+            f'<meta property="og:title" content="{html.escape(title, quote=True)}">\n'
+            f'<meta property="og:description" content="{html.escape(desc, quote=True)}">\n'
+            + (f'<meta property="og:image" content="{img}">\n<meta property="og:image:width" content="1200">\n'
+               '<meta property="og:image:height" content="630">\n' if img else '')
+            + '<meta name="twitter:card" content="summary_large_image">\n')
+    return body.replace("<title>", tags + "<title>", 1)
+
+
+def _og_file(kind, title, subtitle, stats):
+    """This card from the cache (or freshly rendered); the static card when Pillow is missing."""
+    key = hashlib.sha1(json.dumps([kind, title, subtitle, stats], ensure_ascii=False).encode()).hexdigest()[:16]
+    os.makedirs(OGCACHE, exist_ok=True)
+    path = os.path.join(OGCACHE, f"{kind}-{key}.png")
+    if not os.path.isfile(path):
+        try:
+            data = og.render(kind, title, subtitle, stats) if og.available() else None
+        except Exception as e:  # noqa: BLE001 — a card never breaks the page
+            print("og:", type(e).__name__, e)
+            data = None
+        if data:
+            with open(path, "wb") as f:
+                f.write(data)
+        else:
+            return os.path.join(app.static_folder, f"og-{kind}.png")
+    return path
+
+
+ME_OG_SUB = "برنامه امروزت اینجاست — بزن و ببین"
+C_OG_SUB = "تقویم محتواییت اینجاست — بزن و تأیید کن"
+
+
+@app.get("/me/<token>/og.png")
+def me_og(token):
+    db, mem = _me_auth(token)
+    evs = _me_payload(db, mem)["events"]
+    t = sum(1 for e in evs if e.get("when") == "today" and not e.get("done"))
+    late = sum(1 for e in evs if e.get("when") == "late" and not e.get("done"))
+    stats = [f"{t} کار امروز"] + ([f"{late} عقب‌افتاده"] if late else [])
+    r = send_file(_og_file("me", mem["name"], ME_OG_SUB, stats), mimetype="image/png")
+    r.headers["Cache-Control"] = "public, max-age=3600"
+    return r
+
+
+@app.get("/c/<token>/og.png")
+def client_og(token):
+    db = load()
+    p = _client_project(db, token) or abort(404)
+    n = 0
+    for m in _client_payload(db, p)["months"]:
+        if m.get("over"):
+            continue
+        if m.get("asks"):
+            n += 1
+        n += sum(1 for x in m["contents"] if not x.get("published")
+                 and ((x.get("video") or {}).get("state") == "sent" or (x.get("scenario") or {}).get("state") == "sent"))
+    name = re.sub(r"\s*\(.*?\)\s*", " ", p["name"]).strip()
+    stats = [f"{n} منتظر تأیید"] if n else ["همه‌چیز به‌روزه"]
+    r = send_file(_og_file("c", name, C_OG_SUB, stats), mimetype="image/png")
+    r.headers["Cache-Control"] = "public, max-age=3600"
+    return r
+
+
 @app.get("/me/<token>")
 def me_page(token):
-    if not _me_member(load(), token):
+    mem = _me_member(load(), token)
+    if not mem:
         return _notice("این لینک دیگه معتبر نیست.<br>از مدیرپروژه بخواین لینک تازه بفرسته.")
-    r = send_from_directory(app.static_folder, "me.html")
+    pub = _pub_base()
+    r = app.response_class(_og_page("me.html", f"ریتم · {mem['name']}", ME_OG_SUB,
+                                     f"{pub}/me/{token}/og.png" if pub else ""), mimetype="text/html")
     r.headers["Cache-Control"] = "no-store"
     r.headers["Referrer-Policy"] = "no-referrer"
     return r
@@ -4425,9 +4505,13 @@ def _client_payload(db, p):
 
 @app.get("/c/<token>")
 def client_page(token):
-    if not _client_project(load(), token):
+    p = _client_project(load(), token)
+    if not p:
         return _notice("این لینک دیگه معتبر نیست.<br>لطفاً لینک تازه رو از تیم بخواین.")
-    r = send_from_directory(app.static_folder, "c.html")
+    pub = _pub_base()
+    name = re.sub(r"\s*\(.*?\)\s*", " ", p["name"]).strip()
+    r = app.response_class(_og_page("c.html", f"ریتم · {name}", C_OG_SUB,
+                                     f"{pub}/c/{token}/og.png" if pub else ""), mimetype="text/html")
     r.headers["Cache-Control"] = "no-store"
     r.headers["Referrer-Policy"] = "no-referrer"
     return r
