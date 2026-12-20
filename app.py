@@ -3500,6 +3500,49 @@ def _me_label(e):
     return e["title"].translate(FA)
 
 
+def _me_event_out(db, mem, e, today):
+    """One task exactly as the member's page sees it — shared by the full payload and the light tick reply,
+    so a tick round-trip carries one task (~1KB) instead of rebuilding the whole payload."""
+    ts = fmt(today)
+    d = parse_jdate(e["date"])
+    o = {**{k: e.get(k) for k in ("pid", "project", "month", "key", "kind", "title", "owner", "code", "ctype", "ctitle",
+                                  "done", "done_by", "done_at", "notes", "notes_n", "delay", "detail", "codes", "rep", "desc", "group", "made_by", "made_at")},
+         "unread": agenda.unread_for(e.get("notes") or [], (mem.get("seen") or {}).get(_mem_seen_key(e["pid"], e["month"], e["key"])),
+                                     (mem["id"], mem["name"])),
+         "fresh": _fresh_for(mem, e),
+         "date": e["date"], "label": _me_label(e), "wd": engine.wd(d), "nice": agenda.nice(d),
+         "rel": _rel_fa(d, today), "when": "late" if e["date"] < ts else "today" if e["date"] == ts else "next"}
+    if e["kind"] == "scenario" and ".scen" in str(e["key"]):
+        p = _proj(db, e["pid"])
+        m = next((x for x in p["months"] if x["month"] == e["month"]), None)
+        if m:
+            sc = m.get("scenarios") or {}
+            o["contents"] = [{**c, "scn": (_scn_view(sc[c["code"]])["state"] if c["code"] in sc else "empty")}
+                             for c in _scenario_contents(db, p, m, e["key"])]
+    elif e["kind"] == "recording" and str(e["key"]).endswith(".rec"):
+        p = _proj(db, e["pid"])
+        m = next((x for x in p["months"] if x["month"] == e["month"]), None)
+        codes = _rec_codes(m, e["key"]) if m else []
+        if codes:
+            sc, shot = m.get("scenarios") or {}, m.get("shot") or {}
+            o["shoot"] = {"n": len(codes), "ready": sum(1 for c in codes if _crew_scn(sc.get(c))),
+                          "shot": sum(1 for c in codes if c in shot), "crew": e.get("who") or []}
+    elif e["kind"] == "edit" and e.get("code"):
+        p = _proj(db, e["pid"])
+        m = next((x for x in p["months"] if x["month"] == e["month"]), None)
+        s_ = _crew_scn(((m or {}).get("scenarios") or {}).get(e["code"]))
+        if s_:
+            o["scenario"] = s_
+    if e.get("code") and re.match(r"(edit|send|pub)\.\d+$", str(e["key"])):
+        p = _proj(db, e["pid"])
+        m = next((x for x in p["months"] if x["month"] == e["month"]), None)
+        vv = _video_view(((m or {}).get("videos") or {}).get(e["code"]))
+        if vv:
+            o["video"] = vv
+            o["chat"] = bool((p.get("telegram") or {}).get("chat_id"))
+    return o
+
+
 def _me_payload(db, mem, days_ahead=7, all_done=True):
     """all_done: also what was ticked on earlier days (last 60) — the per-project progress and the «انجام شده» filter."""
     today = agenda.today()
@@ -3530,42 +3573,7 @@ def _me_payload(db, mem, days_ahead=7, all_done=True):
             continue
         if e["done"] and all_done and e["date"] < lo_done and not str(e.get("done_at", "")).startswith(gtoday):
             continue
-        d = parse_jdate(e["date"])
-        out.append({**{k: e.get(k) for k in ("pid", "project", "month", "key", "kind", "title", "owner", "code", "ctype", "ctitle",
-                                             "done", "done_by", "done_at", "notes", "notes_n", "delay", "detail", "codes", "rep", "desc", "group", "made_by", "made_at")},
-                    "unread": agenda.unread_for(e.get("notes") or [], (mem.get("seen") or {}).get(_mem_seen_key(e["pid"], e["month"], e["key"])),
-                                                (mem["id"], mem["name"])),
-                    "fresh": _fresh_for(mem, e),
-                    "date": e["date"], "label": _me_label(e), "wd": engine.wd(d), "nice": agenda.nice(d),
-                    "rel": _rel_fa(d, today), "when": "late" if e["date"] < ts else "today" if e["date"] == ts else "next"})
-        if e["kind"] == "scenario" and ".scen" in str(e["key"]):
-            p = _proj(db, e["pid"])
-            m = next((x for x in p["months"] if x["month"] == e["month"]), None)
-            if m:
-                sc = m.get("scenarios") or {}
-                out[-1]["contents"] = [{**c, "scn": (_scn_view(sc[c["code"]])["state"] if c["code"] in sc else "empty")}
-                                       for c in _scenario_contents(db, p, m, e["key"])]
-        elif e["kind"] == "recording" and str(e["key"]).endswith(".rec"):
-            p = _proj(db, e["pid"])
-            m = next((x for x in p["months"] if x["month"] == e["month"]), None)
-            codes = _rec_codes(m, e["key"]) if m else []
-            if codes:
-                sc, shot = m.get("scenarios") or {}, m.get("shot") or {}
-                out[-1]["shoot"] = {"n": len(codes), "ready": sum(1 for c in codes if _crew_scn(sc.get(c))),
-                                    "shot": sum(1 for c in codes if c in shot), "crew": e.get("who") or []}
-        elif e["kind"] == "edit" and e.get("code"):
-            p = _proj(db, e["pid"])
-            m = next((x for x in p["months"] if x["month"] == e["month"]), None)
-            s_ = _crew_scn(((m or {}).get("scenarios") or {}).get(e["code"]))
-            if s_:
-                out[-1]["scenario"] = s_
-        if e.get("code") and re.match(r"(edit|send|pub)\.\d+$", str(e["key"])):
-            p = _proj(db, e["pid"])
-            m = next((x for x in p["months"] if x["month"] == e["month"]), None)
-            vv = _video_view(((m or {}).get("videos") or {}).get(e["code"]))
-            if vv:
-                out[-1]["video"] = vv
-                out[-1]["chat"] = bool((p.get("telegram") or {}).get("chat_id"))
+        out.append(_me_event_out(db, mem, e, today))
     reps = [r for r in db["settings"].get("reports") or [] if r.get("mid") == mem["id"]][:14]
     mname = _mgr_name(db)
     for x in out:
@@ -3828,6 +3836,15 @@ def me_done(token):
         if on and (m.get("delays") or {}).get(e["key"]):
             m["delays"][e["key"]]["resolved"] = True
         save(db)
+    if request.args.get("light") == "1":
+        # rapid ticks: the page already holds everything — it only needs this task back (~1KB, no rescan).
+        # Built from the just-saved objects, so no reload and no lock. Old pages (no ?light=1) get the full payload.
+        # (re-fetch: event dicts are snapshots built before the tick; the dict below is built after it —
+        #  same made_by fallback as the full payload.)
+        e = _event_of(db, p, m, e["key"])
+        ev = _me_event_out(db, mem, e, agenda.today())
+        ev["made_by"] = ev.get("made_by") or _mgr_name(db)
+        return jsonify({"ok": True, "rev": rev(), "event": ev})
     return jsonify(_me_payload(load(), mem))
 
 
@@ -4187,6 +4204,21 @@ def sup_task(token):
     return jsonify({**_team_payload(mem["id"]), "task": t, "undo": snap})
 
 
+def _me_todays(db, mem):
+    """Today's + late tasks as raw events: exactly what the report's lines are drawn from
+    (same filters as the payload with days_ahead=0), without enriching the whole payload under the lock."""
+    today = agenda.today()
+    ts = fmt(today)
+    gtoday = today.togregorian().isoformat()
+    since = _mem_since(db, mem, ts)
+    lo_done = fmt(today - timedelta(days=60))
+    todays = [e for e in agenda.all_events(db)
+              if _mine(mem, e) and e["date"] <= ts
+              and not (e["date"] < ts and not e["done"] and e["date"] < since)
+              and not (e["done"] and e["date"] < lo_done and not str(e.get("done_at", "")).startswith(gtoday))]
+    return ts, todays
+
+
 def _report_lines(evs_today, delays_today):
     done = [_me_label(e) + " · " + re.sub(r"\(.*?\)", "", e["project"]).strip() for e in evs_today if e["done"]]
     late = [{"label": _me_label(e) + " · " + re.sub(r"\(.*?\)", "", e["project"]).strip(), "reason": (e.get("delay") or {}).get("reason", "")}
@@ -4202,18 +4234,17 @@ def me_report(token):
     with _lock:
         db = load()
         mem = _me_member(db, token) or abort(404)
-        pl = _me_payload(db, mem, days_ahead=0)
-        todays = [e for e in pl["events"] if e["when"] in ("today", "late")]
+        ts, todays = _me_todays(db, mem)
         done, late, open_ = _report_lines(todays, None)
         now_s = datetime.now().isoformat(timespec="seconds")
-        old = next((r for r in db["settings"].setdefault("reports", []) if r.get("mid") == mem["id"] and r.get("date") == pl["today"]), None)
-        rep = {"id": (old or {}).get("id") or "r" + uuid.uuid4().hex[:8], "mid": mem["id"], "name": mem["name"], "date": pl["today"],
+        old = next((r for r in db["settings"].setdefault("reports", []) if r.get("mid") == mem["id"] and r.get("date") == ts), None)
+        rep = {"id": (old or {}).get("id") or "r" + uuid.uuid4().hex[:8], "mid": mem["id"], "name": mem["name"], "date": ts,
                "at": (old or {}).get("created") or (old or {}).get("at") or now_s, "text": text, "done": done, "late": late, "open": open_}
         rep["created"] = rep["at"]                     # «فرستاده شد» keeps the first time; every change after it is «ویرایش شد»
         if old:
             rep["edited_at"] = now_s
             rep["edits"] = int(old.get("edits") or 0) + 1
-        reps = [r for r in db["settings"]["reports"] if not (r.get("mid") == mem["id"] and r.get("date") == pl["today"])]
+        reps = [r for r in db["settings"]["reports"] if not (r.get("mid") == mem["id"] and r.get("date") == ts)]
         db["settings"]["reports"] = ([rep] + reps)[:ME_REPORTS_KEEP]
         save(db)
         st = db["settings"]
@@ -6132,7 +6163,8 @@ def _shoot_mark(token, pid, month, key):
             sh.pop(code, None)
         _auto_ticks(m, mem["name"] if mem else "مدیر")
         save(db)
-        return jsonify(_shoot_payload(db, p, m, key, mem))
+    # outside the lock: the objects above are the saved truth, and the build blocks nobody's ticks
+    return jsonify(_shoot_payload(db, p, m, key, mem))
 
 
 @app.get("/me/<token>/r/<pid>/<month>/<key>")
