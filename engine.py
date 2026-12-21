@@ -34,7 +34,7 @@ NEXT_RULES = {
 }
 WEEK = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"]
 FIRST_PUBLISH_DAY = 11  # content 01 is published on day 11 counted from the first scenario-writing day
-NEW_PROJECT_LEAD = 3    # new projects: project start is 3 days before scenario writing
+NEW_PROJECT_LEAD = 3    # classic lead, kept for /api/meta compat; new projects default to 0 (user-settable)
 
 FRI_REC = ("جلسه ضبط طبق برنامه اولیه در روز جمعه قرار داشت و به دلیل عدم برگزاری جلسات در جمعه، "
            "به روز شنبه منتقل شد. کارفرما باید در جریان این تغییر قرار بگیرد.")
@@ -155,8 +155,8 @@ def build_plan(p, rule="continuous"):
     edit = "daily" (one edit every day from day 8 until all are done; every month built from round 32 on)
            | "cycle" (legacy: edit, edit, rest; months built before keep their dates)
     lead = days between project start and the first scenario-writing day
-           (0 = legacy: scenario starts on the project start date and day-0 tasks are the day before;
-            3 = new projects: day-0 tasks on the project start date, scenario writing 3 days later)
+           (0 = the default: scenario starts on the project start date and day-0 tasks are the day before;
+            3 = classic: day-0 tasks on the project start date, scenario writing 3 days later)
     returns (tasks, summary, warnings)
     """
     name = str(p["name"]).strip()

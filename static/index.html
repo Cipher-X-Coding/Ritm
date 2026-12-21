@@ -1574,8 +1574,12 @@ function goDay(d){
 }
 function _goDay(d){const o=SEL;SEL=d;if(ROUTE.v!=="today")go("#/today");else{renderToday();daySwap(Math.sign(d-o),false)}window.scrollTo({top:0,behavior:RM()?"auto":"smooth"})}
 function openProject(pid){const p=PROJECTS.find(x=>x.id===pid),m=p&&curMonth(p);
-  if(!m){if(p)toast(`«${p.name}» هنوز ماهی نداره`);return go("#/projects")}
+  if(!m){if(p)nokMonthSheet(p);return}
   go(`#/p/${pid}/${m.month}`)}
+/* a monthless project is a dead end you can only leave: delete it (undoable) and start over */
+function nokMonthSheet(p){openSheet(`<h2>${esc(p.name)}</h2><div class="sub">این پروژه هیچ ماهی نداره و بدون ماه باز نمی‌شه.</div>
+  <div class="foot"><button class="pill big danger" id="nokDel">حذف پروژه</button><div class="grow"></div><button class="pill big ghost" onclick="closeSheet()">انصراف</button></div>`);
+  $("#nokDel").onclick=()=>{closeSheet();delProject(p.id)}}
 function monthSheet(pid,month){go(`#/p/${pid}/${month}`)}
 const monthSummary=monthSheet;
 window.addEventListener("hashchange",()=>{if(document.body.classList.contains("sheet-open"))closeSheet({keep:true});if(CMD)closeCmd(true);onHash()});
@@ -1609,7 +1613,7 @@ function renderView(){
   ROUTE=parseRoute();
   if(ROUTE.v==="project"){const pp=PROJECTS.find(x=>x.id===ROUTE.pid),cm=pp&&curMonth(pp);
     if(cm) return go(`#/p/${pp.id}/${cm.month}`,{replace:true});
-    if(pp) toast(`«${pp.name}» هنوز ماهی نداره`);return go("#/projects",{replace:true})}
+    go("#/projects",{replace:true});if(pp)setTimeout(()=>nokMonthSheet(pp),60);return}
   VIEW=ROUTE.v==="today"?"today":ROUTE.v==="team"?"team":ROUTE.v==="mine"?"mine":"projects";
   {const k=routeKey(ROUTE),same=k===LASTKEY;if(!same){NAVSEQ++;LASTKEY=k;use("v:"+ROUTE.v)}$("#content").classList.toggle("static",same)}
   queueMicrotask(()=>{renderIsland()});
@@ -2536,7 +2540,7 @@ function firstBeat(btn){
 function npPulse(f,pv){
   const P=META.packages[f.pkg];
   if(!pv) return `<div class="npl"><span>برنامه ماه</span><b>یک روز انتخاب کنین</b></div><svg viewBox="0 0 400 86" preserveAspectRatio="none"><line class="empty-l" x1="6" y1="48" x2="394" y2="48"/></svg>`;
-  const lead=META.new_project_lead, sc=pv.scenario, day=k=>sc+k-1, pubs=P.publish.slice(0,f.n).map(day);
+  const sc=pv.scenario, day=k=>sc+k-1, pubs=P.publish.slice(0,f.n).map(day);
   const d0=pv.start, d1=Math.max(pv.nextStart,pv.last+1), W=400, pad=8, base=50, X=d=>W-pad-(d-d0)/(d1-d0)*(W-2*pad), w=Math.max(1.8,Math.min(4,(W-2*pad)/(d1-d0)*.3));
   const beats=[...pubs.map(d=>({d,k:"p"})),...pv.rec.map(r=>({d:r.d,k:"r"}))].sort((a,b)=>a.d-b.d);
   let path=`M${W-pad} ${base}`;const caps=[];
@@ -2552,9 +2556,8 @@ function npPulse(f,pv){
       <span>آخرین <b>${nice(pv.last)}</b></span><span>ماه بعد <b>${nice(pv.nextStart)}</b></span>${clash?`<span class="bad">ضبط هم‌زمان با پروژه دیگه</span>`:""}</div>`;
 }
 function newProject(){
-  const f={name:"",month:1,slug:"",pkg:"pro",n:16,nb:3,recs:"1",mode:"start",date:null};
-  const lead=META.new_project_lead;
-  const startOf=()=>!f.date?null:(f.mode==="start"?f.date:f.date-(META.first_publish_day-1)-lead);
+  const f={name:"",month:1,slug:"",pkg:"pro",n:16,nb:3,recs:"1",mode:"start",date:null,lead:0};
+  const startOf=()=>!f.date?null:(f.mode==="start"?f.date:f.date-(META.first_publish_day-1)-f.lead);
   let open=null;
   const tokTxt={
     month:()=>faNum(f.month),
@@ -2562,11 +2565,12 @@ function newProject(){
     n:()=>`${faNum(f.n)} محتوا`,
     recs:()=>f.recs==="2"?"دو ضبط":"یک ضبط",
     mode:()=>f.mode==="start"?"شروع پروژه":"اولین انتشار",
-    date:()=>f.date?`${wname(f.date)} ${nice(f.date)}`:"کدام روز؟"};
+    date:()=>f.date?`${wname(f.date)} ${nice(f.date)}`:"کدام روز؟",
+    lead:()=>f.lead?`${faNum(f.lead)} روز آماده‌سازی`:"بدون آماده‌سازی"};
   const tok=k=>`<button type="button" class="tok ${k==="date"&&!f.date?"need":""}" data-t="${k}">${tokTxt[k]()}</button>`;
   openSheet(`<div class="np"><h2>پروژه تازه.</h2><div class="sub" style="margin-bottom:0">جمله رو کامل کنین؛ هر کلمه‌ی آبی قابل تغییره.</div>
     <div class="sent" id="sent">پروژه‌ی <span class="tok-m" id="tokM"></span><input class="tok-in" id="fName" placeholder="اسم پروژه" value="" autocomplete="off" aria-label="نام پروژه">،
-      ماه ${tok("month")}، پکیج ${tok("pkg")} با ${tok("n")} و ${tok("recs")}؛ ${tok("mode")} ${tok("date")}.</div>
+      ماه ${tok("month")}، پکیج ${tok("pkg")} با ${tok("n")} و ${tok("recs")}؛ ${tok("mode")} ${tok("date")}، ${tok("lead")}.</div>
     <div class="tray" id="tray" style="height:0"><div class="tray-in" id="trayIn"></div></div>
     <div class="np-prev" id="npPrev"></div>
     <div id="npCrew"></div>
@@ -2583,7 +2587,7 @@ function newProject(){
   const crew=crewPicker("npCrew",null);
   const upd=()=>{
     document.querySelectorAll("#sent .tok").forEach(b=>{b.textContent=tokTxt[b.dataset.t]();b.classList.toggle("need",b.dataset.t==="date"&&!f.date)});
-    const pv=preview({start:startOf(),pkg:f.pkg,n:f.n,lead,recs:+f.recs});
+    const pv=preview({start:startOf(),pkg:f.pkg,n:f.n,lead:f.lead,recs:+f.recs});
     $("#npPrev").innerHTML=npPulse(f,pv);
     $("#npTl").innerHTML=pv?timeline(pv,null):"";
     if(pv&&!RM()){const p=$("#npPrev .pl");if(p&&p.getTotalLength){const L=p.getTotalLength();p.animate([{strokeDasharray:`0 ${L}`},{strokeDasharray:`${L} ${L}`}],{duration:MT("--t-slow"),easing:ME("--m-out")})}}
@@ -2603,8 +2607,13 @@ function newProject(){
       stepper("fN",f.n,()=>2,()=>META.packages[f.pkg].max,v=>{f.n=v;info();upd()});stepper("fNB",f.nb,()=>0,()=>10,v=>{f.nb=v;info()});info()}
     if(k==="recs"){TI.innerHTML=`<div class="opt"><div class="l"><b>تعداد ضبط</b><span>ضبط دوم ۱۴ روز بعد از اول</span></div><div id="fRec"></div></div>`;
       seg("fRec",[["1","یک"],["2","دو"]],f.recs,v=>{f.recs=v;upd()})}
-    if(k==="mode"){TI.innerHTML=`<div id="fMode"></div><div class="hint" style="margin-top:8px">روزی که انتخاب می‌کنین، شروع پروژه‌ست یا روز اولین انتشار. سناریونویسی ${faNum(lead)} روز بعد از شروع پروژه‌ست.</div>`;
+    if(k==="mode"){TI.innerHTML=`<div id="fMode"></div><div class="hint" style="margin-top:8px">روزی که انتخاب می‌کنین، شروع پروژه‌ست یا روز اولین انتشار.</div>`;
       seg("fMode",[["start","شروع پروژه"],["first","اولین انتشار"]],f.mode,v=>{f.mode=v;upd()})}
+    if(k==="lead"){TI.innerHTML=`<div class="opt"><div class="l"><b>آماده‌سازی قبل سناریو</b><span id="leadHint"></span></div><div id="fLead"></div></div><div class="hint" id="leadDates"></div>`;
+      const hint=()=>{const s=startOf(),sc=s==null?null:s+f.lead;
+        $("#leadHint").textContent=f.lead?`سناریونویسی ${faNum(f.lead)} روز بعد از شروع پروژه‌ست`:"سناریونویسی از همون روز شروع پروژه شروع می‌شه";
+        $("#leadDates").textContent=sc==null?"":`شروع پروژه ${wname(s)} ${nice(s)}، سناریو از ${wname(sc)} ${nice(sc)}.`};
+      stepper("fLead",f.lead,()=>0,()=>14,v=>{f.lead=v;hint();upd()});hint()}
     if(k==="date"){TI.innerHTML=`<div id="fCal"></div>`;datePicker("fCal",f.date,d=>{f.date=d;$("#err").style.display="none";upd();setTimeout(()=>{if(open==="date")openTray("date")},RM()?0:380)})}
     requestAnimationFrame(sizeTray);
   }
@@ -2618,7 +2627,7 @@ function newProject(){
     if(!f.date){shake("date");if(open!=="date")openTray("date");err("یک روز انتخاب کنین.");return}
     $("#err").style.display="none";next.disabled=true;next.textContent="در حال ساخت…";
     try{
-      const body={name:f.name.trim(),slug:f.slug,month:f.month,package:f.pkg,contents:f.n,reels_between:f.nb,recordings:f.recs,
+      const body={name:f.name.trim(),slug:f.slug,month:f.month,package:f.pkg,contents:f.n,reels_between:f.nb,recordings:f.recs,lead_days:f.lead,
         start_mode:f.mode==="start"?"start":"first_publish",[f.mode==="start"?"start":"first_publish"]:isoJ(f.date),crew:crew.get()};
       const j=await api("/api/projects",{method:"POST",body:JSON.stringify(body)});
       await refresh();resultSheet(j.project,j.month);
@@ -2853,8 +2862,8 @@ function renderMonthPage(p,m){
         <button onclick="download('${esc(m.file)}')">Excel میزیتو</button>
         ${m.changes_file&&ch.length?`<button onclick="download('${esc(m.changes_file)}')">Excel تغییرات</button>`:""}
         <button onclick="editProject('${p.id}')">ویرایش پروژه</button>
-        <button class="danger" onclick="delMonth('${p.id}','${m.month}')">حذف این ماه</button>
-        <button class="danger" onclick="delProject('${p.id}')">حذف پروژه</button>
+        <button class="danger" onclick="delMonth('${p.id}','${m.month}')">${p.months.length<=1?"حذف پروژه":"حذف این ماه"}</button>
+        ${p.months.length<=1?"":`<button class="danger" onclick="delProject('${p.id}')">حذف پروژه</button>`}
       </span></span>`;
   $("#subline").innerHTML=`${nice(parseJ(m.start))} تا ${nice(parseJ(s.last_publish.date))}`;
   $("#content").innerHTML=`
@@ -4024,6 +4033,7 @@ function deferDelete(id,url,msg,after){
 window.addEventListener("pagehide",()=>PENDING.forEach(x=>fetch(x.url,{method:"DELETE",keepalive:true})));
 function delMonth(pid,month){
   const p=PROJECTS.find(x=>x.id===pid);
+  if(p.months.length<=1){delProject(pid);return}
   deferDelete(`m:${pid}:${month}`,`/api/projects/${pid}/months/${month}`,`ماه ${faNum(month)} «${p.name}» حذف شد`,`#/p/${pid}`);
 }
 function delProject(pid){
