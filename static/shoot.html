@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-page="shoot">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f2f6f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="referrer" content="no-referrer">
@@ -144,12 +144,13 @@ body{font-variant-numeric:tabular-nums}
 .icsvg{flex:none;vertical-align:-3px}
 button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
+<link rel="stylesheet" href="/static/design.css?v=1">
 </head>
 <body>
 <div class="lux" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="top"><a class="back" id="back" href="#"><b>›</b><span id="backTx">کارهای من</span></a><button class="net" id="net" data-act="retry" title="تلاش دوباره" hidden></button></div>
+<div class="top"><a class="back" id="back" href="#"><b>›</b><span id="backTx">کارهای من</span></a><button class="net" id="net" data-act="retry" title="تلاش دوباره" aria-label="تلاش دوباره" hidden></button></div>
 <main class="page" id="app"><div class="err"><div><b>…</b></div></div></main>
-<section class="rd" id="rd" aria-modal="true" role="dialog"></section>
+<section class="rd" id="rd" aria-modal="false" role="dialog" aria-label="جلسه ضبط"></section>
 <div class="toast" id="toast"></div>
 <script src="/static/voice.js?v=33"></script>
 <script src="/static/core.js?v=3"></script>
@@ -379,5 +380,6 @@ setInterval(() => document.visibilityState === "visible" && refresh(true), 60000
   });
 })();
 </script>
+<script src="/static/design.js?v=1"></script>
 </body>
 </html>

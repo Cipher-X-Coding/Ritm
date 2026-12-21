@@ -2,7 +2,7 @@
    and then tells the user why instead of showing a browser error. Network first, always. */
 const C = "ritm-shell-v8";
 const SHELL = ["/", "/static/fonts/Vazirmatn.woff2", "/static/icons/icon-192.png?v=41",
-  "/static/core.js", "/static/tokens.css","/static/ctx.js"];
+  "/static/core.js", "/static/tokens.css", "/static/design.css", "/static/design.js", "/static/ctx.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {
@@ -10,10 +10,16 @@ self.addEventListener("fetch", e => {
   if (r.method !== "GET" || u.origin !== location.origin || u.pathname.startsWith("/api/")) return;
   const shell = r.mode === "navigate" || SHELL.includes(u.pathname);
   if (!shell) return;
+  /* Version query strings are cache busters, not separate offline shells. */
+  const key = r.mode === "navigate" ? "/" : u.pathname;
   e.respondWith(fetch(r).then(res => {
-    if (res.ok) { const copy = res.clone(); caches.open(C).then(c => c.put(r.mode === "navigate" ? "/" : r, copy)); }
+    if (res.ok) { const copy = res.clone(); caches.open(C).then(c => c.put(key, copy)); }
     return res;
-  }).catch(() => caches.match(r.mode === "navigate" ? "/" : r)));
+  }).catch(async err => {
+    const hit = await (await caches.open(C)).match(key);
+    if (hit) return hit;
+    throw err;
+  }));
 });
 
 /* اعلان: با صدا و لرزش، روی صفحه قفل هم؛ عکس همون کسی که پیام داد یا کار رو گذاشت */

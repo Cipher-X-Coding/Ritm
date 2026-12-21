@@ -7,8 +7,8 @@ self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
    handler is what makes the page installable at all. Served at /me/sw.js, /shoot/sw.js and
    /studio/sw.js: the same file, one registration per scope, one shared cache. */
 const SHELL = "ritm-m-shell-v1";
-/* + /static/core.js, /static/tokens.css and /static/ctx.js below: the shared code + palette + menus ride with the shell */
-const SHELL_OK = /^\/me\/[\w-]+(\/[rs]\/[^\/]+\/[^\/]+\/[^\/]+)?\/?$|^\/shoot\/[^\/]+\/[^\/]+\/[^\/]+\/?$|^\/studio\/[^\/]+\/[^\/]+\/[^\/]+\/?$|^\/static\/(core\.js|tokens\.css|ctx\.js)$/;
+/* + /static/core.js, /static/tokens.css, /static/design.css, /static/design.js and /static/ctx.js below: the shared code + palette + product layer ride with the shell */
+const SHELL_OK = /^\/me\/[\w-]+(\/[rs]\/[^\/]+\/[^\/]+\/[^\/]+)?\/?$|^\/shoot\/[^\/]+\/[^\/]+\/[^\/]+\/?$|^\/studio\/[^\/]+\/[^\/]+\/[^\/]+\/?$|^\/static\/(core\.js|tokens\.css|design\.css|design\.js|ctx\.js)$/;
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   const u = new URL(e.request.url);

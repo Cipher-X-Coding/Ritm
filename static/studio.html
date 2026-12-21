@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-page="studio">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f2f6f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="referrer" content="no-referrer">
@@ -182,6 +182,7 @@ body{font-variant-numeric:tabular-nums}
 .icsvg{flex:none;vertical-align:-3px}
 button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
+<link rel="stylesheet" href="/static/design.css?v=1">
 </head>
 <body>
 <div class="lux" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -265,7 +266,7 @@ function render() {
       ${D.rec_date ? `<span class="fact">ضبط: ${esc(fa(D.rec_date))}</span>` : ""}<span class="fact">${fa(cs.length)} محتوا</span>
       ${D.done ? `<span class="fact" style="color:var(--green);background:var(--green-soft);box-shadow:none">تیک خورده ✓</span>` : ""}
       ${TOKEN ? `<a class="fact" style="color:var(--accent)" data-task="${esc(PID + "|" + MONTH + "|" + KEY)}" href="/me/${TOKEN}#t=${encodeURIComponent(PID + "|" + MONTH + "|" + KEY)}">یادداشت، عقب‌افتادن، تیک ›</a>` : ""}</div>
-    <div class="strip">${cs.map(c => `<button class="${stOf(c)}" data-go="${c.code}" title="محتوای ${fa(c.code||c.n)}: ${STATE[stOf(c)]}"></button>`).join("")}</div>
+    <div class="strip">${cs.map(c => `<button class="${stOf(c)}" data-go="${c.code}" title="محتوای ${fa(c.code||c.n)}: ${STATE[stOf(c)]}" aria-label="محتوای ${fa(c.code||c.n)}: ${STATE[stOf(c)]}"></button>`).join("")}</div>
     <div class="legend"><span class="l-d"><b>${fa(written)}</b> نوشته</span><span class="l-s"><b>${fa(n("sent"))}</b> منتظر کارفرما</span>
       <span class="l-a"><b>${fa(n("approved"))}</b> تأیید</span>${n("changes") ? `<span class="l-c"><b>${fa(n("changes"))}</b> اصلاحیه</span>` : ""}</div></section>`;
   if (reqs.length) h += `<div class="banner fade"><div class="ic">${ic("pencil",18)}</div><div><b>${fa(reqs.length)} اصلاحیه از کارفرما</b>
@@ -275,7 +276,7 @@ function render() {
       ${D.done ? "" : `<button class="bulk act" data-act="tick" style="padding:0 16px">تیک کار بخورد</button>`}</div>`;
   if (!D.client_link && !TOKEN) h += `<div class="banner fade" style="background:var(--accent-soft)"><div class="ic" style="background:var(--accent)">i</div><div><b>کارفرما هنوز لینک صفحه‌اش رو نداره</b><span>سناریوهای ارسال‌شده بعد از ساختن «صفحه کارفرما» برایش دیده می‌شن.</span></div></div>`;
   h += `<div class="wrap"><aside class="list" id="list">${nReady > 1 ? `<button class="bulk" data-act="bulk">ارسال ${fa(nReady)} سناریوی آماده برای کارفرما</button>` : ""}
-    ${cs.map(itemHTML).join("")}</aside><section class="ed" id="ed"></section></div>`;
+    ${cs.map(itemHTML).join("")}</aside><section class="ed" id="ed" role="dialog" aria-modal="false" aria-label="ویرایش محتوا"></section></div>`;
   h = offlineBanner() + h;
   $("#app").innerHTML = h;
   document.title = "سناریو · " + D.project;
@@ -310,7 +311,7 @@ function renderEditor() {
       ${s.pub.hook ? `<b>«${esc(s.pub.hook)}»</b>` : ""}${esc(s.pub.body)}${s.pub.caption ? `\n\n— کپشن —\n${esc(s.pub.caption)}` : ""}</div></details>` : "";
   const oldReqs = (s.reqs || []).filter(r => r.done).slice(-2);
   ed.innerHTML = `<button class="ed-x" data-act="close"><b>›</b>همه محتواها</button>
-    <div class="ed-head"><div class="num">${fa(c.code||c.n)}</div><div class="meta"><b>${esc(c.type)}</b>، ${fa(i + 1)} از ${fa(D.contents.length)}${c.pub_nice ? `، انتشار ${esc(fa(c.pub_nice))}` : ""}
+    <div class="ed-scroll"><div class="ed-head"><div class="num">${fa(c.code||c.n)}</div><div class="meta"><b>${esc(c.type)}</b>، ${fa(i + 1)} از ${fa(D.contents.length)}${c.pub_nice ? `، انتشار ${esc(fa(c.pub_nice))}` : ""}
       <div>${s.pub ? `نسخه ${fa(s.v)}، ارسال ${esc(when(s.pub.at))}` : "هنوز برای کارفرما نرفته"}</div></div><span class="pill ${st}">${STATE[st]}</span></div>
     ${s.req ? `<div class="req"><small>اصلاحیه کارفرما، ${esc(s.req.by)}، ${esc(when(s.req.at))}</small>${s.req.note ? `«${esc(s.req.note)}»` : ""}${vPlay(s.req.voice)}</div>` : ""}
     ${st === "approved" ? `<div class="okline">کارفرما نسخه ${fa(s.ok && s.ok.v || s.v)} رو تأیید کرد${s.ok && s.ok.by && s.ok.by !== "کارفرما" ? "، " + esc(s.ok.by) : ""} ✓ اگه باز تغییرش بدهی، نسخه تازه دوباره به تأییدش می‌ره.</div>` : ""}
@@ -326,7 +327,7 @@ function renderEditor() {
     <label class="fld team"><span class="fl">یادداشت برای تیم ضبط<em>کارفرما این رو نمی‌بینه</em></span>
       <textarea id="f-shoot" maxlength="1500" placeholder="لوکیشن، لباس، وسایل صحنه، زاویه…">${esc(d.shoot)}</textarea></label>
     ${pv}
-    <div class="ed-foot"><button class="nav" data-act="prev" ${i === 0 ? "disabled" : ""} aria-label="قبلی">›</button>
+    </div><div class="ed-foot"><button class="nav" data-act="prev" ${i === 0 ? "disabled" : ""} aria-label="قبلی">›</button>
       <button class="send${s.req ? " changes" : ""}" data-act="send" ${ready(c) ? "" : "disabled"}>${sendTx}</button>
       <button class="nav" data-act="next" ${i === D.contents.length - 1 ? "disabled" : ""} aria-label="بعدی">‹</button></div>
     <div class="kbd">خودش ذخیره می‌شه · Ctrl+Enter ارسال · Alt+↑↓ محتوای قبلی/بعدی</div>`;
@@ -437,7 +438,22 @@ document.addEventListener("click", async ev => {
   const a = ev.target.closest("[data-act]");
   if (!a) return;
   const act = a.dataset.act, i = D.contents.findIndex(c => c.code === cur);
-  if (act === "close") { if (!a.dataset.pop) OV.disarm(); flush(); $("#ed").classList.remove("open"); cur = null; setTimeout(render, 420); }
+  if (act === "close") {
+    const code = cur, phone = PHONE();
+    if (!a.dataset.pop) OV.disarm();
+    flush();
+    $("#ed").classList.remove("open");
+    cur = null;
+    setTimeout(() => {
+      render();
+      // render() replaces the list rows. Put keyboard focus back on the same
+      // content after that rerender, not on the now-detached old button.
+      if (phone && code) {
+        const row = document.querySelector(`.it[data-go="${code}"]`);
+        if (row) row.focus({preventScroll:true});
+      }
+    }, 420);
+  }
   else if (act === "prev" && i > 0) go(D.contents[i - 1].code);
   else if (act === "next" && i < D.contents.length - 1) go(D.contents[i + 1].code);
   else if (act === "retry") { a.disabled = true;
@@ -524,5 +540,6 @@ liveStart(sBusy, async () => {
   });
 })();
 </script>
+<script src="/static/design.js?v=1"></script>
 </body>
 </html>

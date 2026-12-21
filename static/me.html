@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-page="me">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f2f6f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -546,13 +546,14 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 /* inbox marker: a quiet dot, not an emoji (used in mixed lists where the section is not enough) */
 .indt{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-inline-end:7px}
 </style>
+<link rel="stylesheet" href="/static/design.css?v=1">
 </head>
 <body>
 <div class="lux" aria-hidden="true"><i></i><i></i><i></i></div>
 <main id="app"><div class="skw" aria-label="در حال باز شدن"><div class="sk" style="width:40%;height:16px"></div><div class="sk" style="width:62%;height:38px"></div>
   <div class="sk" style="width:48%;height:16px;margin-bottom:34px"></div><div class="sk" style="height:66px;border-radius:20px"></div><div class="sk" style="height:66px;border-radius:20px"></div><div class="sk" style="height:66px;border-radius:20px"></div></div></main>
 <div class="scrim" id="scrim"></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="false"></div>
 <div class="toast" id="toast"></div>
 <button class="cfab" id="cfab" hidden aria-label="پیام‌ها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/></svg><i id="cfabN"></i><span class="cfab-tip" id="cfabTip">پیام‌ها اینجاست</span></button>
 <script src="/static/core.js?v=3"></script>
@@ -2084,5 +2085,6 @@ liveStart(meBusy, async () => {
 });
 setInterval(() => document.visibilityState === "visible" && !meBusy() && load(true), 300000);   // a new day starts on its own
 </script>
+<script src="/static/design.js?v=1"></script>
 </body>
 </html>
