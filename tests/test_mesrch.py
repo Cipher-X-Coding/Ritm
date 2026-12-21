@@ -135,6 +135,21 @@ ok("S9. 44px targets", "min-height:44px" in CSS.replace(" ", ""))
 ok("S10. srch + sr-go actions wired",
    'act === "srch"' in SRC and 'act === "sr-go"' in SRC)
 
+# ---------------------------------------------------------------- S11. the keyboard never covers the sheet
+ok("S11. Android resizes the layout for the keyboard",
+   "interactive-widget=resizes-content" in ME)
+VV = fn("vvFit")
+ok("S11. visible height tracked", '"--vvh"' in VV and "vv.height" in VV)
+ok("S11. iOS glides the sheet up the keyboard's height",
+   '"--vvy"' in VV and "kb > 120" in VV and "innerHeight - vv.height - vv.offsetTop" in VV)
+ok("S11. resize + scroll both refit",
+   'addEventListener("resize", vvFit)' in SRC and 'addEventListener("scroll", vvFit)' in SRC)
+ok("S11. open rides transform (composited, motion-clean)",
+   ".sheet.on{transform:translateY(var(--vvy,0px));" in CSS.replace(" ", ""))
+ok("S11. height capped to the visible area, vh fallback kept",
+   "max-height:88vh" in CSS.replace(" ", "")
+   and "min(88dvh,calc(var(--vvh,100dvh)-16px))" in CSS.replace(" ", ""))
+
 # ---------------------------------------------------------------- S-live. behavior
 r = subprocess.run(["node", str(ROOT / "tests" / "client" / "mesrch.mjs")],
                    capture_output=True, text=True, cwd=ROOT)

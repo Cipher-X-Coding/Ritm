@@ -17,7 +17,7 @@ function elStub() {
   return {
     innerHTML: "", textContent: "", value: "", disabled: false, hidden: false,
     dataset: {}, width: 0, clientWidth: 0, scrollTop: 0, scrollHeight: 0, files: [],
-    style: { setProperty() {}, removeProperty() {} },
+    style: { setProperty(k, v) { this[k] = v; }, removeProperty(k) { delete this[k]; } },
     classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
     addEventListener() {}, removeEventListener() {}, appendChild() {}, remove() {},
     focus() {}, blur() {}, click() {}, scrollIntoView() {}, select() {},
@@ -43,6 +43,9 @@ const world = {
   getComputedStyle: () => ({ getPropertyValue: () => "" }),
   fetch: async () => { throw new TypeError("no net"); },
   scrollTo() {}, scrollY: 0, scrollX: 0, innerHeight: 800, innerWidth: 1200,
+  visualViewport: { height: 800, offsetTop: 0, _ls: {},
+    addEventListener(t, f) { (this._ls[t] ||= []).push(f); },
+    fire(t) { (this._ls[t] || []).forEach(f => f()); } },
 };
 Object.defineProperty(globalThis, "navigator", { value: { userAgent: "node" }, configurable: true });
 for (const k of Object.keys(world))
@@ -51,7 +54,7 @@ globalThis.window = globalThis;
 globalThis.self = globalThis;
 globalThis.document = {
   title: "", visibilityState: "visible", activeElement: { tagName: "BODY" },
-  documentElement: { style: { setProperty() {}, removeProperty() {} }, dataset: {} },
+  documentElement: { style: { setProperty(k, v) { this[k] = v; }, removeProperty(k) { delete this[k]; } }, dataset: {} },
   head: { appendChild() {} },
   body: { innerHTML: "", style: { setProperty() {}, removeProperty() {} }, classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, appendChild() {} },
   createElement: () => elStub(),
@@ -62,7 +65,10 @@ globalThis.document = {
 };
 
 eval(CORE + "\n;\n" + SRC + `
-;globalThis.__page = { srIndex, srSearch, srDay, srNorm, srHi, srGo, srPaint, openSupSearch,
+;globalThis.__page = { srIndex, srSearch, srDay, srNorm, srHi, srGo, srPaint, openSupSearch, vvFit,
+  get VV(){ return visualViewport; },
+  sheetVar(k){ return document.querySelector("#sheet").style[k]; },
+  rootVar(k){ return document.documentElement.style[k]; },
   setD(d){ D = d; }, setT(t){ T = t; },
   get VIEW(){ return VIEW; }, setVIEW(v){ VIEW = v; },
   get TP(){ return TP; }, get RES(){ return SRRES; }, get FIX(){ return SR.fixed; },
@@ -183,5 +189,17 @@ page.setD({ support: false, member: { id: "m2", name: "x", roles: [] }, kinds: {
   await page.openSupSearch();
   ok("non-support gets no search", page.sheet() === before, page.sheet().slice(0, 100));
 }
+// ------------------------------------------------ keyboard: the sheet rides above it
+ok("vv: boot tracks the visible height", page.rootVar("--vvh") === "800px" && page.sheetVar("--vvy") === "0px",
+  page.rootVar("--vvh") + " / " + page.sheetVar("--vvy"));
+ok("vv: resize + scroll wired", !!page.VV._ls.resize && !!page.VV._ls.scroll, Object.keys(page.VV._ls).join(","));
+page.VV.height = 380; page.VV.fire("resize"); // the keyboard eats 420px
+ok("vv: sheet glides up exactly the keyboard", page.rootVar("--vvh") === "380px" && page.sheetVar("--vvy") === "-420px",
+  page.rootVar("--vvh") + " / " + page.sheetVar("--vvy"));
+page.VV.height = 740; page.VV.fire("resize"); // a hiding URL bar is not a keyboard
+ok("vv: small shrinks ignored", page.sheetVar("--vvy") === "0px", page.sheetVar("--vvy"));
+page.VV.height = 800; page.VV.fire("resize");
+ok("vv: keyboard away, sheet home", page.sheetVar("--vvy") === "0px", page.sheetVar("--vvy"));
+
 console.log(`\nmesrch: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
