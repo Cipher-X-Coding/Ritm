@@ -81,7 +81,11 @@ def _page_roots(style):
         j = i + 5
         while j < len(style) and style[j] in " " + chr(9) + chr(10):
             j += 1
-        if j >= len(style) or style[j] != "{":
+        if style[j:j + 5] == ":not(":  # the dark root yields to a forced light theme
+            j = style.find("{", j)
+            if j == -1:
+                break
+        if j >= len(style) or style[j] != "{":  # forced-theme duplicates are parsed in core-H
             pos = j + 1
             continue
         k = style.find("}", j)
@@ -107,7 +111,7 @@ def roots(style):
 
 def noroot_rules(style):
     """(selector, body) in file order, :root stripped, comments stripped."""
-    css = re.sub(r":root\s*\{[^{}]*\}", "", style)
+    css = re.sub(r":root(?:\s*:not\([^)]*\)|\s*\[[^\]]*\])?\s*\{[^{}]*\}", "", style)
     out = []
     for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", css):
         sel = re.sub(r"/\*[\s\S]*?\*/", "", m.group(1))
@@ -130,7 +134,8 @@ RGBA = re.compile(r"rgba?\(([^)]*)\)")
 # Every entry is a deliberate, documented hardcode (see module docstring).
 ALLOW = {
     ("index", "#fff"): {".sw span::after", ".wk button", ".aln .qr.sm", ".qr", ".fr-pips i.d"},
-    ("index", "#000"): {".film", "body.sheet-open:not(.sheet-center)", ".island", ".vmgr .vp"},
+    ("index", "#000"): {".film", "body.sheet-open:not(.sheet-center)", ".island", ".vmgr .vp",
+                        'html:not([data-theme="light"]) .film', 'html[data-theme="dark"] .film'},
     ("index", "#ff453a"): {".island .dot.red", ".fr.late .fr-face"},
     ("index", "#30d158"): {".island .dot.green", ".island .ir .f", ".island .ok"},
     ("index", "#ff9f0a"): {".fr.wait .fr-face"},

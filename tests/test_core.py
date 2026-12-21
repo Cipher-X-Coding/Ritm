@@ -43,7 +43,8 @@ def page_src(page):
 
 
 def roots_of(css):
-    return [m.group(1) for m in re.finditer(r":root\s*\{([^{}]*)\}", css)]
+    # the dark root yields to a forced light theme; forced-theme duplicates are parsed separately
+    return [m.group(1) for m in re.finditer(r":root(?:\s*:not\([^)]*\))?\s*\{([^{}]*)\}", css)]
 
 
 def tokdict(block):
@@ -66,11 +67,14 @@ for _name, _pat in [("$", r"const \$ ="), ("esc", r"const esc ="), ("fa", r"cons
                     ("tt", r"let tt;"), ("toast", r"function toast\("),
                     ("API_MSG_DEF", r"const API_MSG_DEF ="), ("api", r"async function api\("),
                     ("LIVE", r"const LIVE ="), ("typing", r"const typing ="),
-                    ("liveStart", r"function liveStart\(")]:
+                    ("liveStart", r"function liveStart\("),
+                    ("getTheme", r"function getTheme\("), ("themeDark", r"function themeDark\("),
+                    ("applyTheme", r"function applyTheme\("), ("setTheme", r"function setTheme\(")]:
     ok(f"J1. core.js defines {_name} once", len(re.findall(_pat, CORE)) == 1,
        len(re.findall(_pat, CORE)))
 
-GONE_ALL = ["function toast(", "const $", "const esc", "let tt;", "unhandledrejection", "PWA install"]
+GONE_ALL = ["function toast(", "const $", "const esc", "let tt;", "unhandledrejection", "PWA install",
+            "function getTheme(", "function themeDark(", "function applyTheme(", "function setTheme("]
 GONE_TOKEN = ["async function api(", "function liveStart(", "const LIVE =", "const typing =", "const fa ="]
 for _p in PAGES:
     _bad = [g for g in GONE_ALL if g in SRC[_p]]
@@ -232,6 +236,11 @@ def _proots(style):
         j = i + 5
         while style[j] in " " + chr(9) + chr(10):
             j += 1
+        if style[j] == "[":  # forced-theme duplicate: never merged, parsed in H
+            pos = style.find("}", j) + 1
+            continue
+        if style[j:j + 5] == ":not(":
+            j = style.find("{", j)
         k = style.find("}", j)
         out.append((i, style[j + 1:k]))
         pos = k + 1
@@ -283,6 +292,37 @@ for _p in ["shoot", "studio"]:
     _ds = [tokdict(b) for o, b in _proots(STYLE[_p]) if any(a <= o < bb for a, bb in _dark_spans(STYLE[_p]))]
     _got = [d.get("--shadow") for d in _ds]
     ok(f"T8-{_p}. dark root re-asserts the shared shadow", _got == [_tdd["--shadow"]], _got)
+# ---------------------------------------------------------------- H: theme (light/dark/auto, per device)
+for _bit in ['localStorage.getItem("ritm.theme")', "delete ds.theme", "ds.theme=t",
+             'meta[name="theme-color"]', '"all":"not all"', 'addEventListener("change"']:
+    ok(f"H1. engine: {_bit[:32]}", _bit in CORE, _bit)
+_fm = re.search(r':root\[data-theme="dark"\]\{color-scheme:dark;([^{}]*)\}', TOK)
+_fd = tokdict(_fm.group(1)) if _fm else {}
+ok("H2. forced dark == media dark",
+   bool(_fm) and all(_fd.get(t) == v for t, v in _tdd.items()),
+   [t for t in _tdd if _fd.get(t) != _tdd[t]][:3])
+ok("H3. color-scheme forced both ways",
+   ':root[data-theme="light"]{color-scheme:light}' in TOK and "color-scheme:dark" in TOK)
+for _p in PAGES:
+    _pre, _link = HTML[_p].find("ritm.theme"), HTML[_p].find("/static/tokens.css")
+    ok(f"H4-{_p}. pre-paint theme before css", 0 <= _pre < _link, f"{_pre} vs {_link}")
+ok("H5. pre-paint sets data-theme",
+   all('setAttribute("data-theme",t)' in HTML[_p] for _p in PAGES))
+for _bit in ['id="lookSec"', 'id="themeSeg"', 'data-th="auto"', 'data-th="light"',
+             'data-th="dark"', "setTheme(b.dataset.th)", 'setAttribute("aria-checked"']:
+    ok(f"H6. settings row: {_bit[:30]}", _bit in SRC["index"], _bit)
+for _sel in ['html:not([data-theme="light"]) .island', 'html[data-theme="dark"] .island',
+             'html:not([data-theme="light"]) .film', 'html[data-theme="dark"] .film',
+             'html:not([data-theme="light"]) .txb', 'html[data-theme="dark"] .txb']:
+    ok(f"H7. index override {_sel[-26:]}", _sel in STYLE["index"], _sel)
+for _p in ["shoot", "studio"]:
+    ok(f"H8-{_p}. root override pair",
+       ':root:not([data-theme="light"])' in STYLE[_p] and ':root[data-theme="dark"]' in STYLE[_p])
+ok("H9. forced palettes come after the queries they beat",
+   TOK.find("@media (prefers-color-scheme:dark)") < TOK.find(':root[data-theme="dark"]')
+   and STYLE["index"].find('html:not([data-theme="light"]) .film')
+   < STYLE["index"].find('html[data-theme="dark"] .film'))
+
 # ---------------------------------------------------------------- W: workers + server
 _sw = (ROOT / "static" / "sw.js").read_text(encoding="utf8")
 _csw = (ROOT / "static" / "csw.js").read_text(encoding="utf8")

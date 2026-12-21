@@ -14,11 +14,13 @@
 <meta name="format-detection" content="telephone=no">
 <title>ریتم</title>
 <link rel="icon" href="/static/icons/icon-192.png?v=41">
+<script>try{var t=localStorage.getItem("ritm.theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="/static/tokens.css?v=2">
 <style>
 @font-face{font-family:"Vazirmatn";src:url("/static/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
 :root{--surface-2:#fbfbfd; --tg:#2aabee; --tg-soft:color-mix(in srgb,var(--tg) 8%,transparent); --blue:#2563eb; --tx-bg:#fff; --tx-ink:#111; --k-recording:#ff375f; --k-edit:#8e8e93; --k-send:#5e5ce6; --k-publish:#0a84ff; --k-report:#30b0c7; --k-meeting:#ff9f0a; --k-planning:#34c759; --k-calendar:#bf5af2; --shadow-lg:0 30px 80px rgba(0,0,0,.22); --r:20px; --r-sm:12px; --dw:clamp(420px,36vw,560px);}
-@media (prefers-color-scheme:dark){:root{--surface-2:#232326; --tx-bg:#212d3b; --tx-ink:#f2f2f2; --shadow-lg:0 30px 80px rgba(0,0,0,.6);}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--surface-2:#232326; --tx-bg:#212d3b; --tx-ink:#f2f2f2; --shadow-lg:0 30px 80px rgba(0,0,0,.6);}}
+:root[data-theme="dark"]{--surface-2:#232326; --tx-bg:#212d3b; --tx-ink:#f2f2f2; --shadow-lg:0 30px 80px rgba(0,0,0,.6);}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;touch-action:pan-x pan-y;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
@@ -933,7 +935,8 @@ html[data-nav=side]::view-transition-new(page){animation:vtRise var(--t-move) va
 .island .is-row .tx{flex:1;min-width:0}.island .is-row .tx b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .island .is-row .tx small{color:rgba(255,255,255,.6);font-size:12.5px}
 .island .is-row .go{opacity:.5}
-@media (prefers-color-scheme:dark){.island{background:var(--surface);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 6px 20px rgba(0,0,0,.5)}}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .island{background:var(--surface);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 6px 20px rgba(0,0,0,.5)}}
+html[data-theme="dark"] .island{background:var(--surface);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 6px 20px rgba(0,0,0,.5)}
 @media (min-width:641px) and (max-width:1100px){.island:not(.open):not(.flash) .is-t{max-width:84px}}
 @media (max-width:360px){.island:not(.open):not(.flash) .is-t{max-width:120px}}
 /* --- the month's pulse: every publish is a heartbeat --- */
@@ -1007,8 +1010,10 @@ html[data-nav=side]::view-transition-new(page){animation:vtRise var(--t-move) va
 .rp.fm{outline:2px solid var(--ink);outline-offset:2px;z-index:3}
 .rv-open{display:flex;width:100%;align-items:center;justify-content:space-between;background:var(--surface);border:0;border-radius:16px;padding:14px 16px;font:inherit;font-size:14.5px;color:var(--ink);cursor:pointer}
 .rv-open small{color:var(--muted)}
-@media (prefers-color-scheme:dark){.film{background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-  .film-in::before,.film-in::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='9'%3E%3Crect x='5' y='0.5' width='10' height='8' rx='2.2' fill='%233a3a3c'/%3E%3C/svg%3E")}}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .film{background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+  html:not([data-theme="light"]) .film-in::before,html:not([data-theme="light"]) .film-in::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='9'%3E%3Crect x='5' y='0.5' width='10' height='8' rx='2.2' fill='%233a3a3c'/%3E%3C/svg%3E")}}
+html[data-theme="dark"] .film{background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+html[data-theme="dark"] .film-in::before,html[data-theme="dark"] .film-in::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='9'%3E%3Crect x='5' y='0.5' width='10' height='8' rx='2.2' fill='%233a3a3c'/%3E%3C/svg%3E")}
 @media (min-width:641px){.film{--fw:146px;--fh:170px}}
 @media (max-width:360px){.film{--fw:112px;--fh:136px}.fr-top b{font-size:22px}}
 @media (max-width:640px){
@@ -1233,7 +1238,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .txlab{font-size:13px;font-weight:600;color:var(--ink-2);margin:0 2px 8px}
 .txprev{background:var(--g-paper);border-radius:16px;padding:14px 12px;margin-bottom:18px}
 .txb{background:var(--tx-bg);color:var(--tx-ink);border-radius:14px 14px 14px 4px;padding:8px 12px 6px;max-width:92%;box-shadow:0 1px 1px rgba(0,0,0,.12);position:relative}
-@media (prefers-color-scheme:dark){.txb{background:var(--tx-bg);color:var(--tx-ink)}}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .txb{background:var(--tx-bg);color:var(--tx-ink)}}
+html[data-theme="dark"] .txb{background:var(--tx-bg);color:var(--tx-ink)}
 .txbody{white-space:pre-wrap;line-height:1.75;font-size:14.5px;overflow-wrap:anywhere}
 .txtime{display:block;text-align:left;color:#8a9;font-size:12px;margin-top:2px}
 .txv{background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:5px;padding:0 3px}.txbad{color:var(--red);font-weight:600}.txlit{opacity:.55}
@@ -4699,6 +4705,10 @@ function renderSettings(focus){
   const conn=!t.effective?`<span>تنظیم نشده</span>`:t.inbox&&t.inbox.ok?`<span class="ok">وصله${t.bot?`، \u2066@${esc(t.bot)}\u2069`:""}${t.auto_proxy?`، از طریق فیلترشکن`:""}</span>`:
     `<span class="bad">${esc((t.inbox&&t.inbox.error)||"در حال اتصال…")}</span>`;
   openSheet(`<h2 id="setH">تنظیمات</h2><div class="sub" style="margin-bottom:0">خودکار ذخیره می‌شه.</div>
+   <div class="sec" id="lookSec"><h3>ظاهر</h3><div class="box">
+     <div class="opt"><div class="l"><b>حالت نمایش</b><span>فقط روی همین دستگاه؛ هر کس برای خودش</span></div>
+       <div class="rchips" id="themeSeg" role="radiogroup" aria-label="حالت نمایش"><button type="button" class="rchip" role="radio" data-th="auto">خودکار</button><button type="button" class="rchip" role="radio" data-th="light">روشن</button><button type="button" class="rchip" role="radio" data-th="dark">تیره</button></div></div>
+   </div></div>
    <div class="sec" id="tgSec"><h3>تلگرام</h3><div class="box">
      <div class="opt"><div class="l"><b>ربات</b>${conn}</div>${t.effective?`<button class="link" id="tgChange">تغییر ربات</button>`:`<button class="pill" id="tgSetup">تنظیم ربات</button>`}</div>
      <div class="opt"><div class="l"><b>اعلان‌ها روی گوشی</b><span>${tgPaired?`وصله ✓ — هر صبح خلاصه روز و کارهای خودتون با دکمه ✅، هشدارها، و هر شب یک نسخه پشتیبان${(NSTATUS.tg_backup||{}).at?` (آخرین: ${esc(agoFa(NSTATUS.tg_backup.at))})`:""}`:"خلاصه صبح با دکمه ✅، هشدارها و پشتیبان شبانه، در تلگرام شما"}</span></div>
@@ -4765,6 +4775,9 @@ ${st.server?"":`     <div class="opt"><div class="l"><b>اعلان روی صفح
      ${st.is_local?`<button class="link" id="quit" style="color:var(--red)">خاموش کردن برنامه</button>`:""}</div>`);
 
   const reopen=()=>openSettings();
+  const thSeg=$("#themeSeg"),thCur=getTheme();
+  thSeg.querySelectorAll(".rchip").forEach(b=>{const on=b.dataset.th===thCur;b.classList.toggle("on",on);b.setAttribute("aria-checked",on);
+    b.onclick=()=>{setTheme(b.dataset.th);thSeg.querySelectorAll(".rchip").forEach(x=>{const o=x===b;x.classList.toggle("on",o);x.setAttribute("aria-checked",o)})}});
   $("#sChime").onchange=e=>{localStorage.setItem("chime",e.target.checked?"on":"off");if(e.target.checked)chime()};
   if($("#tmM")){stepper("tmM",st.team_notify.morning,()=>5,()=>13,v=>saveSettings({team_notify:{morning:v}},true));
     stepper("tmE",st.team_notify.evening,()=>14,()=>23,v=>saveSettings({team_notify:{evening:v}},true));

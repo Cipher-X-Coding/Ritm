@@ -164,7 +164,7 @@ def main():
         for off, sel, body in rules(css):
             by_sel.setdefault(sel, []).append(body)
         for off, sel, body in rules(mcss):
-            if sel != ":root" or "--bg:" not in body:
+            if sel not in (":root", ':root:not([data-theme="light"])') or "--bg:" not in body:
                 continue
             if in_mdark(off):
                 dark_root = body

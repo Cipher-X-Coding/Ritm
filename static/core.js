@@ -1,7 +1,8 @@
 /* ریتم — core: the helpers every page shares. Loaded before each page's inline script
    (and cached by every service worker, so offline keeps working):
    $/esc/fa, toast with actions, the token-page api (+keepalive/+hard, per-page
-   messages), LIVE + typing + the 2s liveStart, the safety net, the install offer.
+   messages), LIVE + typing + the 2s liveStart, the safety net, the install offer,
+   the per-device theme engine (light/dark/auto).
    The manager's page keeps its own server api + pulse loop; the token pages share this. */
 "use strict";
 const $ = (s, el = document) => el.querySelector(s);
@@ -75,3 +76,18 @@ try{ev.prompt();const c=await ev.userChoice;if(c&&c.outcome==="accepted")hide();
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;show()});
 addEventListener("appinstalled",hide);
 if(/iPhone|iPad|iPod/.test(navigator.userAgent))show();})();
+/* theme: روشن/تیره/خودکار, per device — everyone gets their own. Auto = no attribute:
+   the prefers-color-scheme queries decide, live. A forced theme rides data-theme, and the
+   theme-color metas follow so the browser chrome matches too. */
+function getTheme(){try{return localStorage.getItem("ritm.theme")||"auto"}catch(e){return "auto"}}
+function themeDark(){const t=getTheme();return t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches)}
+function applyTheme(){const t=getTheme(),ds=document.documentElement&&document.documentElement.dataset;
+  if(ds){if(t==="auto")delete ds.theme;else ds.theme=t}
+  const dark=themeDark();
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{
+    const want=m.getAttribute("content")==="#000000"?"dark":"light";
+    m.setAttribute("media",t==="auto"?`(prefers-color-scheme: ${want})`:(want===(dark?"dark":"light")?"all":"not all"))});
+  return dark}
+function setTheme(t){if(!["auto","light","dark"].includes(t))return;try{localStorage.setItem("ritm.theme",t)}catch(e){}applyTheme()}
+applyTheme();
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(getTheme()==="auto")applyTheme()})}catch(e){}
