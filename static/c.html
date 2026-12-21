@@ -31,7 +31,7 @@ main{max-width:620px;margin:0 auto;padding:calc(var(--sat) + 18px) 20px calc(var
 .brand img{height:30px;max-width:120px;object-fit:contain;border-radius:7px}
 .brand .dot{width:28px;height:28px;border-radius:9px;background:var(--g-brand);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:14px}
 .hi{color:var(--muted);font-size:15px;font-weight:500}
-h1{font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.2;margin:2px 0 6px}
+h1{font-size:30px;font-weight:800;line-height:1.2;margin:2px 0 6px}
 .c-hero{position:relative;border-radius:26px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
 .c-cov{height:88px;position:relative;background:var(--g-cover)}
 .c-cov::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='88'%3E%3Cpath d='M0 58h30l10-26 16 52 12-34h92' fill='none' stroke='%23ffffff' stroke-opacity='.14' stroke-width='3'/%3E%3C/svg%3E") repeat-x}
@@ -42,7 +42,7 @@ h1{font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.2;margin:2p
 .c-nm h1{font-size:25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .c-sub{padding:8px 18px 0;color:var(--ink-2);font-size:14.5px}
 .c-bar{height:8px;border-radius:5px;background:var(--line-2);overflow:hidden;margin:12px 18px 5px}
-.c-bar i{display:block;height:100%;border-radius:5px;background:var(--g-progress);box-shadow:0 0 12px color-mix(in srgb,var(--green) 55%,transparent);transition:width var(--t-hero) var(--m-out)}
+.c-bar i{display:block;height:100%;border-radius:5px;background:var(--g-progress);transition:width var(--t-hero) var(--m-out)}
 .c-barl{display:flex;justify-content:space-between;padding:0 18px 16px;color:var(--muted);font-size:13px}
 
 .tabs{display:flex;gap:6px;margin:22px 0 0;background:var(--line-2);border-radius:12px;padding:3px;width:max-content}
@@ -51,7 +51,7 @@ h1{font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.2;margin:2p
 
 .card{background:var(--surface);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
 .ask{margin-top:24px;padding:22px 20px 18px}
-.ask b{display:block;font-size:20px;font-weight:800;letter-spacing:-.2px}
+.ask b{display:block;font-size:20px;font-weight:800;}
 .ask p{margin:4px 0 16px;color:var(--ink-2);font-size:15px}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .btn{height:52px;width:100%;border-radius:14px;background:var(--g-brand);color:var(--accent-ink);font-weight:700;font-size:16.5px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform var(--t-tap),opacity var(--t-ui)}
@@ -65,7 +65,7 @@ h1{font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.2;margin:2p
 .state .q{display:block;color:var(--ink-2);font-size:14.5px;margin-top:4px;word-break:break-word}
 .link{color:var(--accent);font-weight:600;font-size:14px;margin-inline-start:auto;flex:none}
 
-h2{font-size:13px;font-weight:700;color:var(--muted);margin:30px 6px 8px;letter-spacing:.2px}
+h2{font-size:13px;font-weight:700;color:var(--muted);margin:30px 6px 8px;}
 .next{display:flex;gap:14px;align-items:center;padding:16px 18px}
 .next .d{width:54px;flex:none;text-align:center;border-radius:14px;padding:6px 0;color:var(--accent)}
 .next .d b{display:block;font-size:22px;font-weight:800;line-height:1.1}
@@ -74,7 +74,7 @@ h2{font-size:13px;font-weight:700;color:var(--muted);margin:30px 6px 8px;letter-
 .next .t span{color:var(--muted);font-size:14px}
 
 .row{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:62px;position:relative}
-.row+.row::before{content:"";position:absolute;top:0;right:84px;left:0;border-top:1px solid var(--line-2)}
+.row+.row::before{content:"";position:absolute;top:0;inset-inline-start:84px;inset-inline-end:0;border-top:1px solid var(--line-2)}
 .when{width:54px;flex:none;text-align:center;line-height:1.25}
 .when b{display:block;font-size:17px;font-weight:750}
 .when small{font-size:12px;color:var(--muted);font-weight:500}
@@ -118,7 +118,7 @@ textarea{min-height:110px;resize:none}
 input.txt{height:48px}
 textarea:focus,input.txt:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 14%,transparent)}
 .toast{position:fixed;left:50%;bottom:calc(var(--sab) + 22px);transform:translate(-50%,140%);z-index:30;background:var(--ink);color:var(--bg);
-  border-radius:999px;padding:10px 18px;font-size:14.5px;font-weight:600;transition:transform var(--t-flow) var(--m-out),opacity var(--t-move);max-width:calc(100% - 32px);opacity:0;pointer-events:none}
+  border-radius:18px;padding:10px 18px;font-size:14.5px;font-weight:600;transition:transform var(--t-flow) var(--m-out),opacity var(--t-move);max-width:calc(100% - 32px);opacity:0;pointer-events:none}
 .toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .sk{background:linear-gradient(90deg,var(--line-2) 25%,var(--line) 50%,var(--line-2) 75%);background-size:300% 100%;animation:skm 1.3s ease-in-out infinite;border-radius:10px;margin-bottom:12px}
 @keyframes skm{from{background-position:100% 0}to{background-position:0 0}}
@@ -157,7 +157,7 @@ textarea:focus,input.txt:focus{border-color:var(--accent);box-shadow:0 0 0 4px c
 .sc{display:inline-block;font-size:12px;font-weight:650;margin-top:3px;padding:1px 9px;border-radius:999px;background:color-mix(in srgb,var(--accent) 11%,transparent);color:var(--accent)}
 .sc.approved{background:var(--green-soft);color:var(--green)} .sc.changes{background:var(--orange-soft);color:var(--orange)}
 .qd{margin-top:24px;padding:20px 20px 18px}
-.qd-h b{display:block;font-size:19px;letter-spacing:-.01em} .qd-h span{color:var(--muted);font-size:13.5px}
+.qd-h b{display:block;font-size:19px;} .qd-h span{color:var(--muted);font-size:13.5px}
 .qd-r{display:flex;align-items:center;gap:12px;width:100%;padding:11px 0;border:0;background:none;font:inherit;color:inherit;text-align:start;cursor:pointer;border-top:1px solid var(--line)}
 .qd-h+.qd-r{margin-top:12px}
 .qd-r .ic{width:38px;height:38px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:17px;background:color-mix(in srgb,var(--accent) 12%,transparent)}
@@ -190,7 +190,7 @@ textarea:focus,input.txt:focus{border-color:var(--accent);box-shadow:0 0 0 4px c
 .sep{font-size:12px;font-weight:700;color:var(--muted);padding:10px 18px 2px}
 .month{margin-top:18px}
 .mh{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:0 6px 8px;flex-wrap:wrap}
-.mh b{display:block;font-size:20px;font-weight:800;letter-spacing:-.2px}
+.mh b{display:block;font-size:20px;font-weight:800;}
 .mh span{color:var(--muted);font-size:13.5px}
 .mh-r{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .okc{color:var(--green)!important;font-weight:650}
@@ -207,7 +207,7 @@ textarea:focus,input.txt:focus{border-color:var(--accent);box-shadow:0 0 0 4px c
 .vid-box{position:relative;margin:0 auto;border-radius:20px;overflow:hidden;background:#000;max-height:66vh;aspect-ratio:var(--ar,9/16);
   box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .vid-box.tg{aspect-ratio:auto;min-height:150px;display:grid;place-items:center;text-align:center;color:var(--accent-ink);padding:24px;font-size:14.5px;line-height:1.8}
-.vid-box .tgbtn{display:inline-block;margin-top:14px;padding:10px 22px;border-radius:999px;background:#fff;color:#000;font-weight:700;text-decoration:none;font-size:15px}
+.vid-box .tgbtn{display:inline-block;margin-top:14px;padding:10px 22px;border-radius:10px;background:#fff;color:#000;font-weight:700;text-decoration:none;font-size:15px}
 .vid-h{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--muted);margin:0 2px 8px}
 .vid-h em{font-style:normal;margin-inline-start:auto;font-weight:500}
 .vid .hint{color:var(--muted);font-size:12.5px;margin-top:6px;text-align:center}
@@ -258,7 +258,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 /* round 42: compact rows; three doors; each part on its own page */
 .row{gap:10px;padding:8px 14px;min-height:50px}
-.row+.row::before{right:66px}
+.row+.row::before{inset-inline-start:66px}
 .when{width:44px} .when b{font-size:15px} .when small{font-size:12px}
 .ttl{font-size:14.5px;-webkit-line-clamp:1}
 .meta{font-size:12px}
@@ -278,37 +278,36 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .door.c2 .n{background:var(--orange);color:var(--accent-ink)}
 .door .chev{color:var(--muted);font-style:normal;font-size:22px}
 .cph{position:sticky;top:0;z-index:12;margin:calc(-1 * var(--sat) - 18px) -20px 2px;padding:calc(var(--sat) + 10px) 12px 6px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.cback{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 10px 0 14px;border-radius:999px;color:var(--accent);font-weight:700;font-size:24px;line-height:1}
+.cback{display:inline-flex;align-items:center;gap:4px;height:38px;padding-block:0;padding-inline-start:10px;padding-inline-end:14px;border-radius:10px;color:var(--accent);font-weight:700;font-size:24px;line-height:1}
 .cback span{font-size:15px} .cback:active{background:var(--line-2)}
 .cpt{margin:4px 4px 10px} .cpt h1{font-size:28px;margin:0} .cpt p{margin:2px 0 0;color:var(--muted);font-size:14px}
 .ctabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 6px;padding:2px 20px 6px}
 .ctabs::-webkit-scrollbar{display:none}
-.ctabs button{flex:none;height:34px;padding:0 14px;border-radius:999px;background:var(--line-2);font-weight:650;font-size:13.5px;color:var(--ink-2)}
+.ctabs button{flex:none;height:34px;padding:0 14px;border-radius:10px;background:var(--line-2);font-weight:650;font-size:13.5px;color:var(--ink-2)}
 .ctabs button.on{background:var(--ink);color:var(--bg)}
 .ctabs .now{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-inline-start:6px;vertical-align:1px}
 .h2n{font-weight:600;margin-inline-start:4px}
 .cmh{padding:8px 16px 4px;font-size:12px;font-weight:750;color:var(--muted);background:var(--line-2)}
 .cmh+.row::before{display:none}
 .cempty{padding:18px;color:var(--muted);font-size:14px;text-align:center}
-.cfab{position:fixed;left:16px;bottom:calc(var(--sab) + 18px);z-index:19;width:58px;height:58px;border-radius:50%;border:0;background:var(--g-brand);color:var(--accent-ink);display:grid;place-items:center;
-  box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 38%,transparent),0 2px 6px rgba(0,0,0,.12),0 0 0 5px color-mix(in srgb,var(--accent) 13%,transparent);cursor:pointer;transition:transform var(--t-ui),opacity var(--t-ui)}
+.cfab{position:fixed;inset-inline-end:16px;bottom:calc(var(--sab) + 18px);z-index:19;width:58px;height:58px;border-radius:50%;border:0;background:var(--g-brand);color:var(--accent-ink);display:grid;place-items:center;
+  box-shadow:0 8px 22px color-mix(in srgb,var(--ink) 16%,transparent),0 2px 6px rgba(0,0,0,.12);cursor:pointer;transition:transform var(--t-ui),opacity var(--t-ui)}
 .cfab[hidden]{display:none}
 .cfab:active{transform:scale(.92)}
 .cfab svg{width:26px;height:26px}
-.cfab i{position:absolute;top:-3px;right:-3px;min-width:22px;height:22px;border-radius:11px;background:var(--red);color:var(--accent-ink);font-style:normal;font-size:12.5px;font-weight:700;display:grid;place-items:center;padding:0 6px;box-shadow:0 0 0 2.5px var(--bg)}
+.cfab i{position:absolute;top:-3px;inset-inline-start:-3px;min-width:22px;height:22px;border-radius:11px;background:var(--red);color:var(--accent-ink);font-style:normal;font-size:12.5px;font-weight:700;display:grid;place-items:center;padding:0 6px;box-shadow:0 0 0 2.5px var(--bg)}
 .cfab i:empty{display:none}
-.cfab-tip{position:absolute;left:68px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;padding:6px 12px;border-radius:10px;pointer-events:none;display:none}
-.cfab-tip::before{content:"";position:absolute;left:-5px;top:50%;margin-top:-5px;border:5px solid transparent;border-left:0;border-right-color:var(--ink)}
+.cfab-tip{position:absolute;inset-inline-end:68px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;padding:6px 12px;border-radius:10px;pointer-events:none;display:none}
+.cfab-tip::before{content:"";position:absolute;inset-inline-end:-5px;top:50%;margin-top:-5px;border:5px solid transparent;border-inline-end:0;border-inline-start-color:var(--ink)}
 .cfab.tip .cfab-tip{display:block;animation:cfTip 2.4s ease-in-out infinite}
 @keyframes cfTip{50%{transform:translate(4px,-50%)}}
-.cfab i.pop{animation:cfPop var(--t-enter) var(--m-spring)}
+.cfab i.pop{animation:cfPop var(--t-enter) var(--m-out)}
 @keyframes cfPop{0%{transform:scale(.2)}100%{transform:scale(1)}}
 body.sheeted .cfab,body.rc-open .cfab{opacity:0;pointer-events:none;transform:scale(.6)}
 body.has-cfab #app{padding-bottom:calc(var(--sab) + 96px)}
 @media (prefers-reduced-motion:reduce){.cfab.tip .cfab-tip{animation:none}}
 
 /* round 44: a warmer client home — same page, dressed up (overrides only; everything above still stands) */
-.brand .dot{box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 38%,transparent)}
 .c-hero{border:1px solid color-mix(in srgb,var(--accent) 12%,transparent)}
 .c-cov{height:104px;background:radial-gradient(90% 140% at 85% -30%,rgba(255,255,255,.30),transparent 55%),
   var(--g-cover)}
@@ -318,8 +317,8 @@ body.has-cfab #app{padding-bottom:calc(var(--sab) + 96px)}
 .c-bar i{position:relative;overflow:hidden}
 .c-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.55) 50%,transparent 75%);animation:barShine 3.4s ease-in-out infinite}
 @keyframes barShine{0%{transform:translateX(105%)}55%,100%{transform:translateX(-105%)}}
-.btn{box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 30%,transparent)}
-.btn.green{box-shadow:0 6px 16px color-mix(in srgb,var(--green) 30%,transparent)}
+.btn{box-shadow:0 6px 16px rgba(0,0,0,.10)}
+.btn.green{box-shadow:0 6px 16px rgba(0,0,0,.10)}
 .btn.ghost{background:var(--line-2);box-shadow:none}
 .btn:active{transform:scale(.97)}
 .qd{border:1px solid color-mix(in srgb,var(--orange) 32%,transparent);
@@ -343,8 +342,7 @@ h2::before{content:"";width:4px;height:15px;border-radius:2px;background:linear-
 .row.tap{transition:background var(--t-ui)}
 .row.tap:hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}
 .st.pub{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--green) 22%,transparent)}
-.st.today{box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 35%,transparent)}
-.scn .hook{letter-spacing:-.01em}
+.scn .hook{}
 .foot{opacity:.92}
 
 
@@ -356,7 +354,7 @@ h2::before{content:"";width:4px;height:15px;border-radius:2px;background:linear-
 .pwa div{font-size:13px;line-height:1.5;min-width:0}
 .pwa b{display:block;font-size:13.5px}
 .pwa span{opacity:.72;font-size:12px}
-.pwa [data-p="go"]{flex:none;height:34px;padding:0 18px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px}
+.pwa [data-p="go"]{flex:none;height:34px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px}
 .pwa [data-p="x"]{flex:none;width:30px;height:30px;border-radius:50%;opacity:.6;font-size:18px;line-height:1}
 
 /* lux, Apple-cut: near-flat. A whisper of brand light up top, a breath of gold that swells once in a blue moon. */
@@ -369,9 +367,15 @@ body{background:transparent}
 @keyframes luxBreathe{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.05)}}
 
 /* tap-to-call pill: obviously a button, thumb-sized */
-.tellink{display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;padding:9px 18px;border-radius:999px;
+.tellink{display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;padding:9px 18px;border-radius:10px;
   background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent);font-weight:700;font-size:15.5px;text-decoration:none}
 .tellink:active{transform:scale(.96)}
+
+/* unslop base: the same tail on all 5 pages — visible keyboard focus, line-icon
+   alignment, tabular figures. Method: unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. */
+body{font-variant-numeric:tabular-nums}
+.icsvg{flex:none;vertical-align:-3px}
+button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -382,7 +386,7 @@ body{background:transparent}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 <div class="toast" id="toast"></div>
 <script src="/static/voice.js?v=33"></script>
-<script src="/static/core.js?v=2"></script>
+<script src="/static/core.js?v=3"></script>
 <script src="/static/ctx.js?v=1"></script>
 <script>
 "use strict";
@@ -418,7 +422,7 @@ const isUrl = t => { let u = String(t || "").trim();
 const contactHTML = c => { const t = String(c || "").trim();
   if (!t) return "";
   const tel = telOf(t);
-  if (tel) return `<a class="tellink" href="tel:${tel}">📞 ${esc(fa(t))}</a><br>`;
+  if (tel) return `<a class="tellink" href="tel:${tel}">${ic("phone",15)} ${esc(fa(t))}</a><br>`;
   if (/^@[A-Za-z0-9_.]{1,30}$/.test(t)) return `<a class="lnk" href="https://instagram.com/${esc(t.slice(1))}" target="_blank" rel="noopener">${esc(t)}</a><br>`;
   const u = isUrl(t);
   if (u) return `<a class="lnk" href="https://${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a><br>`;
@@ -436,7 +440,7 @@ function loadCache() {
 }
 function offlineBanner() {
   if (!OFFLINE) return "";
-  return `<div class="offbar fade">📴 آفلاین — این آخرین وضعیت ذخیره‌شده‌ست <small>(${esc(when(OFFLINE))})</small><button class="lnk" data-act="retry">تلاش دوباره</button></div>`;
+  return `<div class="offbar fade">${ic("cloudOff",16)} آفلاین — این آخرین وضعیت ذخیره‌شده‌ست <small>(${esc(when(OFFLINE))})</small><button class="lnk" data-act="retry">تلاش دوباره</button></div>`;
 }
 const openPast = new Set();
 try { myName = localStorage.getItem("c-name-" + TOKEN) || ""; } catch (_) {}
@@ -453,7 +457,7 @@ function when(at) {
 function askHTML(m) {
   const a = m.approval || {}, lab = esc(fa(m.label));
   if (a.status === "changes_requested" && !a.resolved)
-    return `<div class="card state wait fade"><div class="ic">✎</div><div><b>درخواست تغییرتان برای ${lab} رسید</b><span>${esc(when(a.at))}، تیم در حال اعمال اونه</span>
+    return `<div class="card state wait fade"><div class="ic">${ic("pencil",20)}</div><div><b>درخواست تغییرتان برای ${lab} رسید</b><span>${esc(when(a.at))}، تیم در حال اعمال اونه</span>
       ${a.note || a.voice ? `<span class="q">${quote(a.note, a.voice)}</span>` : ""}</div></div>`;
   const again = a.status === "changes_requested" && a.resolved;
   return `<div class="card ask fade"><b>${again ? `تغییرات ${lab} اعمال شد` : `برنامه ${lab} رو تأیید می‌کنین؟`}</b>
@@ -482,8 +486,8 @@ function rowHTML(x, m) {
 const SC_FA = {sent: "سناریو آماده؛ منتظر نظر شما", approved: "سناریو تأیید شد ✓", changes: "در حال اصلاح"};
 function scBadge(x) {
   const v = x.video, s = x.scenario;
-  if (v && !x.published) return `<div><span class="sc ${v.state}">🎬 ${VD_FA[v.state] || ""}</span></div>`;
-  return s && !x.published ? `<div><span class="sc ${s.state}">📝 ${SC_FA[s.state] || ""}</span></div>` : "";
+  if (v && !x.published) return `<div><span class="sc ${v.state}">${VD_FA[v.state] || ""}</span></div>`;
+  return s && !x.published ? `<div><span class="sc ${s.state}">${SC_FA[s.state] || ""}</span></div>` : "";
 }
 const VD_FA = {sent: "ویدیو آماده؛ منتظر نظر شما", approved: "ویدیو تأیید شد ✓", changes: "در حال اصلاح"};
 /* needs the client's tap right now: waiting, not approved, not already answered-and-waiting */
@@ -503,13 +507,13 @@ let fixT = null;
 function videoHTML(m, x) {
   const v = x.video;
   if (!v) return "";
-  let h = `<div class="vid"><div class="vid-h">🎬 ویدیو${v.v > 1 ? ` · نسخه ${fa(v.v)}` : ""}<em>${esc(when(v.at))}</em></div>
-    <div class="vid-box tg"><div><b style="font-size:17px">نسخه ${fa(v.v)} در گروه تلگرامه 🎬</b><br>با کیفیت اصلی اون‌جاست.
+  let h = `<div class="vid"><div class="vid-h">${ic("video",16)} ویدیو${v.v > 1 ? ` · نسخه ${fa(v.v)}` : ""}<em>${esc(when(v.at))}</em></div>
+    <div class="vid-box tg"><div><b style="font-size:17px">نسخه ${fa(v.v)} در گروه تلگرامه</b><br>با کیفیت اصلی اون‌جاست.
         ${v.tg ? `<br><a class="tgbtn" href="${esc(v.tg)}" target="_blank" rel="noopener">دیدن در تلگرام</a>` : ""}</div></div></div>`;
   if (v.state === "approved") h += `<div class="scn-st ok">✓ ${v.ok && v.ok.by && v.ok.by !== "کارفرما" ? esc(v.ok.by) + " تأیید کرد" : "تأیید کردین"}، ${esc(when(v.ok && v.ok.at))}</div>
     ${x.published ? "" : `<button class="lnk" data-act="vid-fix" style="margin-top:10px">اصلاحیه لازمه؟</button>`}`;
   else if (v.state === "changes" && v.req) h += `<div class="scn-st wait"><div><b>نظرتون رسید؛ در حال اصلاحه</b>
-    <span class="q">${v.req.t != null ? `⏱ ${clock(v.req.t)} ` : ""}${quote(v.req.note, v.req.voice)}</span></div></div>`;
+    <span class="q">${v.req.t != null ? `${ic("clock",13)} ${clock(v.req.t)} ` : ""}${quote(v.req.note, v.req.voice)}</span></div></div>`;
   /* waiting: no buttons here anymore — they live in the sticky bar (actbarHTML), with the due tag */
   h += `<div id="vidFix" style="display:none"><div class="lab">چی در ویدیو عوض بشه؟</div><div id="tWrap"></div><div id="vfRec"></div>
     <div class="lab">یا بنویسین</div><textarea id="vfTx" placeholder="مثلاً «متن روی تصویر اشتباه‌ست» یا «موزیک آرام‌تر باشه»"></textarea>
@@ -521,7 +525,7 @@ const parseT = v => { const m = String(v || "").replace(/[۰-۹]/g, d => "۰۱۲
 function tChip() {
   const w = $("#tWrap");
   if (!w) return;
-  w.innerHTML = fixT != null ? `<span class="tchip">⏱ در لحظه ${clock(fixT)} <button data-act="vid-t-x" aria-label="بدون زمان">×</button></span>`
+  w.innerHTML = fixT != null ? `<span class="tchip">${ic("clock",13)} در لحظه ${clock(fixT)} <button data-act="vid-t-x" aria-label="بدون زمان">×</button></span>`
     : `<span class="tchip none">بدون زمان خاص · <input id="tIn" inputmode="numeric" placeholder="لحظه، مثلاً ۰:۱۲" style="width:120px;font:inherit;color:inherit;background:none;border:0;border-bottom:1px dashed currentColor;outline:none"></span>`;
   const ti = $("#tIn");
   if (ti) ti.onchange = () => { const t = parseT(ti.value); if (t != null) { fixT = t; tChip(); } };
@@ -531,8 +535,8 @@ const scWaiting = () => D.months.filter(m => !m.over).flatMap(m => m.contents.fi
 const scText = t => esc(fa(t)).replace(/^((?:صحنه|نریشن|متن روی تصویر|اسلاید)[^:\n]{0,12}:)/gm, "<b>$1</b>");
 function scnHTML(m, x) {
   const s = x.scenario;
-  if (!s) return x.published || x.past ? "" : `<div class="scn-none">📝 سناریوی این محتوا هنوز آماده نشده؛ وقتی آماده شد همین‌جا می‌بینین.</div>`;
-  let h = `<div class="scn"><div class="scn-h">📝 سناریو${s.v > 1 ? ` · نسخه ${fa(s.v)}` : ""}<em>${esc(when(s.at))}</em></div>
+  if (!s) return x.published || x.past ? "" : `<div class="scn-none">سناریوی این محتوا هنوز آماده نشده؛ وقتی آماده شد همین‌جا می‌بینین.</div>`;
+  let h = `<div class="scn"><div class="scn-h">${ic("fileText",16)} سناریو${s.v > 1 ? ` · نسخه ${fa(s.v)}` : ""}<em>${esc(when(s.at))}</em></div>
     ${s.hook ? `<div class="hook">«${esc(fa(s.hook))}»</div>` : ""}<div class="txt">${scText(s.body)}</div>
     ${s.caption ? `<details><summary>کپشن</summary><div class="txt">${esc(fa(s.caption))}</div></details>` : ""}</div>`;
   if (s.state === "approved") h += `<div class="scn-st ok">✓ ${s.ok && s.ok.by && s.ok.by !== "کارفرما" ? esc(s.ok.by) + " تأیید کرد" : "تأیید کردین"}، ${esc(when(s.ok && s.ok.at))}</div>
@@ -560,7 +564,7 @@ const dueTag = d => d ? `<small class="due${d.late ? " late" : d.soon ? " soon" 
 function queueHTML(q) {
   if (!q.length) return "";
   return `<div class="card qd fade"><div class="qd-h"><b>${q.length > 1 ? fa(q.length) + " چیز منتظر شماست" : "یک چیز منتظر شماست"}</b><span>به ترتیب فوریت؛ هر کدام با یک لمس تأیید یا اصلاحیه</span></div>
-    ${q.slice(0, 6).map((w, i) => `<button class="qd-r" data-act="q-open" data-i="${i}"><span class="ic ${w.t}">${w.t === "scn" ? "📝" : w.t === "cal" ? "📅" : "🎬"}</span>
+    ${q.slice(0, 6).map((w, i) => `<button class="qd-r" data-act="q-open" data-i="${i}"><span class="ic ${w.t}">${w.t === "scn" ? ic("fileText",18) : w.t === "cal" ? ic("calendar",18) : ic("video",18)}</span>
       <span class="tx"><b>${qName(w)}</b>${dueTag(w.d)}</span><i class="chev">‹</i></button>`).join("")}
     ${q.length > 6 ? `<div class="qd-more">و ${fa(q.length - 6)} مورد دیگه</div>` : ""}
     <button class="btn" data-act="q-go">${q.length > 1 ? "شروع از اولی" : "دیدن"}</button></div>`;
@@ -583,11 +587,11 @@ function monthHead(m, lite) {
 /* first visit: what this page is, in three lines; then never again */
 function helloHTML() {
   try { if (localStorage.getItem("c-hello-" + TOKEN)) return ""; } catch (_) { return ""; }
-  return `<section class="card hellocard fade"><div class="hh"><b>سلام! این تقویم محتوای «${esc(D.project)}» هست</b>
+  return `<section class="card hellocard fade"><div class="hh"><b>تقویم محتوای «${esc(D.project)}»</b>
     <button class="shx" data-act="hello-x" aria-label="بستن"><svg width="12" height="12" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="hello"><div><i>۱</i><span>هر چیزی که منتظر نظر شماست، بالای صفحه میاد.<small>سناریو، ویدیو یا تقویم ماه؛ با یک «تأیید» یا «اصلاحیه».</small></span></div>
+    <div class="hello"><div><i>۱</i><span>هر چیزی که منتظر نظر شماست، بالای صفحه میاد<small>سناریو، ویدیو یا تقویم ماه؛ با یک «تأیید» یا «اصلاحیه».</small></span></div>
     <div><i>۲</i><span>زیرش سه تا بخش هست: «محتواها»، «ضبط و سناریوها»، «جلسات و گزارش‌ها».<small>هر کدوم رو بزنین، صفحه‌ی خودش باز می‌شه؛ با «برگشت» میاین همین‌جا.</small></span></div>
-    <div><i>۳</i><span>همه ماه‌ها توی همین لینکه.<small>لینک رو نگه دارین؛ هر تغییری همین‌جا دیده می‌شه.</small></span></div></div>
+    <div><i>۳</i><span>همه ماه‌ها توی همین لینکه<small>لینک رو نگه دارین؛ هر تغییری همین‌جا دیده می‌شه.</small></span></div></div>
     <button class="btn" data-act="hello-x">فهمیدم</button></section>`;
 }
 /* «خبرم کن»: on a phone that can show notifications (iPhone: once the page is on the home screen), one quiet offer */
@@ -609,7 +613,7 @@ async function pushInit() {
 }
 function pushHTML() {
   if (!PUSH.ok || !PUSH.ready || PUSH.sub || pushNo() || Notification.permission !== "default" || !D.push) return "";
-  return `<section class="card pushcard fade"><div class="ph"><i>🔔</i><span>${esc(D.push.ask)}</span></div>
+  return `<section class="card pushcard fade"><div class="ph"><i>${ic("bell",20)}</i><span>${esc(D.push.ask)}</span></div>
     <div class="btns"><button class="btn" data-act="push-on">خبرم کن</button><button class="btn ghost" data-act="push-no">نه، ممنون</button></div></section>`;
 }
 async function pushOn(btn) {
@@ -653,7 +657,7 @@ function pageHTML(p, live) {
       + monthHead(cur, true)
       + (up.length ? secT("پیش رو", up.length) + rowsCard(up, "") : "")
       + (gone.length ? secT("منتشر شده و گذشته", gone.length) + rowsCard(gone, "") : "")
-      + (!cs.length ? `<div class="card cempty">محتوایی در این ماه نیست.</div>` : "");
+      + (!cs.length ? `<div class="card cempty">محتوایی در این ماه نیست</div>` : "");
   }
   if (p === "rec") {
     const pairs = allPairs(live);
@@ -689,14 +693,14 @@ function heroHTML(f, total, pub) {
   const _h = new Date().getHours();
   const greet = _h < 5 ? "نیمه‌شب بخیر" : _h < 12 ? "صبح بخیر" : _h < 17 ? "ظهر بخیر" : _h < 20 ? "عصر بخیر" : "شب بخیر";
   return `<section class="c-hero fade"><div class="c-cov"></div><div class="c-in"><div class="c-av">${esc(av)}</div>
-    <div class="c-nm"><div class="hi">${greet} 👋${D.months.length > 1 ? ` · ${fa(D.months.length)} ماه همکاری` : ""}</div><h1 title="${esc(D.project)}">${esc(D.project)}</h1></div></div>
+    <div class="c-nm"><div class="hi">${greet}${D.months.length > 1 ? ` · ${fa(D.months.length)} ماه همکاری` : ""}</div><h1 title="${esc(D.project)}">${bdi(D.project)}</h1></div></div>
     <div class="c-sub">${esc(fa(f.label))}${f.over ? "" : "، همین ماه"}، ${fa(total)} محتوا، ${esc(fa(f.range))}</div>
     <div class="c-bar"><i style="width:${total ? 100 * pub / total : 0}%"></i></div>
     <div class="c-barl"><span>${pub ? `${fa(pub)} از ${fa(total)} منتشر شد` : "هنوز چیزی منتشر نشده"}</span><span>${pub === total && total ? "ماه کامل شد ✓" : ""}</span></div></section>`;
 }
 
 function render() {
-  if (!D.months.length) { $("#app").innerHTML = `<div class="err"><div><b>هنوز برنامه‌ای نیست</b>به‌زودی این‌جا قرار می‌گیره.</div></div>`; return; }
+  if (!D.months.length) { $("#app").innerHTML = `<div class="err"><div><b>هنوز برنامه‌ای نیست</b>به‌زودی این‌جا قرار می‌گیره</div></div>`; return; }
   const b = D.brand;
   document.documentElement.style.setProperty("--accent", b.color || "#0b7a52");
   const live = D.months.filter(m => !m.over);
@@ -719,9 +723,9 @@ function render() {
   const scWait = scWaiting().length;
   const meets = allPairs(D.months).filter(({x}) => x.kind === "meeting" || x.kind === "report"), nextMeet = meets.find(({x}) => !x.past);
   h += `<div class="doors">`
-    + doorHTML("contents", "🎬", "c1", "محتواها", `${fa(pub)} از ${fa(total)} منتشر شد${nextPub ? `؛ بعدی ${esc(nextPub.x.wd)} ${esc(fa(nextPub.x.nice))}` : ""}`, fa(total))
-    + doorHTML("rec", "🎥", "c2", "ضبط و سناریوها", scWait ? `${fa(scWait)} سناریو منتظر نظر شماست` : nextRec ? `ضبط بعدی ${esc(nextRec.x.wd)} ${esc(fa(nextRec.x.nice))}` : "جلسه‌های ضبط و سناریوی هر محتوا", scWait ? fa(scWait) : "")
-    + doorHTML("meet", "📊", "c3", "جلسات و گزارش‌ها", nextMeet ? `${esc(nextMeet.x.label)}، ${esc(nextMeet.x.wd)} ${esc(fa(nextMeet.x.nice))}` : "جلسه‌های تحلیل و گزارش‌های عملکرد", "")
+    + doorHTML("contents", ic("video",22), "c1", "محتواها", `${fa(pub)} از ${fa(total)} منتشر شد${nextPub ? `؛ بعدی ${esc(nextPub.x.wd)} ${esc(fa(nextPub.x.nice))}` : ""}`, fa(total))
+    + doorHTML("rec", ic("clapper",22), "c2", "ضبط و سناریوها", scWait ? `${fa(scWait)} سناریو منتظر نظر شماست` : nextRec ? `ضبط بعدی ${esc(nextRec.x.wd)} ${esc(fa(nextRec.x.nice))}` : "جلسه‌های ضبط و سناریوی هر محتوا", scWait ? fa(scWait) : "")
+    + doorHTML("meet", ic("chart",22), "c3", "جلسات و گزارش‌ها", nextMeet ? `${bdi(nextMeet.x.label)}، ${esc(nextMeet.x.wd)} ${esc(fa(nextMeet.x.nice))}` : "جلسه‌های تحلیل و گزارش‌های عملکرد", "")
     + `</div>`;
   const ios = /iPhone|iPad/.test(navigator.userAgent), standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   h += `<div class="foot">${contactHTML(b.contact)}این صفحه همیشه به‌روزه و همه ماه‌ها همین‌جاست؛ هر وقت خواستین دوباره باز کنین.
@@ -844,7 +848,7 @@ document.addEventListener("click", async ev => {
       const w = uqueue()[0];
       if (w && w.t !== "cal") { toast((act === "vid-ok" ? "تأیید شد ✓ " : "اصلاحیه رفت ✓ ") + "بعدی: " + (w.t === "scn" ? "سناریو" : "ویدیو")); closeSheet(); openContent(w.m.month, w.x.code); $("#sheet").scrollTop = 0; render(); }
       else if (w) { const nm = `برنامه ${fa(w.m.label)}`; closeSheet(); render(); PG_MONTH = w.m.month; goPage("contents"); toast((act === "vid-ok" ? "تأیید شد ✓ " : "اصلاحیه رفت ✓ ") + "بعدی: " + nm); }
-      else { closeSheet(); render(); toast(act === "vid-ok" ? "ویدیو تأیید شد؛ چیز دیگری منتظر شما نیست 🌱" : "ممنون؛ ثبت شد 🙏"); }
+      else { closeSheet(); render(); toast(act === "vid-ok" ? "ویدیو تأیید شد؛ چیز دیگری منتظر شما نیست" : "ممنون؛ ثبت شد"); }
     } catch (e) { a.disabled = false; toast(e.message); }
   }
   else if (act === "scn-next") { const w = scWaiting()[0]; if (w) openContent(w.m.month, w.x.code); }
@@ -863,7 +867,7 @@ document.addEventListener("click", async ev => {
       const w = uqueue()[0];
       if (w && w.t !== "cal") { toast((act === "scn-ok" ? "تأیید شد ✓ " : "اصلاحیه رفت ✓ ") + "بعدی: " + (w.t === "scn" ? "سناریو" : "ویدیو")); closeSheet(); openContent(w.m.month, w.x.code); $("#sheet").scrollTop = 0; render(); }
       else if (w) { const nm = `برنامه ${fa(w.m.label)}`; closeSheet(); render(); PG_MONTH = w.m.month; goPage("contents"); toast((act === "scn-ok" ? "تأیید شد ✓ " : "اصلاحیه رفت ✓ ") + "بعدی: " + nm); }
-      else { closeSheet(); render(); toast(act === "scn-ok" ? "سناریو تأیید شد؛ چیز دیگری منتظر شما نیست 🌱" : "ممنون؛ ثبت شد 🙏"); }
+      else { closeSheet(); render(); toast(act === "scn-ok" ? "سناریو تأیید شد؛ چیز دیگری منتظر شما نیست" : "ممنون؛ ثبت شد"); }
     } catch (e) { a.disabled = false; toast(e.message); }
   }
   else if (act === "changes") openChanges(month);
@@ -972,13 +976,13 @@ function chatLazy() {
   const Tof = (el, sel) => { const b = el.querySelector(sel); return b ? b.textContent.trim() : ""; };
   CTX.attach(document, ".qd-r[data-i]", {
     title: el => Tof(el, ".tx b"),
-    items: () => [{id: "open", ic: "\uD83D\uDC41", t: "دیدن"}],
+    items: () => [{id: "open", ic: ic("eye",18), t: "دیدن"}],
     primary: el => { el.click(); return true; },
     onPick: el => el.click()
   });
   CTX.attach(document, '.row.tap[data-act="content"]', {
     title: el => Tof(el, ".ttl"),
-    items: () => [{id: "open", ic: "\uD83D\uDC41", t: "باز کردن"}],
+    items: () => [{id: "open", ic: ic("eye",18), t: "باز کردن"}],
     primary: el => { el.click(); return true; },
     onPick: el => el.click()
   });

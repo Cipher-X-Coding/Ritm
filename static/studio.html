@@ -38,8 +38,8 @@ a{color:inherit;text-decoration:none}
 
 .page{max-width:1180px;margin:0 auto;padding:6px 22px calc(var(--sab) + 40px)}
 .hero{padding:10px 2px 18px}
-.eyebrow{color:var(--violet);font-weight:700;font-size:14px;letter-spacing:.2px}
-h1{font-size:36px;font-weight:800;letter-spacing:-.8px;line-height:1.15;margin:4px 0 10px}
+.eyebrow{color:var(--violet);font-weight:700;font-size:14px;}
+h1{font-size:36px;font-weight:800;line-height:1.15;margin:4px 0 10px}
 .facts{display:flex;gap:8px;flex-wrap:wrap}
 .fact{font-size:13.5px;font-weight:600;color:var(--ink-2);background:var(--surface);box-shadow:var(--shadow);border-radius:999px;padding:5px 12px}
 .fact.hot{color:var(--orange);background:var(--orange-soft);box-shadow:none}
@@ -91,7 +91,7 @@ h1{font-size:36px;font-weight:800;letter-spacing:-.8px;line-height:1.15;margin:4
 .ed-head .meta{flex:1;min-width:0;color:var(--muted);font-size:13.5px}
 .ed-head .meta b{color:var(--ink-2);font-weight:650}
 .ed-x{display:none}
-.title{width:100%;border:0;outline:none;background:none;font-size:27px;font-weight:800;letter-spacing:-.4px;padding:10px 0 6px;line-height:1.3}
+.title{width:100%;border:0;outline:none;background:none;font-size:27px;font-weight:800;padding:10px 0 6px;line-height:1.3}
 .title::placeholder,.fld input::placeholder,.fld textarea::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent)}
 .req{border-radius:16px;background:var(--orange-soft);padding:12px 14px;margin:8px 0 6px;font-size:14.5px}
 .req small{display:block;color:var(--orange);font-weight:700;font-size:12.5px;margin-bottom:2px}
@@ -107,7 +107,7 @@ h1{font-size:36px;font-weight:800;letter-spacing:-.8px;line-height:1.15;margin:4
 .fld.team textarea{min-height:64px;font-size:15px}
 .fld.team .fl{color:var(--violet)}
 .tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.tools button{height:32px;padding:0 12px;border-radius:999px;background:var(--line-2);font-size:13px;font-weight:600;color:var(--ink-2);transition:background var(--t-ui)}
+.tools button{height:32px;padding:0 12px;border-radius:10px;background:var(--line-2);font-size:13px;font-weight:600;color:var(--ink-2);transition:background var(--t-ui)}
 .tools button:hover{background:var(--accent-soft);color:var(--accent)}
 details.seen{margin-top:18px;border-radius:16px;background:var(--bg);padding:10px 14px;font-size:14.5px}
 details.seen summary{cursor:pointer;color:var(--muted);font-weight:650;font-size:13.5px}
@@ -123,7 +123,7 @@ details.seen .pv b{display:block;color:var(--ink)}
 .send:disabled{background:var(--line-2);color:var(--muted)}
 .kbd{color:var(--muted);font-size:12px;text-align:center;margin:8px 0 0}
 
-.toast{position:fixed;left:50%;bottom:calc(var(--sab) + 90px);transform:translate(-50%,calc(100% + 120px));z-index:40;background:var(--ink);color:var(--bg);border-radius:999px;
+.toast{position:fixed;left:50%;bottom:calc(var(--sab) + 90px);transform:translate(-50%,calc(100% + 120px));z-index:40;background:var(--ink);color:var(--bg);border-radius:18px;
   padding:10px 18px;font-size:14.5px;font-weight:600;transition:transform var(--t-flow) var(--m-out),opacity var(--t-move);max-width:calc(100% - 32px);opacity:0;pointer-events:none}
 .toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .err{min-height:70vh;display:grid;place-items:center;text-align:center;color:var(--muted)}
@@ -164,7 +164,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pwa div{font-size:13px;line-height:1.5;min-width:0}
 .pwa b{display:block;font-size:13.5px}
 .pwa span{opacity:.72;font-size:12px}
-.pwa [data-p="go"]{flex:none;height:34px;padding:0 18px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px}
+.pwa [data-p="go"]{flex:none;height:34px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px}
 .pwa [data-p="x"]{flex:none;width:30px;height:30px;border-radius:50%;opacity:.6;font-size:18px;line-height:1}
 
 /* lux, Apple-cut: near-flat. A whisper of brand light up top, a breath of gold that swells once in a blue moon. */
@@ -175,15 +175,21 @@ body{background:transparent}
 .lux i:nth-child(2){background:radial-gradient(120% 90% at 50% 115%,color-mix(in srgb,var(--ink) 5%,transparent),transparent 60%)}
 .lux i:nth-child(3){background:radial-gradient(46% 30% at 82% 12%,color-mix(in srgb,#d8b45c 7%,transparent),transparent 70%);animation:luxBreathe var(--t-tap) ease-in-out infinite alternate;will-change:transform,opacity}
 @keyframes luxBreathe{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.05)}}
+
+/* unslop base: the same tail on all 5 pages — visible keyboard focus, line-icon
+   alignment, tabular figures. Method: unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. */
+body{font-variant-numeric:tabular-nums}
+.icsvg{flex:none;vertical-align:-3px}
+button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
 <div class="lux" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="top"><a class="back" id="back" href="#"><b>‹</b><span id="backTx">بازگشت</span></a><div class="save" id="save"></div></div>
+<div class="top"><a class="back" id="back" href="#"><b>›</b><span id="backTx">بازگشت</span></a><div class="save" id="save"></div></div>
 <main class="page" id="app"><div class="err"><div><b>…</b></div></div></main>
 <div class="toast" id="toast"></div>
 <script src="/static/voice.js?v=33"></script>
-<script src="/static/core.js?v=2"></script>
+<script src="/static/core.js?v=3"></script>
 <script src="/static/ctx.js?v=1"></script>
 <script>
 "use strict";
@@ -201,7 +207,7 @@ const cacheSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); }
 let OFFLINE = null, LAST_OK = null;   /* OFFLINE = snapshot time while cached data is on screen */
 function offlineBanner() {
   if (!OFFLINE) return "";
-  return `<div class="offbar fade">📴 آفلاین — این آخرین وضعیت ذخیره‌شده‌ست <small>(${esc(when(OFFLINE))})</small><button class="lnk" data-act="retry">تلاش دوباره</button></div>`;
+  return `<div class="offbar fade">${ic("cloudOff",16)} آفلاین — این آخرین وضعیت ذخیره‌شده‌ست <small>(${esc(when(OFFLINE))})</small><button class="lnk" data-act="retry">تلاش دوباره</button></div>`;
 }
 const PHONE = () => matchMedia("(max-width:900px)").matches;
 const STATE = {empty: "خالی", draft: "پیش‌نویس", sent: "منتظر کارفرما", approved: "تأیید شد ✓", changes: "اصلاحیه"};
@@ -226,7 +232,7 @@ const OV = (() => {
     if (on && st()) location.replace(url); else location.href = url; }
   return {arm, disarm, leave, setup(o, b) { isOpen = o; onBack = b; }};
 })();
-/* the top «‹» steps back to the page that opened this one (no Back-loops); opened from Telegram it goes there instead */
+/* the top «›» steps back to the page that opened this one (no Back-loops); opened from Telegram it goes there instead */
 const cameHere = () => { try { const b = JSON.parse(sessionStorage.getItem("ritm-back") || "null"); return !!(b && b.to === location.pathname && history.length > 1); } catch (_) { return false; } };
 $("#back").addEventListener("click", ev => { if (cameHere()) { ev.preventDefault(); history.back(); } });
 document.addEventListener("click", ev => { const a = ev.target.closest && ev.target.closest("a[data-task]"); if (!a) return;
@@ -254,7 +260,7 @@ function render() {
   const reqs = cs.filter(c => c.scn.req);
   const allSent = cs.length && cs.every(c => c.scn.pub && !c.scn.dirty && stOf(c) !== "changes");
   const nReady = cs.filter(ready).length;
-  let h = `<section class="hero fade"><div class="eyebrow">${esc(fa(D.label))}</div><h1>${esc(D.project)}</h1>
+  let h = `<section class="hero fade"><div class="eyebrow">${esc(fa(D.label))}</div><h1>${bdi(D.project)}</h1>
     <div class="facts"><span class="fact${D.rel === "امروز" || D.rel.includes("پیش") || D.rel === "دیروز" ? " hot" : ""}">مهلت: ${esc(fa(D.rel))}، ${esc(fa(D.nice))}</span>
       ${D.rec_date ? `<span class="fact">ضبط: ${esc(fa(D.rec_date))}</span>` : ""}<span class="fact">${fa(cs.length)} محتوا</span>
       ${D.done ? `<span class="fact" style="color:var(--green);background:var(--green-soft);box-shadow:none">تیک خورده ✓</span>` : ""}
@@ -262,7 +268,7 @@ function render() {
     <div class="strip">${cs.map(c => `<button class="${stOf(c)}" data-go="${c.code}" title="محتوای ${fa(c.code||c.n)}: ${STATE[stOf(c)]}"></button>`).join("")}</div>
     <div class="legend"><span class="l-d"><b>${fa(written)}</b> نوشته</span><span class="l-s"><b>${fa(n("sent"))}</b> منتظر کارفرما</span>
       <span class="l-a"><b>${fa(n("approved"))}</b> تأیید</span>${n("changes") ? `<span class="l-c"><b>${fa(n("changes"))}</b> اصلاحیه</span>` : ""}</div></section>`;
-  if (reqs.length) h += `<div class="banner fade"><div class="ic">✎</div><div><b>${fa(reqs.length)} اصلاحیه از کارفرما</b>
+  if (reqs.length) h += `<div class="banner fade"><div class="ic">${ic("pencil",18)}</div><div><b>${fa(reqs.length)} اصلاحیه از کارفرما</b>
       <span>${reqs.map(c => `محتوای ${fa(c.code||c.n)}`).join("، ")}؛ بعد از اصلاح، «ارسال اصلاحیه» رو بزن تا نسخه تازه برایش بره.</span></div></div>`;
   else if (allSent) h += `<div class="banner done fade"><div class="ic">✓</div><div><b>همه سناریوها برای کارفرما رفت</b>
       <span>${n("approved") === cs.length ? "همه رو تأیید کرده." : "هر تأیید یا اصلاحیه‌ای بیاد، همین‌جا و در تلگرامت خبر می‌شی."}</span></div>
@@ -278,7 +284,7 @@ function render() {
 function itemHTML(c) {
   const st = stOf(c);
   return `<button class="it s-${st}${c.code === cur ? " on" : ""}" data-go="${c.code}"><span class="no">${fa(c.code||c.n)}</span>
-    <span class="tx"><b class="${c.title ? "" : "empty"}">${c.title ? esc(c.title) : "بدون عنوان"}</b><span>${esc(c.type)}${c.pub_nice ? "، انتشار " + esc(fa(c.pub_nice)) : ""}</span></span>
+    <span class="tx"><b class="${c.title ? "" : "empty"}">${c.title ? bdi(c.title) : "بدون عنوان"}</b><span>${esc(c.type)}${c.pub_nice ? "، انتشار " + esc(fa(c.pub_nice)) : ""}</span></span>
     ${c.scn.dirty ? `<i class="dirty" title="تغییر ارسال‌نشده"></i>` : ""}<span class="pill ${st}">${STATE[st]}</span></button>`;
 }
 function refreshItem(c) {
@@ -303,7 +309,7 @@ function renderEditor() {
   const pv = s.pub && s.dirty ? `<details class="seen"><summary>آن‌چه کارفرما الان می‌بینه (نسخه ${fa(s.v)})</summary><div class="pv">
       ${s.pub.hook ? `<b>«${esc(s.pub.hook)}»</b>` : ""}${esc(s.pub.body)}${s.pub.caption ? `\n\n— کپشن —\n${esc(s.pub.caption)}` : ""}</div></details>` : "";
   const oldReqs = (s.reqs || []).filter(r => r.done).slice(-2);
-  ed.innerHTML = `<button class="ed-x" data-act="close"><b>‹</b>همه محتواها</button>
+  ed.innerHTML = `<button class="ed-x" data-act="close"><b>›</b>همه محتواها</button>
     <div class="ed-head"><div class="num">${fa(c.code||c.n)}</div><div class="meta"><b>${esc(c.type)}</b>، ${fa(i + 1)} از ${fa(D.contents.length)}${c.pub_nice ? `، انتشار ${esc(fa(c.pub_nice))}` : ""}
       <div>${s.pub ? `نسخه ${fa(s.v)}، ارسال ${esc(when(s.pub.at))}` : "هنوز برای کارفرما نرفته"}</div></div><span class="pill ${st}">${STATE[st]}</span></div>
     ${s.req ? `<div class="req"><small>اصلاحیه کارفرما، ${esc(s.req.by)}، ${esc(when(s.req.at))}</small>${s.req.note ? `«${esc(s.req.note)}»` : ""}${vPlay(s.req.voice)}</div>` : ""}
@@ -509,8 +515,8 @@ liveStart(sBusy, async () => {
   CTX.attach(document, ".it[data-go]", {
     title: el => { const c = Cof(el); return c ? (c.title || "محتوای " + fa(c.code || c.n || "")) : ""; },
     items: el => { const c = Cof(el); if (!c) return [];
-      return [{id: "open", ic: "\u2710\uFE0F", t: "باز کردن"},
-        {id: "send", ic: "\uD83D\uDCE4", t: "ارسال برای کارفرما", dis: ready(c) ? 0 : 1}]; },
+      return [{id: "open", ic: ic("pencil",18), t: "باز کردن"},
+        {id: "send", ic: ic("send",18,true), t: "ارسال برای کارفرما", dis: ready(c) ? 0 : 1}]; },
     primary: el => { el.click(); return true; },
     onPick: (el, id) => { const c = Cof(el); if (!c) return;
       if (id === "open") go(c.code);

@@ -666,8 +666,8 @@
     if (dr) return `<span><em class="dr">پیش‌نویس: </em>${esc(dr.replace(/\s+/g, " "))}</span>`;
     if (!c.last) return `<span>${c.fixed ? "همه اعضای تیم این‌جا هستند" : c.kind === "group" ? "گروه تازه" : "هنوز پیامی نیست"}</span>`;
     const who = c.last.from === S.me ? "تو: " : c.kind === "group" || (S.mgr && !c.mine) ? shortOf(c.last) + ": " : "";
-    const body = c.last.voice && !c.last.text ? "🎤 پیام صوتی" : (c.last.voice ? "🎤 " : "") + c.last.text.replace(/\s+/g, " ");
-    return `<span>${who ? `<em>${esc(who)}</em>` : ""}${esc(body)}</span>`;
+    const body = c.last.voice && !c.last.text ? "پیام صوتی" : "" + c.last.text.replace(/\s+/g, " ");
+    return `<span>${who ? `<em>${bdi(who)}</em>` : ""}${esc(body)}</span>`;
   }
   function rowHTML(c) {
     const kind = c.fixed ? "all" : c.kind === "group" ? "group" : "dm";
@@ -676,7 +676,7 @@
     const badgeH = (c.men ? `<i class="rc-ub at" aria-label="اشاره به تو">@</i>` : "") + (c.unread ? `<i class="rc-ub${c.muted ? " mu" : ""}">${FA(c.unread > 99 ? "99+" : c.unread)}</i>` : c.pinned ? `<span class="pi" aria-label="سنجاق‌شده">${I.pin}</span>` : "");
     const lbl = `${c.title}${c.unread ? `، ${FA(c.unread)} پیام تازه` : ""}${c.muted ? "، بی‌صدا" : ""}`;
     return `<button class="rc-row${S.cur && S.cur.cid === c.id ? " sel" : ""}${c.pinned ? " pinned" : ""}" data-open="${esc(c.id)}" aria-label="${esc(lbl)}">${avatar(avId, c.title, "", c.kind === "dm" && c.other && online(c.other), kind)}
-      <span class="rc-rb"><span class="rc-r1"><b>${esc(c.title)}</b>${c.muted ? `<span class="mu">${I.mute}</span>` : ""}<time>${mineLast && c.mine ? (c.seen ? I.t2 : I.t1) : ""}${esc(listTime(c.last && c.last.at))}</time></span>
+      <span class="rc-rb"><span class="rc-r1"><b>${bdi(c.title)}</b>${c.muted ? `<span class="mu">${I.mute}</span>` : ""}<time>${mineLast && c.mine ? (c.seen ? I.t2 : I.t1) : ""}${esc(listTime(c.last && c.last.at))}</time></span>
       <span class="rc-r2">${preview(c)}${badgeH}</span></span></button>`;
   }
   function snip(text, q) {
@@ -690,7 +690,7 @@
     const kind = h.cid === "g:all" ? "all" : h.cid.startsWith("g:") ? "group" : "dm";
     const av = kind === "dm" ? (c && c.other) || h.from : h.cid;
     return `<button class="rc-hit" data-hit="${esc(h.cid)}" data-id="${esc(h.id)}">${avatar(av, kind === "dm" ? title : title, "s", false, kind)}
-      <div><span class="h1"><b>${esc(withTitle ? title : (h.from === S.me ? "تو" : nameOf(h)))}</b><time>${esc(listTime(h.at))}</time></span>
+      <div><span class="h1"><b>${bdi(withTitle ? title : (h.from === S.me ? "تو" : nameOf(h)))}</b><time>${esc(listTime(h.at))}</time></span>
       <span>${withTitle && kind !== "dm" ? `<em style="font-style:normal;color:var(--ink-2)">${esc((h.from === S.me ? "تو" : shortOf(h)) + ": ")}</em>` : ""}${snip(h.text, S.hitsQ)}</span></div></button>`;
   }
   let hitT = 0;
@@ -731,7 +731,7 @@
       <div class="rc-sc">${q ? "" : pushBanner()}${skel}${list.map(rowHTML).join("")}
         ${hits.length ? `<div class="rc-lbl">پیام‌ها</div>${hits.map(h => hitHTML(h, true)).join("")}` : ""}
         ${q && !list.length && !hits.length && !extra.length && (q.length < 2 || S.hitsQ === q) ? `<div class="rc-empty">چیزی پیدا نشد</div>` : ""}
-        ${extra.length ? `<div class="rc-lbl">${q ? "افراد" : "شروع گفتگو"}</div>${extra.map(p => `<button class="rc-pr" data-dm="${esc(p.id)}">${avatar(p.id, p.name, "s", online(p.id))}<div><b>${esc(p.label || p.name)}</b><small${online(p.id) ? ' class="on"' : ""}>${esc(online(p.id) ? "آنلاین" : p.title ? "" : roleTxt(p) || (p.id === "mgr" ? "مدیر کل" : ""))}</small></div></button>`).join("")}` : ""}
+        ${extra.length ? `<div class="rc-lbl">${q ? "افراد" : "شروع گفتگو"}</div>${extra.map(p => `<button class="rc-pr" data-dm="${esc(p.id)}">${avatar(p.id, p.name, "s", online(p.id))}<div><b>${bdi(p.label || p.name)}</b><small${online(p.id) ? ' class="on"' : ""}>${esc(online(p.id) ? "آنلاین" : p.title ? "" : roleTxt(p) || (p.id === "mgr" ? "مدیر کل" : ""))}</small></div></button>`).join("")}` : ""}
         <div style="height:90px"></div></div>
       <button class="rc-fab" data-act="new" aria-label="پیام تازه">${I.pen}</button>`;
     const inp = $(".rc-q-in", el);
@@ -752,7 +752,7 @@
           (S.mgr || S.canGroup ? `<button class="rc-pr act" data-act="group-new">${avatar("g", "", "s", false, "group")}<div><b>گروه تازه</b></div></button>` : "")}
         ${!group ? `<div class="rc-lbl">${S.mgr || S.canGroup ? "همه" : "مدیرپروژه و پشتیبان"}</div>` : ""}
         ${!group && !ppl.length ? `<div class="rc-hint">هنوز مدیرپروژه یا پشتیبانی در تیم نیست.</div>` : ""}
-        ${ppl.map(p => `<button class="rc-pr${sel.has(p.id) ? " on" : ""}" ${group ? `data-pick="${esc(p.id)}"` : `data-dm="${esc(p.id)}"`}>${avatar(p.id, p.name, "s", online(p.id))}<div><b>${esc(p.label || p.name)}</b><small${online(p.id) ? ' class="on"' : ""}>${esc(online(p.id) ? "آنلاین" : p.title ? "" : roleTxt(p) || (p.id === "mgr" ? "مدیر کل" : ""))}</small></div>${group ? `<span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>` : ""}</button>`).join("")}
+        ${ppl.map(p => `<button class="rc-pr${sel.has(p.id) ? " on" : ""}" ${group ? `data-pick="${esc(p.id)}"` : `data-dm="${esc(p.id)}"`}>${avatar(p.id, p.name, "s", online(p.id))}<div><b>${bdi(p.label || p.name)}</b><small${online(p.id) ? ' class="on"' : ""}>${esc(online(p.id) ? "آنلاین" : p.title ? "" : roleTxt(p) || (p.id === "mgr" ? "مدیر کل" : ""))}</small></div>${group ? `<span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>` : ""}</button>`).join("")}
         ${group ? `<button class="rc-btn" data-act="group-save" ${sel.size ? "" : "disabled"}>${edit ? "ذخیره" : `ساختن گروه${sel.size ? ` با ${FA(sel.size)} نفر` : ""}`}</button>` : ""}
         <div style="height:40px"></div></div>`;
       if (group) {
@@ -853,7 +853,7 @@
       <small>${S.cs.q.trim().length > 1 && S.cs.done ? (S.cs.hits.length ? FA(`${S.cs.i + 1}/${S.cs.hits.length}`) : "نیست") : ""}</small>
       <button class="rc-hb" data-act="cs-up" aria-label="قبلی" ${S.cs.i < S.cs.hits.length - 1 ? "" : "disabled"}>${I.up}</button><button class="rc-hb" data-act="cs-dn" aria-label="بعدی" ${S.cs.i > 0 ? "" : "disabled"}>${I.down}</button></div>`;
     return `<button class="rc-hb rc-bk" data-act="back" aria-label="برگشت">${I.back}</button>
-      <button class="rc-ch" data-act="info">${avatar(c.member || kind !== "dm" ? other : c.cid, c.title, "s", false, kind)}<div><b>${esc(c.title)}</b><small class="${sub.k}">${sub.k === "cn" ? '<span class="rc-spin"></span>' : ""}${esc(sub.t)}</small></div></button>
+      <button class="rc-ch" data-act="info">${avatar(c.member || kind !== "dm" ? other : c.cid, c.title, "s", false, kind)}<div><b>${bdi(c.title)}</b><small class="${sub.k}">${sub.k === "cn" ? '<span class="rc-spin"></span>' : ""}${esc(sub.t)}</small></div></button>
       <button class="rc-hb" data-act="csearch" aria-label="جستجو در گفتگو">${I.search}</button>`;
   }
   function paintHead() {
@@ -895,7 +895,7 @@
     wireComposer();
   }
   function composerHTML(draft) {
-    const ctx = S.edit ? {ic: I.pen, t: "ویرایش پیام", s: S.edit.text || ""} : S.reply ? {ic: I.reply, t: `پاسخ به ${S.reply.from === S.me ? "خودت" : name(S.reply.from)}`, s: S.reply.text || (S.reply.voice ? "🎤 پیام صوتی" : "")} : null;
+    const ctx = S.edit ? {ic: I.pen, t: "ویرایش پیام", s: S.edit.text || ""} : S.reply ? {ic: I.reply, t: `پاسخ به ${S.reply.from === S.me ? "خودت" : name(S.reply.from)}`, s: S.reply.text || (S.reply.voice ? "پیام صوتی" : "")} : null;
     const val = S.edit ? S.edit.text || "" : draft || "";
     return `${ctx ? `<div class="rc-ctx">${ctx.ic}<div><b>${esc(ctx.t)}</b><span>${esc(ctx.s)}</span></div><button data-act="ctx-x" aria-label="لغو">${I.x}</button></div>` : ""}
       <div class="rc-row2"><textarea class="rc-ta" rows="1" placeholder="پیام" dir="auto" enterkeyhint="${FINE() ? "send" : "enter"}">${esc(val)}</textarea>
@@ -972,7 +972,7 @@
     const vo = m.voice ? (window.RitmVoice ? RitmVoice.player(m.voice, p && p.url ? p.url : O.base + "/voice/" + m.voice.id) : "") : "";
     const tick = out ? (p ? (p.failed && !p.net ? I.bang : I.clock) : seenBy(m) ? I.t2 : I.t1) : "";
     const seen = out && !p && seenBy(m);
-    const q = m.reply ? `<button class="rc-q" data-goto="${esc(m.reply.id)}"><b>${esc(m.reply.from === S.me ? "خودت" : nameOf(m.reply))}</b><span>${esc(m.reply.text || (m.reply.voice ? "🎤 پیام صوتی" : ""))}</span></button>` : "";
+    const q = m.reply ? `<button class="rc-q" data-goto="${esc(m.reply.id)}"><b>${bdi(m.reply.from === S.me ? "خودت" : nameOf(m.reply))}</b><span>${esc(m.reply.text || (m.reply.voice ? "پیام صوتی" : ""))}</span></button>` : "";
     const fw = m.fwd ? `<div class="rc-fw">${I.fwd}<span>هدایت‌شده از ${esc(m.fwd.from === S.me ? "تو" : nameOf(m.fwd))}</span></div>` : "";
     const rx = rxHTML(m);
     const fl = S.cur.flash && S.cur.flash.id === m.id && Date.now() < S.cur.flash.until;
@@ -994,7 +994,7 @@
     const firstPaint = !S.cur.shown.size;
     let h = S.cur.more || start ? `<button class="rc-more" data-act="older">پیام‌های قبلی</button>` : "";
     if (S.cur.loading) h += "";
-    else if (!all.length) h += `<div class="rc-hint">${S.cur.member && !S.cur.locked ? "هنوز پیامی این‌جا نیست.<br>اولین پیام رو بفرست 👋" : S.cur.locked ? "هنوز پیامی این‌جا نیست." : "پیامی نیست."}</div>`;
+    else if (!all.length) h += `<div class="rc-hint">${S.cur.member && !S.cur.locked ? "هنوز پیامی این‌جا نیست.<br>اولین پیام رو بفرست" : S.cur.locked ? "هنوز پیامی این‌جا نیست." : "پیامی نیست."}</div>`;
     let lastDay = "", unreadMark = S.cur.fresh && S.cur.myRead !== undefined;
     all.forEach((x, i) => {
       if (dayKey(x.at) !== lastDay) { lastDay = dayKey(x.at); h += `<div class="rc-day">${esc(dayLabel(lastDay))}</div>`; }
@@ -1030,12 +1030,12 @@
     if (np) {
       const pl = window.RitmVoice && RitmVoice.current() === np.el, r = window.RitmVoice ? RitmVoice.rate() : 1;
       h += `<div class="rc-strip rc-np"><button class="ic" data-act="np-pp" aria-label="${pl ? "توقف" : "پخش"}">${pl ? I.pause : I.play}</button>
-        <div class="tx" data-goto="${esc(np.id)}"><b>${esc(np.who)}</b><span>🎤 پیام صوتی</span></div>
+        <div class="tx" data-goto="${esc(np.id)}"><b>${bdi(np.who)}</b><span>پیام صوتی</span></div>
         <button class="spd${r !== 1 ? " on" : ""}" data-act="np-rate" dir="ltr" aria-label="سرعت پخش">${FA(String(r))}×</button>
         <button class="x" data-act="np-x" aria-label="بستن">${I.x}</button></div>`;
     }
     if (p) {
-      h += `<div class="rc-strip rc-pin"><span class="ic">${I.pin}</span><div class="tx" data-goto="${esc(p.id)}"><b>پیام سنجاق‌شده</b><span>${esc(p.text || (p.voice ? "🎤 پیام صوتی" : ""))}</span></div>
+      h += `<div class="rc-strip rc-pin"><span class="ic">${I.pin}</span><div class="tx" data-goto="${esc(p.id)}"><b>پیام سنجاق‌شده</b><span>${esc(p.text || (p.voice ? "پیام صوتی" : ""))}</span></div>
         ${S.cur.member ? `<button class="x" data-act="unpin" aria-label="برداشتن سنجاق">${I.x}</button>` : ""}</div>`;
     }
     if (box._h !== h) { box._h = h; box.innerHTML = h; }       // same content → leave it (a tap in flight still lands)
@@ -1553,7 +1553,7 @@
   }
   function profile() {
     const p = S.people[S.me] || {name: ""};
-    const d = sheet(`<div class="rc-prof">${avatar(S.me, p.name, "", false)}<b>${esc(p.label || p.name)}</b>
+    const d = sheet(`<div class="rc-prof">${avatar(S.me, p.name, "", false)}<b>${bdi(p.label || p.name)}</b>
         <small>${p.title ? "عنوان کنار اسم رو مدیر تعیین می‌کنه." : "همه تیم این عکس رو کنار اسمت می‌بینند."}</small></div>
       <div class="bt rc-prb"><button data-p="pick">${p.photo ? "عوض کردن عکس" : "گذاشتن عکس"}</button>${p.photo ? `<button class="red" data-p="rm">برداشتن عکس</button>` : ""}<button data-p="n">بستن</button></div>
       <input type="file" accept="image/*" hidden>`, "rc-profd");
@@ -1590,8 +1590,8 @@
     const src = S.cur.cid;
     const targets = S.convs.filter(c => c.mine && !c.locked);
     const ppl = S.plist.filter(p => p.id !== S.me && p.dm !== false && !S.convs.some(c => c.mine && c.other === p.id));
-    const d = sheet(`<b>هدایت به…</b><div class="ls">${targets.map(c => `<button class="rc-pr" data-to="${esc(c.id)}">${avatar(c.kind === "dm" ? c.other : c.id, c.title, "s", false, c.fixed ? "all" : c.kind === "group" ? "group" : "dm")}<div><b>${esc(c.title)}</b></div></button>`).join("")}
-      ${ppl.map(p => `<button class="rc-pr" data-to="${esc(dmId(S.me, p.id))}">${avatar(p.id, p.name, "s")}<div><b>${esc(p.label || p.name)}</b></div></button>`).join("")}</div>
+    const d = sheet(`<b>هدایت به…</b><div class="ls">${targets.map(c => `<button class="rc-pr" data-to="${esc(c.id)}">${avatar(c.kind === "dm" ? c.other : c.id, c.title, "s", false, c.fixed ? "all" : c.kind === "group" ? "group" : "dm")}<div><b>${bdi(c.title)}</b></div></button>`).join("")}
+      ${ppl.map(p => `<button class="rc-pr" data-to="${esc(dmId(S.me, p.id))}">${avatar(p.id, p.name, "s")}<div><b>${bdi(p.label || p.name)}</b></div></button>`).join("")}</div>
       <div class="bt"><button data-d="n">انصراف</button></div>`);
     d.onclick = async e => {
       if (e.target.closest("[data-d]")) { dismiss(); return; }
@@ -1633,7 +1633,7 @@
     const sub = convSub();
     const cv = conv(c.cid);
     el.innerHTML = `<header class="rc-hd"><button class="rc-hb" data-act="info-x" aria-label="برگشت">${I.back}</button><div class="rc-ht">${kind === "dm" ? "اطلاعات" : "گروه"}</div></header>
-      <div class="rc-sc"><div class="rc-ih">${avatar(kind === "dm" && c.member ? other : c.cid, c.title, "", false, kind)}<b>${esc(c.title)}</b><small>${esc(sub.t)}</small></div>
+      <div class="rc-sc"><div class="rc-ih">${avatar(kind === "dm" && c.member ? other : c.cid, c.title, "", false, kind)}<b>${bdi(c.title)}</b><small>${esc(sub.t)}</small></div>
       ${c.member && cv ? `<div class="rc-pf"><button class="rc-sw-row" data-act="pf-mute" role="switch" aria-checked="${!cv.muted}">${I.bell}<span>اعلان</span><i class="rc-tg${cv.muted ? "" : " on"}"></i></button>
         <button class="rc-sw-row" data-act="pf-pin" role="switch" aria-checked="${!!cv.pinned}">${I.pin}<span>بالای فهرست</span><i class="rc-tg${cv.pinned ? " on" : ""}"></i></button></div>` : ""}
       ${kind === "dm" && c.member ? `<div class="rc-lbl">نقش</div><div class="rc-pr"><div><b>${esc(roleTxt(S.people[other] || {}) || (other === "mgr" ? "مدیر کل" : "—"))}</b></div></div>` :

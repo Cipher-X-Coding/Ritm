@@ -32,12 +32,12 @@ input{font:inherit;color:inherit}
 .bar{position:sticky;top:0;z-index:10;backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
   background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line-2)}
 .bar-in{max-width:1080px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:14px}
-.logo{font-weight:700;font-size:17px;letter-spacing:-.2px;display:flex;align-items:center;gap:9px}
+.logo{font-weight:700;font-size:17px;display:flex;align-items:center;gap:9px}
 .logo i{width:26px;height:26px;border-radius:8px;background:var(--g-brand);display:grid;place-items:center;color:var(--accent-ink);font-style:normal;font-size:14px}
 .grow{flex:1}
 .icon-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);transition:background var(--t-ui)}
 .icon-btn:hover{background:var(--line-2)}
-.pill{height:36px;padding:0 16px;border-radius:999px;background:var(--g-brand);color:var(--accent-ink);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px;transition:transform var(--t-tap),filter var(--t-ui)}
+.pill{height:36px;padding:0 16px;border-radius:10px;background:var(--g-brand);color:var(--accent-ink);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px;transition:transform var(--t-tap),filter var(--t-ui)}
 .pill:hover{filter:brightness(1.08)} .pill:active{transform:scale(.97)}
 .pill.ghost{background:var(--line-2);color:var(--ink)}
 .pill.green{background:var(--g-go)}
@@ -48,7 +48,7 @@ input{font:inherit;color:inherit}
 
 /* ------- page ------- */
 main{max-width:1080px;margin:0 auto;padding:44px 24px 80px}
-.hero h1{font-size:40px;line-height:1.15;margin:0;letter-spacing:-.5px;font-weight:700}
+.hero h1{font-size:40px;line-height:1.15;margin:0;font-weight:700}
 .hero p{margin:10px 0 0;color:var(--muted);font-size:18px}
 .hero .today{color:var(--muted);font-size:14px;margin-bottom:6px}
 .searchwrap{margin:30px 0 18px;display:flex;gap:12px;align-items:center}
@@ -62,7 +62,7 @@ main{max-width:1080px;margin:0 auto;padding:44px 24px 80px}
 .card:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(0,0,0,.04),0 18px 40px rgba(0,0,0,.09)}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .card .top{display:flex;align-items:flex-start;gap:10px}
-.card h3{margin:0;font-size:19px;font-weight:650;letter-spacing:-.2px;flex:1}
+.card h3{margin:0;font-size:19px;font-weight:650;flex:1}
 .meta{color:var(--muted);font-size:13px}
 .status{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}
 .status.ready{background:var(--green-soft);color:var(--green)}
@@ -96,11 +96,11 @@ main{max-width:1080px;margin:0 auto;padding:44px 24px 80px}
 .sheet{width:100%;max-width:640px;max-height:calc(100vh - 40px);overflow:auto;background:var(--surface);border-radius:26px;box-shadow:var(--shadow-lg);
   transform:translateY(24px) scale(.98);transition:transform var(--t-move) var(--m-out);padding:28px 30px 26px;position:relative}
 .scrim.on .sheet{transform:none}
-.sheet .close{position:absolute;top:16px;left:16px}
+.sheet .close{position:absolute;top:16px;inset-inline-end:16px}
 .sheet .sback{display:inline-flex;align-items:center;gap:3px;color:var(--accent);font-size:14.5px;font-weight:600;min-height:34px;margin:-6px 0 4px;max-width:calc(100% - 56px);padding:0 2px 0 8px;border-radius:10px;-webkit-tap-highlight-color:transparent}
 .sheet .sback span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sheet .sback:active{opacity:.55}
-.sheet h2{margin:0;font-size:26px;letter-spacing:-.3px;font-weight:700}
+.sheet h2{margin:0;font-size:26px;font-weight:700}
 .sheet .sub{color:var(--muted);margin:6px 0 22px}
 .steps{display:flex;gap:6px;margin-bottom:18px}
 .steps span{height:4px;flex:1;border-radius:4px;background:var(--line)}
@@ -155,16 +155,16 @@ details.adv summary::-webkit-details-marker{display:none}
 .cal-g button.sel.mark::after{background:var(--accent-ink)}
 
 /* timeline */
-.tl{margin-top:18px;position:relative;padding-right:22px}
-.tl::before{content:"";position:absolute;right:7px;top:8px;bottom:8px;width:2px;background:var(--line);border-radius:2px}
+.tl{margin-top:18px;position:relative;padding-inline-start:22px}
+.tl::before{content:"";position:absolute;inset-inline-start:7px;top:8px;bottom:8px;width:2px;background:var(--line);border-radius:2px}
 .tl .it{position:relative;padding:5px 0 9px;display:flex;justify-content:space-between;gap:10px;font-size:14px}
-.tl .it::before{content:"";position:absolute;right:-20px;top:11px;width:12px;height:12px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 2px var(--muted)}
+.tl .it::before{content:"";position:absolute;inset-inline-start:-20px;top:11px;width:12px;height:12px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 2px var(--muted)}
 .tl .it.k::before{box-shadow:inset 0 0 0 6px var(--accent)}
 .tl .it.g::before{box-shadow:inset 0 0 0 6px var(--green)}
 .tl .it.bad::before{box-shadow:inset 0 0 0 6px var(--red)}
 .tl .it span{color:var(--ink-2)}
 .tl .it b{font-weight:600;white-space:nowrap}
-.tl .it em{font-style:normal;color:var(--orange);font-size:12px;margin-right:6px}
+.tl .it em{font-style:normal;color:var(--orange);font-size:12px;margin-inline-start:6px}
 
 /* result */
 .done{text-align:center;padding-top:6px}
@@ -177,10 +177,10 @@ details.adv summary::-webkit-details-marker{display:none}
 .tile small{display:block;color:var(--muted);font-size:12px}
 .tile b{display:block;font-size:18px;margin-top:2px}
 .tile span{font-size:12px;color:var(--muted)}
-.kv{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px;text-align:right}
+.kv{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px;text-align:end}
 .kv td{padding:9px 2px;border-bottom:1px solid var(--line-2)}
 .kv td:first-child{color:var(--muted);width:44%}
-.warn{background:var(--orange-soft);color:var(--orange);border-radius:12px;padding:10px 14px;font-size:13.5px;margin-top:12px;text-align:right;line-height:1.9}
+.warn{background:var(--orange-soft);color:var(--orange);border-radius:12px;padding:10px 14px;font-size:13.5px;margin-top:12px;text-align:end;line-height:1.9}
 
 /* project detail */
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
@@ -195,7 +195,7 @@ details.adv summary::-webkit-details-marker{display:none}
 /* month categories, continued: folding sticky headers, today divider, crew strip, next-up */
 .cat{padding-top:18px}
 .cat>.section-t{position:sticky;z-index:5;display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:10px 12px;
-  font:inherit;font-size:13px;font-weight:600;color:var(--muted);text-align:right;cursor:pointer;
+  font:inherit;font-size:13px;font-weight:600;color:var(--muted);text-align:end;cursor:pointer;
   background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   border:0;border-bottom:1px solid var(--line-2);border-radius:10px}
 .cat>.section-t .chev{color:var(--muted);flex:none;transition:transform var(--t-soft);transform:rotate(90deg)}
@@ -222,9 +222,9 @@ details.adv summary::-webkit-details-marker{display:none}
 .mcrew .chev{color:var(--muted);flex:none}
 .ev.flash{animation:srflash 1.4s ease}
 .menu{position:relative}
-.menu .pop{position:absolute;top:40px;left:0;background:var(--surface);border-radius:14px;box-shadow:var(--shadow-lg);padding:6px;min-width:180px;display:none;z-index:5}
+.menu .pop{position:absolute;top:40px;inset-inline-end:0;background:var(--surface);border-radius:14px;box-shadow:var(--shadow-lg);padding:6px;min-width:180px;display:none;z-index:5}
 .menu.open .pop{display:block}
-.menu .pop button{display:block;width:100%;text-align:right;padding:12px 12px;border-radius:9px;font-size:14px}
+.menu .pop button{display:block;width:100%;text-align:end;padding:12px 12px;border-radius:9px;font-size:14px}
 .menu .pop button:hover{background:var(--line-2)}
 .menu .pop button.danger{color:var(--red)}
 
@@ -320,9 +320,9 @@ details.more .ev{cursor:pointer}
 .sw{position:relative;width:46px;height:28px;flex:none;display:inline-block}
 .sw input{position:absolute;opacity:0;width:0;height:0}
 .sw span{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:var(--t-ui);cursor:pointer}
-.sw span::after{content:"";position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:var(--t-ui)}
+.sw span::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:var(--t-ui)}
 .sw input:checked+span{background:var(--green)}
-.sw input:checked+span::after{right:20px}
+.sw input:checked+span::after{inset-inline-start:20px}
 .logo-prev{width:64px;height:64px;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:12px}
 .logo-prev img{max-width:100%;max-height:100%;object-fit:contain}
 .log{font-size:12.5px;color:var(--muted);padding:10px 0;border-top:1px solid var(--line-2)}
@@ -336,7 +336,7 @@ input[type=color]{width:46px;height:44px;border:0;background:none;padding:0;curs
 .steps-list{margin:4px 0;padding-inline-start:20px;line-height:2.1;font-size:14px}
 code{font-family:ui-monospace,Consolas,monospace;background:var(--line-2);border-radius:6px;padding:1px 7px;font-size:13px}
 .tlist{display:grid;gap:8px;margin-top:12px}
-.topt{display:flex;gap:8px;align-items:baseline;text-align:right;padding:12px 16px;border-radius:14px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);transition:background var(--t-ui) ease,border-color var(--t-ui) ease,box-shadow var(--t-ui) ease,color var(--t-ui) ease,opacity var(--t-ui) ease,transform var(--t-ui) ease}
+.topt{display:flex;gap:8px;align-items:baseline;text-align:end;padding:12px 16px;border-radius:14px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);transition:background var(--t-ui) ease,border-color var(--t-ui) ease,box-shadow var(--t-ui) ease,color var(--t-ui) ease,opacity var(--t-ui) ease,transform var(--t-ui) ease}
 .topt:hover{box-shadow:inset 0 0 0 1px var(--tg)}
 .topt.on{box-shadow:inset 0 0 0 2px var(--tg);background:var(--tg-soft)}
 .topt b{font-weight:600}.topt span{color:var(--muted);font-size:13px}
@@ -369,13 +369,13 @@ em.mv{font-style:normal;color:var(--orange);font-size:12px}
 .beat .hit{fill:transparent;cursor:pointer} .beat .hit:hover{fill:var(--line-2)}
 .beat-x{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:2px}
 /* «هفته‌ای که گذشت» */
-.wk{background:var(--g-go);color:var(--accent-ink);border-radius:22px;padding:16px 16px 14px;margin-bottom:14px;box-shadow:0 10px 28px rgba(20,130,110,.25)}
+.wk{background:var(--g-go);color:var(--accent-ink);border-radius:22px;padding:16px 16px 14px;margin-bottom:14px;box-shadow:0 10px 28px rgba(0,0,0,.14)}
 .wk small{display:block;opacity:.85;font-size:12.5px;font-weight:600}
-.wk .big{font-size:26px;font-weight:800;letter-spacing:-.4px;line-height:1.25;margin:2px 0 6px}
+.wk .big{font-size:26px;font-weight:800;line-height:1.25;margin:2px 0 6px}
 .wk .row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .wk .row span{background:rgba(255,255,255,.18);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:650}
 .wk .ppl{font-size:13px;opacity:.92;margin-bottom:10px}
-.wk button{background:#fff;color:#0b6b55;border-radius:999px;padding:12px 16px;font-weight:750;font-size:14px}
+.wk button{background:#fff;color:#0b6b55;border-radius:10px;padding:12px 16px;font-weight:750;font-size:14px}
 .wk button:disabled{opacity:.7}
 @media (prefers-reduced-motion:reduce){.beat.draw path{animation:none;stroke-dashoffset:0}.beat .now-r{animation:none;opacity:0}.beat .now{animation:none}}
 .dchip{display:flex;flex-direction:column;align-items:center;padding:8px 12px;border-radius:14px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;min-width:86px;transition:background var(--t-tap) ease,border-color var(--t-tap) ease,box-shadow var(--t-tap) ease,color var(--t-tap) ease,opacity var(--t-tap) ease,transform var(--t-tap) ease}
@@ -454,9 +454,9 @@ em.mv{font-style:normal;color:var(--orange);font-size:12px}
 .ev.minor .kic{background:none} .ev.minor .kic i{width:6px;height:6px;border-radius:50%;background:var(--line);display:block}
 .ev.minor .t b{font-weight:500;color:var(--ink-2)}
 .ev.done .kic{opacity:.45}
-.ev .qa{position:absolute;left:0;top:50%;transform:translateY(-50%);display:flex;gap:6px;padding-inline-start:24px;
+.ev .qa{position:absolute;inset-inline-end:0;top:50%;transform:translateY(-50%);display:flex;gap:6px;padding-inline-start:24px;
   background:linear-gradient(to left,transparent,var(--surface) 22px);opacity:0;pointer-events:none;transition:opacity var(--t-tap)}
-.qbtn{height:30px;padding:0 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:600;white-space:nowrap}
+.qbtn{height:30px;padding:0 12px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:600;white-space:nowrap}
 .qbtn:hover{background:var(--accent);color:var(--accent-ink)}
 @media (hover:hover){.ev:hover .qa{opacity:1;pointer-events:auto}}
 .ev.swiped .qa{opacity:1;pointer-events:auto;animation:slideIn var(--t-ui) ease}
@@ -484,11 +484,11 @@ details.pastdays summary::-webkit-details-marker{display:none} details.pastdays 
 /* build sheet */
 .sentence{font-size:21px;line-height:1.85;margin:12px 0 6px;color:var(--ink)} .sentence b{font-weight:700}
 /* undo bar */
-.undo{position:fixed;bottom:26px;left:50%;transform:translate(-50%,24px);background:var(--ink);color:var(--bg);padding:8px 8px 8px 8px;padding-inline-start:18px;border-radius:999px;
+.undo{position:fixed;bottom:26px;left:50%;transform:translate(-50%,24px);background:var(--ink);color:var(--bg);padding:8px 8px 8px 8px;padding-inline-start:18px;border-radius:18px;
   font-size:14px;display:flex;align-items:center;gap:14px;opacity:0;pointer-events:none;transition:background var(--t-move) var(--m-out),border-color var(--t-move) var(--m-out),box-shadow var(--t-move) var(--m-out),color var(--t-move) var(--m-out),opacity var(--t-move) var(--m-out),transform var(--t-move) var(--m-out);z-index:61;max-width:calc(100vw - 32px)}
 .undo.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .undo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.undo button{background:color-mix(in srgb,var(--bg) 18%,transparent);color:var(--bg);font-weight:700;height:32px;padding:0 14px;border-radius:999px;white-space:nowrap;position:relative}
+.undo button{background:color-mix(in srgb,var(--bg) 18%,transparent);color:var(--bg);font-weight:700;height:32px;padding:0 14px;border-radius:8px;white-space:nowrap;position:relative}
 /* the toast keeps its slim button; the tap owns 44px */
 .undo button::before{content:"";position:absolute;inset:-6px}
 .day .ws{display:none}
@@ -512,26 +512,26 @@ details.pastdays summary::-webkit-details-marker{display:none} details.pastdays 
 .rv-head{position:relative;height:46px;border-bottom:1px solid var(--line-2)}
 .rv-d{position:absolute;top:0;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:5px;font-size:12px;color:var(--muted)}
 .rv-d b{font-size:12px;color:var(--ink-2);font-weight:600}.rv-d small{font-size:12px;line-height:1.2}
-.rv-d em{position:absolute;top:3px;right:3px;font-style:normal;font-weight:700;font-size:12px;color:var(--ink-2);white-space:nowrap}
+.rv-d em{position:absolute;top:3px;inset-inline-start:3px;font-style:normal;font-weight:700;font-size:12px;color:var(--ink-2);white-space:nowrap}
 .rv-d.fri b,.rv-d.fri small{color:var(--red);opacity:.7}
 .rv-d.now b{background:var(--accent);color:var(--accent-ink);border-radius:999px;min-width:20px;text-align:center;padding:0 3px}
 .rv-body{position:relative;transition:height var(--t-soft) var(--m-out)}
 .rv-fri{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--red) 5%,transparent) 0 4px,transparent 4px 8px)}
 .rv-now{position:absolute;top:0;bottom:0;width:2px;background:var(--accent);opacity:.35}
-.rv-lane{position:absolute;left:0;right:0;border-bottom:1px solid var(--line-2);transition:top var(--t-soft) var(--m-out),height var(--t-soft) var(--m-out)}
+.rv-lane{position:absolute;inset-inline:0;border-bottom:1px solid var(--line-2);transition:top var(--t-soft) var(--m-out),height var(--t-soft) var(--m-out)}
 .rp{position:absolute;height:24px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--accent-ink);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;
   transition:right var(--t-move) var(--m-out),top var(--t-move) var(--m-out),transform var(--t-tap),box-shadow var(--t-tap),opacity var(--t-ui);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .noanim .rp,.noanim .rv-lane,.noanim.rv-body,.noanim~* .rv-ll{transition:none!important}
 .rp.k-recording{background:var(--k-recording)}.rp.k-edit{background:var(--k-edit)}.rp.k-send{background:var(--k-send)}.rp.k-publish{background:var(--k-publish)}
 .rp.k-report{background:var(--k-report)}.rp.k-meeting{background:var(--k-meeting)}.rp.k-planning{background:var(--k-planning)}.rp.k-calendar{background:var(--k-calendar)}
 .rp.done{opacity:.38}.rp.late{box-shadow:0 0 0 2px var(--red)}
-.rp.shifted::after{content:"";position:absolute;top:-3px;left:-3px;width:7px;height:7px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px var(--surface)}
+.rp.shifted::after{content:"";position:absolute;top:-3px;inset-inline-end:-3px;width:7px;height:7px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px var(--surface)}
 .rp.conf{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--red);animation:rvpulse 1.6s infinite}
 @keyframes rvpulse{50%{box-shadow:0 0 0 2px var(--surface),0 0 0 6px rgba(255,59,48,.35)}}
 .rp.moved{transform:scale(1.08);box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
 .rp.drag{cursor:grabbing;transition:top var(--t-move),transform var(--t-tap),box-shadow var(--t-tap);transform:scale(1.22);z-index:3;box-shadow:0 8px 22px rgba(0,0,0,.28)}
 .rp.drag.bad{background:var(--red)!important;animation:rvshake var(--t-soft)}
-@keyframes rvshake{25%{transform:scale(1.2) translateX(3px)}75%{transform:scale(1.2) translateX(-3px)}}
+@keyframes rvshake{25%{transform:scale(1.06) translateX(3px)}75%{transform:scale(1.06) translateX(-3px)}}
 #river.dragging .rp:not(.drag):not(.moved){opacity:.55}
 #river.dragging .rv-fri{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--red) 12%,transparent) 0 4px,transparent 4px 8px)}
 .ccs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
@@ -557,8 +557,8 @@ details.pastdays summary::-webkit-details-marker{display:none} details.pastdays 
 .cj-hero.wait{background:var(--orange-soft)}.cj-hero.wait b{color:var(--orange)}
 .cj-hero.ok{background:var(--green-soft)}.cj-hero.ok b{color:var(--green)}
 .cj-tr{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 0 18px}
-.cj-rail{position:absolute;top:15px;right:10%;left:10%;height:3px;border-radius:3px;background:var(--line)}
-.cj-rail span{position:absolute;inset-block:0;right:0;border-radius:3px;background:var(--green);transition:width var(--t-flow)}
+.cj-rail{position:absolute;top:15px;inset-inline:10%;height:3px;border-radius:3px;background:var(--line)}
+.cj-rail span{position:absolute;inset-block:0;inset-inline-start:0;border-radius:3px;background:var(--green);transition:width var(--t-flow)}
 .cj-n{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 2px 6px;border-radius:14px;min-width:0}
 .cj-n i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:inset 0 0 0 2px var(--line);transition:background var(--t-ui) ease,border-color var(--t-ui) ease,box-shadow var(--t-ui) ease,color var(--t-ui) ease,opacity var(--t-ui) ease,transform var(--t-ui) ease}
 .cj-n i svg{width:15px;height:15px;stroke:var(--accent-ink);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -574,7 +574,7 @@ details.pastdays summary::-webkit-details-marker{display:none} details.pastdays 
 .cj-r.flash{animation:cjflash 1.6s ease}
 @keyframes cjflash{0%,30%{background:var(--accent-soft)}100%{background:transparent}}
 .cj-r .chk.auto{background:var(--line);box-shadow:none}.cj-r .chk.auto svg{stroke:var(--muted)}
-.cj-m{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:right}
+.cj-m{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:end}
 .cj-m b{font-size:15.5px;font-weight:700;display:flex;align-items:center;gap:8px}.cj-r.l .cj-m>b{color:var(--red)}.cj-r.c .cj-m>b{color:var(--accent)}
 .cj-m em.mv{font-style:normal;font-size:12px;font-weight:650;color:var(--orange);background:var(--orange-soft);border-radius:999px;padding:1px 8px}
 .cj-w{font-size:13px;color:var(--muted)}.cj-w .bad{color:var(--red);font-weight:650}.cj-w .ok{color:var(--green)}.cj-w .now{color:var(--accent);font-weight:650}
@@ -609,7 +609,7 @@ details.pastdays summary::-webkit-details-marker{display:none} details.pastdays 
 .cmdk-in input{flex:1;border:0;outline:0;background:none;font:inherit;font-size:17px;color:var(--ink)}
 .cmdk-in kbd{font:600 12px inherit;background:var(--line-2);border-radius:5px;padding:3px 6px}
 .cmdk-list{max-height:min(420px,60vh);overflow-y:auto;padding:6px}
-.cmdk-it{display:flex;align-items:center;gap:12px;width:100%;text-align:right;padding:9px 10px;border-radius:10px}
+.cmdk-it{display:flex;align-items:center;gap:12px;width:100%;text-align:end;padding:9px 10px;border-radius:10px}
 .cmdk-it.on{background:var(--accent);color:var(--accent-ink)}.cmdk-it.on small{color:rgba(255,255,255,.8)}
 .cmdk-it .ic{width:30px;height:30px;border-radius:8px;background:var(--line-2);display:grid;place-items:center;flex:none}
 .cmdk-it.on .ic{background:rgba(255,255,255,.2)}
@@ -695,7 +695,7 @@ details.pastdays summary::-webkit-details-marker{display:none} details.pastdays 
   #btnNew::before,#btnNew::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:2.4px;margin:-1.2px 0 0 -8px;border-radius:2px;background:currentColor}
   #btnNew::after{transform:rotate(90deg)}
   .bar-in .logo{font-size:17px!important;gap:9px!important}
-  .tabbar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;padding:6px 8px calc(6px + var(--sab));
+  .tabbar{display:flex;position:fixed;bottom:0;inset-inline:0;z-index:30;padding:6px 8px calc(6px + var(--sab));
     background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--line)}
   .tabbar button{flex:1 1 0;min-width:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;height:50px;justify-content:center;font-size:12px;color:var(--muted);border-radius:12px}
   .tabbar button.on{color:var(--accent);font-weight:600}
@@ -706,8 +706,8 @@ details.pastdays summary::-webkit-details-marker{display:none} details.pastdays 
   .sheet{max-width:none;border-radius:22px 22px 0 0;max-height:calc(var(--vvh,100dvh) - var(--sat) - 18px);padding:26px 18px 0;
     transform:translateY(100%);transition:transform var(--t-move) var(--m-out);overscroll-behavior:contain;padding-bottom:calc(18px + var(--sab))}
   .grab{display:block;position:sticky;top:-26px;margin:-18px auto 8px;width:38px;height:5px;border-radius:3px;background:var(--line);z-index:3}
-  .sheet .close{top:12px;left:12px}
-  .sheet h2{font-size:22px;padding-left:40px}
+  .sheet .close{top:12px;inset-inline-end:12px}
+  .sheet h2{font-size:22px;padding-inline-end:40px}
   .sheet .foot.stick{bottom:calc(-18px - var(--sab));margin:20px -18px calc(-18px - var(--sab));padding:12px 18px calc(14px + var(--sab))}
   .sheet .foot{flex-wrap:wrap}.sheet .foot .pill.big{flex:1;min-width:0;padding:0 14px}
   .sheet .foot .pill.big{white-space:nowrap}.sheet .foot:has(.pill.big~.pill.big) .link{order:9;flex-basis:100%;text-align:center;padding:4px 0 0}.sheet .foot:has(.pill.big~.pill.big) .grow{display:none}
@@ -741,8 +741,8 @@ details.pastdays summary::-webkit-details-marker{display:none} details.pastdays 
   body.sheet-open:not(.sheet-center) .scrim{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
   body.sheet-open:not(.sheet-center) .scrim .sheet{pointer-events:auto;box-shadow:1px 0 0 var(--line),0 0 40px rgba(0,0,0,.06)}
   body{transition:padding var(--t-move) var(--m-out)}
-  body.sheet-open:not(.sheet-center){padding-left:var(--dw)}
-  body.sheet-open:not(.sheet-center) .bar{margin-left:calc(-1 * var(--dw));padding-left:var(--dw)}
+  body.sheet-open:not(.sheet-center){padding-inline-end:var(--dw)}
+  body.sheet-open:not(.sheet-center) .bar{margin-inline-end:calc(-1 * var(--dw));padding-inline-end:var(--dw)}
 }
 /* ======== BIG SCREENS ======== */
 @media (min-width:1500px){
@@ -764,19 +764,19 @@ details.pastdays summary::-webkit-details-marker{display:none} details.pastdays 
 .rv-vh0{flex:none}
 .rv-vl{flex:none;display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--muted);transition:width var(--t-soft) var(--m-out)}
 .rv-vbody{position:relative;transition:width var(--t-soft)}
-.rv-vd{position:absolute;right:0;width:50px;display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.1;border-bottom:1px solid var(--line-2);box-sizing:border-box}
+.rv-vd{position:absolute;inset-inline-start:0;width:50px;display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.1;border-bottom:1px solid var(--line-2);box-sizing:border-box}
 .rv-vd b{font-size:13px;font-weight:650;color:var(--ink-2)}.rv-vd small{font-size:12px;color:var(--muted);white-space:nowrap;max-width:48px;overflow:hidden;text-overflow:ellipsis}
 .rv-vd.m1 small{color:var(--ink-2);font-weight:700}
 .rv-vd.fri b,.rv-vd.fri small{color:var(--red)}
 .rv-vd.now b{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:0 6px}
-.rv-vfri{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--red) 5%,transparent) 0 4px,transparent 4px 8px)}
-.rv-vnow{position:absolute;left:0;right:50px;height:2px;background:var(--accent);opacity:.35}
+.rv-vfri{position:absolute;inset-inline:0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--red) 5%,transparent) 0 4px,transparent 4px 8px)}
+.rv-vnow{position:absolute;inset-inline-end:0;inset-inline-start:50px;height:2px;background:var(--accent);opacity:.35}
 #river.vert .rv-lane{top:0;bottom:0;left:auto;height:auto;border-bottom:0;border-right:1px solid var(--line-2);transition:right var(--t-soft) var(--m-out),width var(--t-soft) var(--m-out)}
 #river.vert .rp{touch-action:pan-y;-webkit-touch-callout:none}
 #river.vert .rp.drag{transition:right var(--t-move),transform var(--t-tap),box-shadow var(--t-tap)}
 #river.vert.dragging .rv-vfri{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--red) 13%,transparent) 0 4px,transparent 4px 8px)}
 #river.vert .rv-impact{position:sticky;top:calc(var(--sat) + 62px);z-index:5}
-.toast{position:fixed;bottom:28px;left:50%;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:14px;opacity:0;transition:background var(--t-move) ease,border-color var(--t-move) ease,box-shadow var(--t-move) ease,color var(--t-move) ease,opacity var(--t-move) ease,transform var(--t-move) ease;z-index:60;pointer-events:none}
+.toast{position:fixed;bottom:28px;left:50%;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:18px;font-size:14px;opacity:0;transition:background var(--t-move) ease,border-color var(--t-move) ease,box-shadow var(--t-move) ease,color var(--t-move) ease,opacity var(--t-move) ease,transform var(--t-move) ease;z-index:60;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 kbd{font-family:inherit;font-size:12px;background:var(--line-2);border-radius:5px;padding:1px 6px;color:var(--muted)}
 @media (max-width:640px){
@@ -811,11 +811,11 @@ html[data-nav=side]::view-transition-new(page){animation:vtRise var(--t-move) va
 @keyframes barGrow{from{transform:scaleX(0)}}
 /* --- segmented control: the white thumb slides --- */
 .nav{position:relative;isolation:isolate}
-.nav::before{content:"";position:absolute;top:3px;bottom:3px;right:0;width:var(--nw,0);transform:translateX(var(--nx,0));background:var(--surface);
-  border-radius:9px;box-shadow:0 1px 3px rgba(0,0,0,.12);z-index:-1;transition:transform var(--t-flow) var(--m-spring),width var(--t-flow) var(--m-spring);opacity:0}
+.nav::before{content:"";position:absolute;top:3px;bottom:3px;inset-inline-start:0;width:var(--nw,0);transform:translateX(var(--nx,0));background:var(--surface);
+  border-radius:9px;box-shadow:0 1px 3px rgba(0,0,0,.12);z-index:-1;transition:transform var(--t-flow) var(--m-out),width var(--t-flow) var(--m-out);opacity:0}
 .nav.ready::before{opacity:1}.nav.ready button.on{background:transparent;box-shadow:none}
 .nav:not(.moving)::before{transition:none}
-.tabbar button.on svg{animation:pop var(--t-enter) var(--m-spring)}
+.tabbar button.on svg{animation:pop var(--t-enter) var(--m-out)}
 /* --- 2. touch feedback: everything you press answers --- */
 .pill,.icon-btn,.qbtn,.day,.seg button,.nav button,.tabbar button,.link,.cmdbtn,.rchip,.mo,.crumb{-webkit-tap-highlight-color:transparent}
 .pill,.icon-btn,.qbtn,.seg button,.tabbar button,.cmdbtn,.rchip{transition:transform var(--t-tap) var(--m-out),background var(--t-ui),color var(--t-ui),box-shadow var(--t-ui),opacity var(--t-ui)}
@@ -834,7 +834,7 @@ html[data-nav=side]::view-transition-new(page){animation:vtRise var(--t-move) va
 .ev.done .st{background-size:100% 1.5px}
 .ev.settle{animation:settle var(--t-soft) var(--m-out) forwards}
 @keyframes settle{to{opacity:0;transform:translateX(-18px)}}
-.donebox summary.bump{animation:bump var(--t-enter) var(--m-spring)}
+.donebox summary.bump{animation:bump var(--t-enter) var(--m-out)}
 @keyframes bump{40%{transform:scale(1.08);color:var(--green)}}
 /* --- day change: the chosen day springs, the agenda slides in from the right side of time --- */
 .week{position:relative}
@@ -853,18 +853,18 @@ html[data-nav=side]::view-transition-new(page){animation:vtRise var(--t-move) va
   body.pulling #page,body.pulling .scrim{transition:none}
 }
 /* --- toasts: spring in; undo shows how long you still have --- */
-.toast,.undo{transition:transform var(--t-enter) var(--m-spring),opacity var(--t-ui)}
+.toast,.undo{transition:transform var(--t-enter) var(--m-out),opacity var(--t-ui)}
 .undo{overflow:hidden}
-.undo .ubar{position:absolute;bottom:0;right:18px;left:18px;height:2px;border-radius:2px;background:currentColor;opacity:.35;transform-origin:right;animation:ubar linear forwards}
+.undo .ubar{position:absolute;bottom:0;inset-inline:18px;height:2px;border-radius:2px;background:currentColor;opacity:.35;transform-origin:right;animation:ubar linear forwards}
 @keyframes ubar{to{transform:scaleX(0)}}
 /* --- command palette --- */
-.cmdk{transform:scale(.96) translateY(-6px);transition:transform var(--t-move) var(--m-spring)}
+.cmdk{transform:scale(.96) translateY(-6px);transition:transform var(--t-move) var(--m-out)}
 .cmdk-it{transition:background var(--t-tap)}
 /* --- river: pills arrive along time; neighbours make way in a wave; the dropped one lands --- */
-.rp.in{animation:pop var(--t-enter) var(--m-spring) backwards}
+.rp.in{animation:pop var(--t-enter) var(--m-out) backwards}
 .rp.land{animation:rpLand var(--t-slow) var(--m-spring)}
 .rp.land::after{content:"";position:absolute;inset:-3px;border-radius:inherit;box-shadow:0 0 0 2px var(--accent);animation:ring var(--t-slow) var(--m-out) forwards;pointer-events:none;--ring:2.1}
-@keyframes rpLand{0%{transform:scale(1.35)}60%{transform:scale(.92)}100%{transform:none}}
+@keyframes rpLand{0%{transform:scale(1.15)}60%{transform:scale(.97)}100%{transform:none}}
 /* --- loading: a calm shimmer instead of a blank page --- */
 .skel{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:6px 18px;margin-top:30px}
 .skel i{display:block;height:13px;margin:20px 0;border-radius:7px;background:linear-gradient(100deg,var(--line-2) 40%,color-mix(in srgb,var(--line-2) 35%,var(--surface)) 50%,var(--line-2) 60%) 0 0/250% 100%;animation:shimmer 1.4s linear infinite}
@@ -888,7 +888,7 @@ html[data-nav=side]::view-transition-new(page){animation:vtRise var(--t-move) va
 @keyframes lnRing{0%{opacity:0;transform:scale(.62)}18%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
 .ln-core{position:relative;display:flex;flex-direction:column;align-items:center}
 .ln-tile{width:92px;height:92px;border-radius:26px;background:var(--g-brand);display:grid;place-items:center;
-  box-shadow:0 22px 60px rgba(18,160,106,.35);animation:pop var(--t-hero) var(--m-spring) both}
+  box-shadow:0 22px 60px rgba(0,0,0,.25);animation:pop var(--t-hero) var(--m-spring) both}
 .ln-tile svg{width:56px;height:56px;fill:none;stroke:var(--accent-ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw var(--t-hero) var(--t-soft) var(--m-out) forwards}
 .ln-tile svg{stroke-width:3.2}.ln-tile .ln-dot{fill:#ccf254;stroke:none;opacity:0;animation:lnDot var(--t-move) var(--t-hero) forwards}@keyframes lnDot{to{opacity:1}}
 .ln-word{margin-top:18px;font-size:34px;font-weight:800;color:var(--ink);animation:lnRise var(--t-enter) var(--t-soft) both}
@@ -909,7 +909,7 @@ html[data-nav=side]::view-transition-new(page){animation:vtRise var(--t-move) va
 /* --- the island: one living place for "how is it going?" --- */
 .bar-in{position:relative}
 .island{position:absolute;left:50%;top:calc(50% - 18px);transform:translateX(-50%);z-index:6;background:#000;color:var(--accent-ink);border-radius:18px;min-height:36px;
-  display:block;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.18);cursor:pointer;text-align:right;font:inherit;padding:0;
+  display:block;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.18);cursor:pointer;text-align:end;font:inherit;padding:0;
   transition:width var(--t-slow) var(--m-spring),height var(--t-slow) var(--m-spring),border-radius var(--t-enter) var(--m-ios),box-shadow var(--t-move);-webkit-tap-highlight-color:transparent}
 .island:active:not(.open){transform:translateX(-50%) scale(.96)}
 .island[hidden]{display:none}
@@ -929,7 +929,7 @@ html[data-nav=side]::view-transition-new(page){animation:vtRise var(--t-move) va
 .island .is-h{display:flex;align-items:center;gap:12px;padding:8px 8px 12px}
 .island .is-h .ir{width:44px;height:44px}.island .is-h .ir .t,.island .is-h .ir .f{stroke-width:3.4}
 .island .is-h b{display:block;font-size:17px}.island .is-h small{color:rgba(255,255,255,.6);font-size:13px}
-.island .is-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border-radius:16px;background:rgba(255,255,255,.07);margin-top:6px;color:var(--accent-ink);text-align:right;font:inherit}
+.island .is-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border-radius:16px;background:rgba(255,255,255,.07);margin-top:6px;color:var(--accent-ink);text-align:end;font:inherit}
 .island .is-row:hover{background:rgba(255,255,255,.12)}
 .island .is-row .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.12)}
 .island .is-row .ic.red{background:rgba(255,69,58,.22);color:#ff6961}.island .is-row .ic.blue{background:rgba(18,160,106,.25);color:#6fe0a6}.island .is-row .ic.orange{background:rgba(255,159,10,.22);color:#ffb340}
@@ -945,8 +945,8 @@ html[data-theme="dark"] .island{background:var(--surface);box-shadow:inset 0 0 0
 .pulse svg{display:block;overflow:visible}
 .pulse .pl-past{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .pulse .pl-fut{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;opacity:.38}
-.pulse .pc{stroke:var(--surface);stroke-width:2;cursor:pointer;transform-box:fill-box;transform-origin:center;transition:transform var(--t-ui) var(--m-spring)}
-.pulse .pc:hover{transform:scale(1.5)}
+.pulse .pc{stroke:var(--surface);stroke-width:2;cursor:pointer;transform-box:fill-box;transform-origin:center;transition:transform var(--t-ui) var(--m-out)}
+.pulse .pc:hover{transform:scale(1.12)}
 .pulse .pc.done{fill:var(--green)}.pulse .pc.late{fill:var(--red)}.pulse .pc.rec{fill:var(--accent)}.pulse .pc.next{fill:var(--surface);stroke:var(--muted);stroke-width:1.6}
 .pulse .pt{fill:var(--accent)}.pulse .pt-r{fill:none;stroke:var(--accent);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:ring 1.8s ease-out infinite;--ring:3.2}
 .pulse .pt-l{stroke:var(--accent);stroke-width:1;stroke-dasharray:2 3;opacity:.6}
@@ -974,7 +974,7 @@ html[data-theme="dark"] .island{background:var(--surface);box-shadow:inset 0 0 0
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='9'%3E%3Crect x='5' y='0.5' width='10' height='8' rx='2.2' fill='%23f5f5f7' fill-opacity='.9'/%3E%3C/svg%3E") repeat-x}
 .film-in::before{top:-17px}.film-in::after{bottom:-2px}
 .fr{flex:none;width:var(--fw);scroll-snap-align:center;cursor:pointer;user-select:none;-webkit-user-select:none;padding-bottom:18px;
-  transition:transform var(--t-flow) var(--m-spring),opacity var(--t-move);opacity:.62;transform:scale(.92)}
+  transition:transform var(--t-flow) var(--m-out),opacity var(--t-move);opacity:.62;transform:scale(.92)}
 .fr.on{opacity:1;transform:none}
 .fr-face{position:relative;height:var(--fh);border-radius:10px;overflow:hidden;background:#2a2a2e;color:var(--accent-ink);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
@@ -984,7 +984,7 @@ html[data-theme="dark"] .island{background:var(--surface);box-shadow:inset 0 0 0
 .fr.wait .fr-face{box-shadow:inset 0 0 0 2px #ff9f0a}
 .fr.late .fr-face{box-shadow:inset 0 0 0 2px #ff453a}
 .fr-top{position:relative;display:flex;align-items:baseline;justify-content:space-between;padding:9px 10px 0}
-.fr-top b{font-size:26px;font-weight:800;line-height:1;letter-spacing:-.5px}
+.fr-top b{font-size:26px;font-weight:800;line-height:1;}
 .fr-top span{font-size:12px;opacity:.75;background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px}
 .fr-pips{position:relative;display:flex;gap:3px;padding:8px 10px 0}
 .fr-pips i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.2)}
@@ -1025,13 +1025,13 @@ html[data-theme="dark"] .film-in::before,html[data-theme="dark"] .film-in::after
 .first svg{width:100%;height:120px;overflow:visible}
 .first .fl{fill:none;stroke:var(--line);stroke-width:2.2;stroke-linecap:round}
 .first .bt{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:700;stroke-dashoffset:700}
-.first .scan{position:absolute;top:50%;right:0;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 18%,transparent),0 0 18px var(--accent);
+.first .scan{position:absolute;top:50%;inset-inline-start:0;width:9px;height:9px;margin-block-start:-4.5px;margin-inline-end:-4.5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 18%,transparent);
   animation:scan 3.4s ease-in-out infinite}
 @keyframes scan{0%{transform:translateX(0);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translateX(-100cqi);opacity:0}}
 .first.go .scan{animation:none;opacity:0}
 .first.go .bt{transition:stroke-dashoffset var(--t-hero) var(--m-out);stroke-dashoffset:0}
 .first.go .fl{transition:opacity var(--t-flow);opacity:.25}
-.first h2{font-size:30px;letter-spacing:-.5px;color:var(--ink);margin:0 0 10px}
+.first h2{font-size:30px;color:var(--ink);margin:0 0 10px}
 .first p{color:var(--ink-2);font-size:16px;line-height:1.9;margin:0 auto 26px;max-width:420px}
 .first .pill.big{min-width:220px}
 .first .three{display:flex;justify-content:center;gap:8px;margin-top:22px;flex-wrap:wrap;color:var(--muted);font-size:13px}
@@ -1146,7 +1146,7 @@ html[data-theme="dark"] .film-in::before,html[data-theme="dark"] .film-in::after
 .cmdk-in .clr{width:22px;height:22px;border-radius:50%;background:var(--line);color:var(--surface);display:none;place-items:center;flex:none;font-size:13px;font-weight:800;line-height:1}
 .cmdk-in.has .clr{display:grid}
 .cmdk-list{flex:1;max-height:none;overflow-y:auto;overscroll-behavior:contain;padding:6px 8px 10px}
-.sr-h{font-size:12px;font-weight:700;color:var(--muted);padding:12px 12px 4px;display:flex;align-items:center;gap:8px;letter-spacing:.2px}
+.sr-h{font-size:12px;font-weight:700;color:var(--muted);padding:12px 12px 4px;display:flex;align-items:center;gap:8px;}
 .sr-h:first-child{padding-top:6px}
 .sr-fix{margin:8px 12px 2px;font-size:13px;color:var(--muted)}
 .sr-fix b{color:var(--ink);font-weight:650}
@@ -1263,10 +1263,10 @@ html[data-theme="dark"] .txb{background:var(--tx-bg);color:var(--tx-ink)}
 
 /* «پیام‌ها» */
 #btnChat{position:relative}
-.cbn{position:absolute;top:-2px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:var(--accent-ink);font-style:normal;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 5px;line-height:1;box-shadow:0 0 0 2px var(--bg)}
+.cbn{position:absolute;top:-2px;inset-inline-start:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:var(--accent-ink);font-style:normal;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 5px;line-height:1;box-shadow:0 0 0 2px var(--bg)}
 .cbn:empty{display:none}
 .tabbar #tabChat{position:relative}
-.tabbar .cbn{top:2px;right:calc(50% - 22px)}
+.tabbar .cbn{top:2px;inset-inline-start:calc(50% - 22px)}
 @media (max-width:640px){#btnChat{display:none!important}}
 .rp-ed{color:var(--orange);font-weight:600}
 
@@ -1293,7 +1293,7 @@ html[data-theme="dark"] .txb{background:var(--tx-bg);color:var(--tx-ink)}
 .pwa div{font-size:13px;line-height:1.5;min-width:0}
 .pwa b{display:block;font-size:13.5px}
 .pwa span{opacity:.72;font-size:12px}
-.pwa [data-p="go"]{flex:none;height:34px;padding:0 18px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px}
+.pwa [data-p="go"]{flex:none;height:34px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px}
 .pwa [data-p="x"]{flex:none;width:30px;height:30px;border-radius:50%;opacity:.6;font-size:18px;line-height:1}
 
 /* lux, Apple-cut: near-flat. A whisper of brand light up top, a breath of gold that swells once in a blue moon. */
@@ -1304,6 +1304,12 @@ body{background:transparent}
 .lux i:nth-child(2){background:radial-gradient(120% 90% at 50% 115%,color-mix(in srgb,var(--ink) 5%,transparent),transparent 60%)}
 .lux i:nth-child(3){background:radial-gradient(46% 30% at 82% 12%,color-mix(in srgb,#d8b45c 7%,transparent),transparent 70%);animation:luxBreathe var(--t-tap) ease-in-out infinite alternate;will-change:transform,opacity}
 @keyframes luxBreathe{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.05)}}
+
+/* unslop base: the same tail on all 5 pages — visible keyboard focus, line-icon
+   alignment, tabular figures. Method: unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. */
+body{font-variant-numeric:tabular-nums}
+.icsvg{flex:none;vertical-align:-3px}
+button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -1353,7 +1359,7 @@ body{background:transparent}
 <div class="toast" id="toast"></div>
 <div class="undo" id="undo"></div>
 
-<script src="/static/core.js?v=2"></script>
+<script src="/static/core.js?v=3"></script>
 <script src="/static/ctx.js?v=1"></script>
 <script>
 /* zoom stays locked: iOS ignores the viewport's user-scalable, so the pinch is stopped here */
@@ -1418,7 +1424,7 @@ function preview({start,pkg,n,lead,recs}){
     first:day(pub[0]),last:day(pub[n-1]),nextStart:nextScenario,planning:day(pub[n-1]-10)};
 }
 function timeline(pv,ctx){
-  if(!pv) return `<div class="hint" style="margin-top:14px">تاریخ رو انتخاب کنین تا برنامه رو ببینین.</div>`;
+  if(!pv) return `<div class="hint" style="margin-top:14px">تاریخ رو انتخاب کنین تا برنامه رو ببینین</div>`;
   const items=[];
   const add=(cls,t,d,extra="")=>items.push({cls,t,d,extra,o:items.length});
   if(pv.day0!==pv.start) add("","هماهنگی ضبط و تقویم محتوایی",pv.day0);
@@ -1732,11 +1738,11 @@ function nextHTML(p){
 function decisionsOf(pid,noDue){
   const PS=PROJECTS.filter(p=>!pid||p.id===pid), out=[];
   const appr=[];PS.forEach(p=>appr.push(...approvalsOf(p)));
-  appr.filter(x=>x.k==="chg").forEach(({p,m,a})=>out.push({cls:"red",ic:"✎",
-    t:`«${p.name}» برای تقویم ماه ${faNum(m.month)} تغییر خواست`,s:`${a.by||"کارفرما"}: ${a.note?`«${a.note}»`:a.voice?"🎙 پیام صوتی":"«هنوز توضیحی ننوشته»"}`,
+  appr.filter(x=>x.k==="chg").forEach(({p,m,a})=>out.push({cls:"red",ic:ic("pencil",18),
+    t:`«${p.name}» برای تقویم ماه ${faNum(m.month)} تغییر خواست`,s:`${a.by||"کارفرما"}: ${a.note?`«${a.note}»`:a.voice?ic("mic",13)+" پیام صوتی":"«هنوز توضیحی ننوشته»"}`,
     a1:p.telegram?["ارسال تقویم اصلاحی",b=>sendCalendar(p.id,m.month,b)]:["باز کردن ماه",()=>go(`#/p/${p.id}/${m.month}`)],
     a2:["رسیدگی شد",b=>approvalAction(p.id,m.month,"resolve",b)]}));
-  delaysOf(pid).forEach(({p,m,key,dl})=>{const to=parseJ(dl.to);out.push({cls:"orange",ic:"⏰",
+  delaysOf(pid).forEach(({p,m,key,dl})=>{const to=parseJ(dl.to);out.push({cls:"orange",ic:ic("clock",18),
     t:`${dl.by}: «${faNum(dl.title)}» ${dl.days?faNum(dl.days)+" روز ":""}عقب می‌افتد`,
     s:`${p.name}${dl.reason?`، «${dl.reason}»`:""}${to?`، پیشنهاد ${wname(to)} ${nice(to)}`:""}`,
     a1:[to?"جابه‌جا کن":"جابه‌جا…",b=>to?decShift(p.id,m.month,key,to,b):taskSheet(p.id,m.month,key)],
@@ -1753,7 +1759,7 @@ function decisionsOf(pid,noDue){
     .sort((a,b)=>(a.s.k==="late"?0:1)-(b.s.k==="late"?0:1)).forEach(({p,s})=>out.push({cls:s.k==="late"?"red":"blue",ic:icon("planning",18),
       t:pid?s.label:`ماه ${faNum(p.next.month)} «${p.name}»`,s:`${pid?"":s.k==="late"?"باید شروع شده باشه، ":"وقت ساختشه، "}شروع ${wname(s.ns)} ${nice(s.ns)}`,
       a1:["بساز",()=>customNext(p.id)],a2:["فردا",b=>dismiss(`due:${p.id}:${p.next.month}`,1,"فردا دوباره میاد",b)]}));
-  appr.filter(x=>x.k==="wait"&&!dismissed(`ap:${x.p.id}:${x.m.month}`)).forEach(({p,m,a,days})=>out.push({cls:"orange",ic:"⏳",
+  appr.filter(x=>x.k==="wait"&&!dismissed(`ap:${x.p.id}:${x.m.month}`)).forEach(({p,m,a,days})=>out.push({cls:"orange",ic:ic("bell",18),
     t:`تقویم ماه ${faNum(m.month)} «${p.name}» هنوز تأیید نشده`,s:`${faNum(days)} روز از ارسال، ${a.reminders?`ربات ${faNum(a.reminders)} بار یادآوری کرده`:"ربات خودش یادآوری می‌کنه"}`,
     a1:["تأیید کرد",b=>approvalAction(p.id,m.month,"approve",b)],a2:["صبر کن",b=>dismiss(`ap:${p.id}:${m.month}`,2,"دو روز دیگه دوباره میاد",b)]}));
   return out;
@@ -1858,7 +1864,7 @@ function renderToday(){
     <button class="pill" onclick="conflictSheet('${dc[0].date}','${dc[0].kind}')">حل تداخل</button></div>`:"";
   const sort=a=>[...a].sort((x,y)=>prio(x)-prio(y)||x.project.localeCompare(y.project,"fa"));
   const have=teamRoles(), teamEvs=evs.filter(e=>isTeamEv(e,have)), mineOpen=open.filter(e=>!isTeamEv(e,have)), mineDone=done.filter(e=>!isTeamEv(e,have));
-  const body=!evs.length?`<div class="calm"><div class="big">☀︎</div><b>کاری برای این روز ثبت نشده.</b>روز خوبی برای فکر کردن به ایده‌های تازه.</div>`:
+  const body=!evs.length?`<div class="calm"><div class="big">${ic("sprout",40)}</div><b>کاری برای این روز ثبت نشده</b>روز خوبی برای فکر کردن به ایده‌های تازه</div>`:
     `${banner}${allDone?`<div class="alldone"><div class="check sm">${CHECK}</div><b>${SEL===TODAY?"امروز تموم شد.":"همه کارهای این روز انجام شد."}</b><span>${faNum(evs.length)} کار تیک خورد.</span></div>`:
       (mineOpen.length?`<div class="tasks">${sort(mineOpen).map(e=>evRow(e)).join("")}</div>`:`<div class="tdy-calm">${teamEvs.length?"کاری با خودتون نیست؛ همه دست تیمه.":"کاری باز نیست."}</div>`)}
     ${mineDone.length?`<details class="donebox"><summary>انجام‌شده (${faNum(mineDone.length)})</summary><div class="tasks">${sort(mineDone).map(e=>evRow(e)).join("")}</div></details>`:""}
@@ -1909,14 +1915,13 @@ function securityHTML(){
      <button class="pill ghost" onclick="secLogSheet()">دیدن</button></div>
   </div><div class="hint" style="margin:8px 4px 0">هر ورود تازه در تلگرام به شما خبر داده می‌شه. دستگاهی که ${faNum(v.idle_days)} روز ریتم رو باز نکند، خودکار قطع می‌شه.</div>`;
 }
-const SEC_IC={login:"🔐","2fa-sent":"🔑","login-fail":"⚠️","2fa-fail":"⚠️","device-removed":"✂️","device-idle":"💤",logout:"↩️","project-deleted":"🗑","month-deleted":"🗑",
-  "link-renewed":"🔁","tg-link-refused":"🛡","tg-button-refused":"🛡","backup-lock":"🔒","backup-download":"🗄",restore:"♻️",password:"🔑","rescue-code":"🆘"};
+
 async function secLogSheet(){
   try{SECV=await api("/api/security")}catch(e){return toast(e.message)}
   const L=SECV.log, where=x=>x.ip==="telegram"?" · تلگرام":x.ip==="server"?" · روی سرور":x.ip?` · <span dir="ltr">${esc(x.ip)}</span>`:"";
   openSheet(`<h2>رویدادهای امنیتی</h2><div class="sub">هر ورود، هر دستگاه قطع‌شده، هر حذف و هر تلاش مشکوک؛ تازه‌ترین بالا.</div>
-   ${L.length?`<div class="box">${L.map(x=>`<div class="opt"><div class="l"><b>${SEC_IC[x.ev]||"•"} ${esc(x.text)}</b><span>${esc(agoFa(x.at))}${where(x)}</span></div></div>`).join("")}</div>`
-     :`<div class="hint" style="padding:20px 4px">هنوز رویدادی ثبت نشده.</div>`}
+   ${L.length?`<div class="box">${L.map(x=>`<div class="opt"><div class="l"><b>${esc(x.text)}</b><span>${esc(agoFa(x.at))}${where(x)}</span></div></div>`).join("")}</div>`
+     :`<div class="hint" style="padding:20px 4px">هنوز رویدادی ثبت نشده</div>`}
    <div class="foot"><button class="pill big ghost" onclick="sheetBack()">بستن</button></div>`);
 }
 function backupLockSheet(){
@@ -1925,12 +1930,12 @@ function backupLockSheet(){
    <div class="sub">هر پشتیبانی که از سرور بیرون می‌ره (تلگرام یا دانلود) با این رمز قفل می‌شه. بدون اون هیچ‌کس نمی‌تونه بازش کنه.</div>
    <div class="field"><label>رمز پشتیبان (حداقل ۸ حرف)</label><input class="txt" id="bpw1" type="password" autocomplete="new-password" dir="ltr"></div>
    <div class="field"><label>دوباره</label><input class="txt" id="bpw2" type="password" autocomplete="new-password" dir="ltr"></div>
-   <div class="hint" style="margin:4px 2px 14px">⚠️ این رمز رو جای امنی یادداشت کنین. اگه گم بشه، پشتیبان‌های قفل‌شده دیگه باز نمی‌شوند.${had?" پشتیبان‌های قبلی همچنان با رمز قبلی باز می‌شن.":""}</div>
+   <div class="hint" style="margin:4px 2px 14px">${ic("warn",14)} این رمز رو جای امنی یادداشت کنین. اگه گم بشه، پشتیبان‌های قفل‌شده دیگه باز نمی‌شوند.${had?" پشتیبان‌های قبلی همچنان با رمز قبلی باز می‌شن.":""}</div>
    <div class="foot"><button class="pill big ghost" onclick="sheetBack()">انصراف</button><button class="pill big" id="bpwGo">${had?"عوض کن":"قفل کن"}</button></div>`);
   $("#bpw1").focus();
   $("#bpwGo").onclick=async()=>{const b=$("#bpwGo");b.disabled=true;
     try{await api("/api/security/backup-password",{method:"POST",body:JSON.stringify({password:$("#bpw1").value,again:$("#bpw2").value})});
-      toast(had?"رمز پشتیبان عوض شد":"قفل پشتیبان روشن شد 🔒");SECV=null;openSettings("sec")}
+      toast(had?"رمز پشتیبان عوض شد":"قفل پشتیبان روشن شد");SECV=null;openSettings("sec")}
     catch(e){b.disabled=false;toast(e.message)}};
 }
 
@@ -1959,19 +1964,19 @@ function txBubble(f){
   if(pop)return `<div class="txprev"><div class="txtoasts">${f.compose.filter(Boolean).map(k=>`<div class="txtoast">${txLine(k)}</div>`).join("")}</div></div>`;
   return `<div class="txprev"><div class="txb"><div class="txbody">${body}</div><small class="txtime">${faNum("۱۰:۴۲")}</small></div>${kb?`<div class="txkb">${kb}</div>`:""}</div>`;
 }
-const TX_ICON={client:"👥",team:"🧑‍💻",manager:"👤",security:"🔐",setup:"🔗",popup:"💬"};
+
 async function textsSheet(){
   if(!TXT){try{TXT=await api("/api/texts")}catch(e){return toast(e.message)}}
   TXT_DRAFT={};
   const q=txNorm(TXT_Q), match=f=>!q||txNorm(f.title+" "+f.when+" "+f.who+" "+f.parts.map(p=>p.label+" "+(p.custom||p.text)).join(" ")).includes(q);
   const nCustom=txAll().filter(p=>p.custom).length;
   const secs=TXT.groups.map(g=>{const fs=TXT.families.filter(f=>f.group===g.id&&match(f));if(!fs.length)return "";
-    return `<div class="sec"><h3>${TX_ICON[g.id]||""} ${esc(g.title)} <span class="hint">${faNum(fs.length)}</span></h3><div class="hint" style="margin:-4px 0 8px">${esc(g.note)}</div><div class="box">
+    return `<div class="sec"><h3>${esc(g.title)} <span class="hint">${faNum(fs.length)}</span></h3><div class="hint" style="margin:-4px 0 8px">${esc(g.note)}</div><div class="box">
       ${fs.map(f=>{const c=f.parts.filter(p=>p.custom).length;return `<button class="opt txrow" data-f="${esc(f.id)}"><div class="l"><b>${esc(f.title)}${c?` <em class="txmine">متن شما</em>`:""}</b><span>${esc(f.when)} · <i>${esc(f.who)}</i></span></div><span class="chev">‹</span></button>`}).join("")}
     </div></div>`}).join("");
   openSheet(`<h2>متن پیام‌ها</h2><div class="sub">هر چیزی که ربات در تلگرام می‌گه، این‌جاست. روی هر پیام بزنین: همان‌طور که در تلگرام دیده می‌شه نشانتان می‌ده و می‌تونین به زبان خودتون بنویسین.${nCustom?` <b>${faNum(nCustom)} متن رو عوض کرده‌اید.</b>`:""}</div>
     <input class="txt" id="txQ" placeholder="جستجو، مثلاً «تأیید» یا «ادیتور»" value="${esc(TXT_Q)}" style="width:100%;margin-bottom:6px">
-    <div id="txList">${secs||`<div class="hint" style="padding:30px 0;text-align:center">چیزی پیدا نشد.</div>`}</div>
+    <div id="txList">${secs||`<div class="hint" style="padding:30px 0;text-align:center">چیزی پیدا نشد</div>`}</div>
     <div class="foot"><button class="pill big ghost" onclick="sheetBack()">بستن</button></div>`);
   const qi=$("#txQ");qi.oninput=()=>{TXT_Q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{const pos=qi.selectionStart;textsSheet().then(()=>{const n=$("#txQ");if(n){n.focus();n.setSelectionRange(pos,pos)}})},250)};
   $("#txList").onclick=e=>{const r=e.target.closest(".txrow");if(r)textEdit(r.dataset.f)};
@@ -1989,11 +1994,11 @@ function textEdit(fid){
       ${inBubble.has(p.key)&&!pop?"":`<div class="txmini" data-k="${esc(p.key)}"></div>`}
     </div>`};
   openSheet(`<h2>${esc(f.title)}</h2>
-    <div class="txmeta"><span>🕐 ${esc(f.when)}</span><span>👁 ${esc(f.who)}</span></div>
+    <div class="txmeta"><span>${ic("clock",13)} ${esc(f.when)}</span><span>${ic("eye",13)} ${esc(f.who)}</span></div>
     ${f.compose&&!pop?`<div class="txlab">در تلگرام این‌طور دیده می‌شه <span class="hint">(با نمونه‌ها)</span></div><div id="txPrev">${txBubble(f)}</div>`:""}
     <div class="txparts">${f.parts.map(card).join("")}</div>
     <div class="hint" style="margin:10px 2px 0;line-height:1.9">چیزهای داخل {…} موقع ارسال با مقدار واقعی پر می‌شن (مثلاً اسم پروژه). اگه جای خالی‌ای خالی باشه، اون خط خودش حذف می‌شه. متن رو خالی بذارین یعنی همون متن اصلی.</div>
-    ${TXT.can_test&&!pop?`<button class="link" id="txTest" style="margin-top:12px">🧪 یک نمونه به تلگرام خودم بفرست</button>`:""}
+    ${TXT.can_test&&!pop?`<button class="link" id="txTest" style="margin-top:12px">یک نمونه به تلگرام خودم بفرست</button>`:""}
     <div class="err" id="err"></div>
     <div class="foot"><button class="pill big" id="txSave" disabled>ذخیره</button><button class="pill big ghost" onclick="sheetBack()">برگشت</button></div>`);
   const sh=$("#sheet");
@@ -2028,7 +2033,7 @@ function textEdit(fid){
 
 /* ============ one brain, three bodies: phone، tablet، desktop ============ */
 /* sheets: bottom sheet on phones, side panel on tablets, docked second pane on desktops */
-/* a sheet opened from inside another sheet remembers it: «‹ its title» on top (and the phone's Back) returns there */
+/* a sheet opened from inside another sheet remembers it: «› its title» on top (and the phone's Back) returns there */
 const SH={stack:[],cur:null,pend:null,back:false};
 function sheetBack(){const p=SH.stack.pop();if(!p)return closeSheet();SH.back=true;window[p.n](...p.a)}
 /* who opened the sheet: every sheet-making function is wrapped once, so openSheet knows how to rebuild it later.
@@ -2100,7 +2105,7 @@ function setOffline(on){
   if(on===OFFLINE)return;OFFLINE=on;
   let b=$("#offline");
   if(on&&!b){b=document.createElement("div");b.id="offline";b.className="offline";
-    b.innerHTML=`<span class="dot"></span><span><b>اتصال به کامپیوتر دفتر قطعه.</b> <span class="hint2">شاید خاموشه یا گوشی روی Wi-Fi دیگریه. خودم دوباره وصل می‌شوم…</span></span>`;
+    b.innerHTML=`<span class="dot"></span><span><b>اتصال به کامپیوتر دفتر قطعه</b> <span class="hint2">شاید خاموشه یا گوشی روی Wi-Fi دیگریه. خودم دوباره وصل می‌شوم…</span></span>`;
     document.body.appendChild(b)}
   if(b) requestAnimationFrame(()=>b.classList.toggle("on",on));
   if(on) pollBack();
@@ -2192,7 +2197,7 @@ async function pairSheet(){
     <div class="qr" id="qrBox"></div>
     <div class="pinrow">یا در گوشی <b dir="ltr" id="qrUrl"></b> رو باز کنین و این کد رو بنویسین:<div class="pin" dir="ltr">${faNum(r.pin.slice(0,3))} ${faNum(r.pin.slice(3))}</div></div>
     ${r.links.length>1?`<div class="field" style="margin-top:6px"><label>شبکه</label><div class="seg" id="qrNet">${r.links.map((l,i)=>`<button class="${i?"":"on"}" data-i="${i}">${esc(l.ip)}</button>`).join("")}</div>
-      <div class="hint" style="margin-top:6px">اگه اسکن کار نکرد، شبکه دیگه رو امتحان کنین.</div></div>`:""}
+      <div class="hint" style="margin-top:6px">اگه اسکن کار نکرد، شبکه دیگه رو امتحان کنین</div></div>`:""}
     <div class="waitline"><i></i>منتظر گوشی… (کد ۱۰ دقیقه معتبره)</div>
     ${r.server?"":`<div class="hint" style="text-align:center;margin-top:10px">اولین بار ممکنه ویندوز بپرسد «اجازه دسترسی شبکه»؛ <b>Allow</b> رو بزنین (شبکه Private).</div>`}
     <div class="foot"><button class="pill big ghost" onclick="openSettings()">بستن</button></div>`);
@@ -2208,7 +2213,7 @@ async function pairSheet(){
 function movedScreen(){
   const u=SETTINGS.moved_to;launchOut();
   document.body.innerHTML=`<div style="min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;text-align:center;font-family:inherit">
-    <div style="max-width:420px"><div style="font-size:44px">☁️</div><h1 style="font-size:26px;margin:10px 0 6px">ریتم حالا روی سروره</h1>
+    <div style="max-width:420px"><div>${ic("cloudOff",44)}</div><h1 style="font-size:26px;margin:10px 0 6px">ریتم حالا روی سروره</h1>
     <p style="color:var(--muted);margin:0 0 20px">همیشه روشن، از هر جا. این نسخه دفتر فقط راهنماست تا دو نسخه با هم قاطی نشوند.</p>
     <a class="pill big" href="${esc(u)}" style="text-decoration:none;display:inline-flex">باز کردن ریتم</a>
     <div dir="ltr" style="margin-top:12px;color:var(--muted);font-size:13px;overflow-wrap:anywhere">${esc(u)}</div>
@@ -2375,7 +2380,7 @@ function mountPulse(animate,el){
   past.animate([{strokeDasharray:`0 ${len}`},{strokeDasharray:`${len} ${len}`}],{duration:D,easing:E,fill:"backwards"});
   fut.animate([{opacity:0},{opacity:.38}],{duration:MT("--t-enter"),delay:D*.6,fill:"backwards"});
   host.querySelectorAll(".pc").forEach(c=>{const f=(W-pad-(+c.dataset.x))/(W-2*pad);
-    c.animate([{transform:"scale(0)"},{transform:"scale(1.6)",offset:.6},{transform:"scale(1)"}],{duration:MT("--t-flow"),delay:D*f*.92,easing:"ease-out",fill:"backwards"})});
+    c.animate([{transform:"scale(0)"},{transform:"scale(1.25)",offset:.6},{transform:"scale(1)"}],{duration:MT("--t-flow"),delay:D*f*.92,easing:"ease-out",fill:"backwards"})});
   host.querySelectorAll(".pt,.pt-r,.pt-l,.tt").forEach(el=>el.animate([{opacity:0},{opacity:1}],{duration:MT("--t-move"),delay:D*.85,fill:"backwards"}));
 }
 let _pulseRS;addEventListener("resize",()=>{clearTimeout(_pulseRS);_pulseRS=setTimeout(()=>mountPulse(false),150)});
@@ -2397,14 +2402,13 @@ function islandCompact(D){
   if(D.rec) return `<i class="dot green"></i><span class="is-t">ضبط ${rel(D.rec.d)}</span>`;
   return `<i class="dot green"></i><span class="is-t">روز آرام</span>`;
 }
-const IC={rec:icon("recording",16),warn:"!",late:"⏱"};
 function islandExpanded(D){
   const row=(cls,ic,b,sm,act)=>`<button class="is-row" onclick="event.stopPropagation();islandClose();${act}"><span class="ic ${cls}">${ic}</span><span class="tx"><b>${b}</b><small>${sm}</small></span><span class="go">‹</span></button>`;
   let h=`<div class="is-x"><div class="is-h">${miniRing(D.tot?D.done/D.tot:0)}<div><b>${D.tot?(D.done===D.tot?"امروز تموم شد ✓":`${faNum(D.done)} از ${faNum(D.tot)} کار امروز`):"امروز کاری ثبت نشده"}</b><small>${D.tot&&D.done<D.tot?`${faNum(D.tot-D.done)} کار مونده`:greeting()}</small></div></div>`;
   if(D.cf.length) h+=row("red","!",esc(D.cf[0].text),`${wname(D.cf[0].d)} ${nice(D.cf[0].d)}، ${rel(D.cf[0].d)}`,`conflictSheet('${D.cf[0].date}','${D.cf[0].kind}')`);
-  if(D.od.length) h+=row("orange","⏱",`${faNum(D.od.length)} کار از روزهای قبل تیک نخورده`,"مرور و تیک گروهی",`overdueSheet()`);
+  if(D.od.length) h+=row("orange",ic("clock",16),`${faNum(D.od.length)} کار از روزهای قبل تیک نخورده`,"مرور و تیک گروهی",`overdueSheet()`);
   if(D.rec) h+=row("blue",icon("recording",16),`ضبط بعدی، ${esc(D.rec.project)}`,`${wname(D.rec.d)} ${nice(D.rec.d)}، ${rel(D.rec.d)}`,`taskSheet('${D.rec.pid}','${D.rec.month}','${D.rec.key}')`);
-  if(ROUTE.v!=="today") h+=row("","☀︎","برو به امروز","برنامه و کارهای امروز",`go('#/today')`);
+  if(ROUTE.v!=="today") h+=row("",ic("sun",18),"برو به امروز","برنامه و کارهای امروز",`go('#/today')`);
   return h+`</div>`;
 }
 function islandMorph(fn){
@@ -2468,7 +2472,7 @@ function fcapHTML(p,m,c){
   return `<div class="fc-h"><b>محتوای ${cnum(c.code)}</b><span class="tag">${esc(c.ctype)}</span><span class="hint">انتشار ${wname(c.pub.d)} ${nice(c.pub.d)}، ${rel(c.pub.d)}</span></div>
     <div class="cc-t fc-t ${c.title?"":"empty"}" id="fcT" title="برای نوشتن عنوان بزنین">${c.title?esc(c.title):"عنوان یا ایده…"}</div>
     <div class="fc-st">${c.stages.map((x,j)=>`<span class="${x.done?"d":x.late?"l":j===c.cur?"c":""}">${x.done?"✓ ":""}${x.t}${x.e&&!x.done?` <small>${nice(x.e.d)}</small>`:""}</span>`).join("<i>‹</i>")}</div>
-    ${(m.waiting||[]).filter(w=>w.code===c.code).map(w=>`<div class="fc-w ${w.late?"late":w.soon?"soon":""}"><span>${w.t==="scn"?"📝 سناریو":"🎬 ویدیو"} منتظر نظر کارفرما · <b>${w.late?"مهلتش گذشته":esc(w.txt)}</b></span>
+    ${(m.waiting||[]).filter(w=>w.code===c.code).map(w=>`<div class="fc-w ${w.late?"late":w.soon?"soon":""}"><span>${w.t==="scn"?"سناریو":"ویدیو"} منتظر نظر کارفرما · <b>${w.late?"مهلتش گذشته":esc(w.txt)}</b></span>
       <button class="pill ghost" onclick="phoneOk('${p.id}','${m.month}','${c.code}','${w.t}',this)">تأیید تلفنی</button></div>`).join("")}
     <div class="fc-s"><span>${ccStatus(c)}</span><button class="link" onclick="contentSheet('${p.id}','${m.month}','${c.code}')">تیک‌ها و جابه‌جایی…</button></div>`;
 }
@@ -2521,7 +2525,7 @@ function mountFilm(animate){
       filmCenter(n,true);setTimeout(()=>film.classList.remove("fgrab"),RM()?0:520)};
     addEventListener("pointermove",mv);addEventListener("pointerup",up)};
   if(!animate||RM())return;
-  F.host.animate([{transform:"translateX(-160px)",opacity:0},{transform:"none",opacity:1}],{duration:MT("--t-hero"),easing:ME("--m-spring")});
+  F.host.animate([{transform:"translateX(-160px)",opacity:0},{transform:"none",opacity:1}],{duration:MT("--t-hero"),easing:ME("--m-out")});
   filmFrames().forEach((f,i)=>{const d=f.querySelector(".fr-dev");if(d&&Math.abs(i-start)<6)
     d.animate([{transform:"scaleY(0)"},{transform:"scaleY(1)"}],{duration:MT("--t-hero"),delay:250+Math.abs(i-start)*70,easing:ME("--m-out"),fill:"backwards"})});
 }
@@ -2569,7 +2573,7 @@ function newProject(){
     date:()=>f.date?`${wname(f.date)} ${nice(f.date)}`:"کدام روز؟",
     lead:()=>f.lead?`${faNum(f.lead)} روز آماده‌سازی`:"بدون آماده‌سازی"};
   const tok=k=>`<button type="button" class="tok ${k==="date"&&!f.date?"need":""}" data-t="${k}">${tokTxt[k]()}</button>`;
-  openSheet(`<div class="np"><h2>پروژه تازه.</h2><div class="sub" style="margin-bottom:0">جمله رو کامل کنین؛ هر کلمه‌ی آبی قابل تغییره.</div>
+  openSheet(`<div class="np"><h2>پروژه تازه</h2><div class="sub" style="margin-bottom:0">جمله رو کامل کنین؛ هر کلمه‌ی آبی قابل تغییره</div>
     <div class="sent" id="sent">پروژه‌ی <span class="tok-m" id="tokM"></span><input class="tok-in" id="fName" placeholder="اسم پروژه" value="" autocomplete="off" aria-label="نام پروژه">،
       ماه ${tok("month")}، پکیج ${tok("pkg")} با ${tok("n")} و ${tok("recs")}؛ ${tok("mode")} ${tok("date")}، ${tok("lead")}.</div>
     <div class="tray" id="tray" style="height:0"><div class="tray-in" id="trayIn"></div></div>
@@ -2779,14 +2783,14 @@ function mcatRow(e){
   else{title=(KIND[e.kind]?KIND[e.kind].t:OTHER[e.kind]||faNum(shortT(e.title)))+(e.code?` محتوای ${cnum(e.code)}`:"");
     title=esc(title);
     if(e.who&&e.who.length) sub+=`، ${e.who.map(esc).join("، ")}`}
-  if(e.delay) sub+=`، <em class="mv">⏰ عقب اعلام شد</em>`;
+  if(e.delay) sub+=`، <em class="mv">${ic("clock",13)} عقب اعلام شد</em>`;
   return evRow(e,{title,sub,id:"mr-"+esc(e.key)});
 }
 /* folded groups, remembered while the app runs */
 const FOLDED=new Set();
 function catHTML(p,m){
   const evs=AGENDA.events.filter(e=>e.pid===p.id&&e.month===m.month&&e.key);
-  if(!evs.length) return `<div class="calm"><div class="big">☀︎</div><b>کاری ثبت نشده.</b></div>`;
+  if(!evs.length) return `<div class="calm"><div class="big">${ic("sprout",40)}</div><b>کاری ثبت نشده</b></div>`;
   const s=since();
   return MCAT.map(c=>{
     const all=evs.filter(e=>mcatOf(e)===c.id);
@@ -2912,7 +2916,7 @@ const RV_HINT=()=>PHONE()||COARSE()?"کار رو نگه دارین تا بلند
 function renderRiver(p,m){
   const host=$("#river"); if(!host) return;
   const items=AGENDA.events.filter(e=>e.pid===p.id&&e.month===m.month&&e.key&&laneOf(e)).map(e=>({e,key:e.key,lane:laneOf(e)}));
-  if(!items.length){host.innerHTML=`<div class="hint">کاری نیست.</div>`;return}
+  if(!items.length){host.innerHTML=`<div class="hint">کاری نیست</div>`;return}
   const vert=PHONE(), coarse=COARSE();
   const d0=Math.min(...items.map(x=>x.e.d))-1, d1=Math.max(...items.map(x=>x.e.d))+(vert?2:8), n=d1-d0+1;
   // W = size of one day along the time axis; P = pill size across it
@@ -3021,7 +3025,7 @@ function rvMove(ev){
   D.off=off;const target=RV.cur[D.key]+off;
   if(!off){D.ok=false;D.el.classList.remove("bad");rvApply(RV.cur);rvImpact(null);return}
   if(noFriday(D.key)&&wdi(target)===6){D.ok=false;D.el.classList.add("bad");rvApply(RV.cur);
-    rvImpact(`<b class="bad">جمعه</b><span>جلسه ضبط و تحلیل روز جمعه برگزار نمی‌شه.</span>`);return}
+    rvImpact(`<b class="bad">جمعه</b><span>جلسه ضبط و تحلیل روز جمعه برگزار نمی‌شه</span>`);return}
   D.el.classList.remove("bad");
   const seq=++D.seq;
   clearTimeout(D.t);D.t=setTimeout(async()=>{
@@ -3164,11 +3168,11 @@ function cjPeople(e){
 }
 function cjPaint(){
   const box=$("#cjBox");if(!box||!CJ)return;
-  const {c}=cjNow();if(!c){box.innerHTML=`<div class="calm">این محتوا دیگه در برنامه نیست.</div>`;return}
+  const {c}=cjNow();if(!c){box.innerHTML=`<div class="calm">این محتوا دیگه در برنامه نیست</div>`;return}
   const H=cjHero(c), st=c.stages, pv=CJ.pv&&CJ.pv.w, moving={};
   if(pv) pv.changes.forEach(x=>{moving[x.key]=parseJ(x.to)});
   const lastDone=st.reduce((a,x,j)=>x.done?j:a,-1), n=st.length;
-  let h=CJ.resend?`<div class="cj-rs"><span>تاریخ‌هایی که کارفرما در تقویم دیده عوض شد.</span><button class="pill" data-a="resend">ارسال تقویم اصلاحی</button><button class="link" data-a="noresend">نه</button></div>`:"";
+  let h=CJ.resend?`<div class="cj-rs"><span>تاریخ‌هایی که کارفرما در تقویم دیده عوض شد</span><button class="pill" data-a="resend">ارسال تقویم اصلاحی</button><button class="link" data-a="noresend">نه</button></div>`:"";
   h+=`<div class="cj-hero ${H.k}"><b>${H.b}</b><span>${H.s}</span></div>`;
   h+=`<div class="cj-tr" role="list"><span class="cj-rail"><span style="width:${lastDone<=0?0:100*lastDone/(n-1)}%"></span></span>
     ${st.map((x,j)=>{const k=x.done?"d":x.late?"l":j===c.cur?"c":"";const to=x.e&&moving[x.e.key];
@@ -3200,10 +3204,10 @@ function cjMover(e,t){
   else if(P&&P.err) pv=`<div class="cj-pv"><div class="warn bad" style="margin:0">${esc(P.err)}</div></div>`;
   else if(P&&P.w){const w=P.w, others=w.changes.filter(x=>x.key!==e.key);
     pv=`<div class="cj-pv"><b>${t} می‌ره به ${wname(P.d)} ${nice(P.d)}.</b>
-      ${others.length?`<div>${faNum(others.length)} کار دیگه هم با اون جابه‌جا می‌شه${others.length<=4?`: ${others.map(x=>esc(faNum(shortT(x.title)))).join("، ")}`:""}.</div>`:`<div>کار دیگری جابه‌جا نمی‌شه.</div>`}
-      ${w.publish_moved?`<div class="bad">⚠ ${faNum(w.publish_moved)} انتشار جابه‌جا می‌شه؛ کارفرما باید بدونه.</div>`:`<div class="ok">انتشارها دست نمی‌خورند.</div>`}
+      ${others.length?`<div>${faNum(others.length)} کار دیگه هم با اون جابه‌جا می‌شه${others.length<=4?`: ${others.map(x=>esc(faNum(shortT(x.title)))).join("، ")}`:""}.</div>`:`<div>کار دیگری جابه‌جا نمی‌شه</div>`}
+      ${w.publish_moved?`<div class="bad">${ic("warn",14)} ${faNum(w.publish_moved)} انتشار جابه‌جا می‌شه؛ کارفرما باید بدونه.</div>`:`<div class="ok">انتشارها دست نمی‌خورند</div>`}
       ${w.new_conflicts.map(x=>`<div class="bad">تداخل تازه در ${nice(parseJ(x.date))}: ${esc(x.text)}</div>`).join("")}
-      ${w.solved_conflicts.map(x=>`<div class="ok">تداخل ${nice(parseJ(x.date))} حل می‌شه.</div>`).join("")}
+      ${w.solved_conflicts.map(x=>`<div class="ok">تداخل ${nice(parseJ(x.date))} حل می‌شه</div>`).join("")}
       ${(w.warnings||[]).map(x=>`<div class="wt">${esc(faNum(x))}</div>`).join("")}
       <div class="cj-go"><button class="pill" data-a="go">${w.changes.length>1?`جابه‌جا کن (${faNum(w.changes.length)} کار)`:"جابه‌جا کن"}</button><button class="link" data-a="cancel">نه</button></div></div>`}
   return `<div class="cj-mv"><div class="cj-ch">${chips}<button class="cj-c" data-a="cal"><small>تقویم</small>روز دیگه…</button></div>
@@ -3487,7 +3491,7 @@ function cmdRender(q){
     }
   }
   const head={recent:"اخیر",soon:"امروز و فردا",...SR_SEC};
-  let h=CMD.fixed?`<div class="sr-fix">صفحه‌کلید انگلیسی بود؛ نتایج برای <b>«${esc(CMD.fixed)}»</b></div>`:"";
+  let h=CMD.fixed?`<div class="sr-fix">صفحه‌کلید انگلیسی بود؛ نتایج برای <b>«${bdi(CMD.fixed)}»</b></div>`:"";
   groups.forEach(g=>{
     const showHead=!(g.sec==="top");
     h+=`${showHead?`<div class="sr-h">${head[g.sec]}</div>`:""}<div class="sr-grp">`;
@@ -3497,7 +3501,7 @@ function cmdRender(q){
     if(g.more>0) h+=`<button class="sr-more" data-more="${g.sec}">${faNum(g.more)} مورد دیگه</button>`;
     h+=`</div>`;
   });
-  if(!flat.length) h=`<div class="sr-empty"><b>برای «${esc(q.trim())}» چیزی نیست.</b>در پروژه‌ها، محتواها و عنوان‌ها، کارها، یادداشت‌ها، تیم و تنظیمات گشتم.<br>مثلاً ${srExamples()}.</div>`;
+  if(!flat.length) h=`<div class="sr-empty"><b>برای «${bdi(q.trim())}» چیزی نیست</b>در پروژه‌ها، محتواها و عنوان‌ها، کارها، یادداشت‌ها، تیم و تنظیمات گشتم.<br>مثلاً ${srExamples()}</div>`;
   CMD.res=res;CMD.flat=flat;CMD.sel=0;
   const L=$("#cmdL");L.innerHTML=h;L.scrollTop=0;
   L.querySelectorAll(".sr-it").forEach(b=>{b.onmousemove=()=>{if(CMD.sel!==+b.dataset.i||!CMD.kb){CMD.kb=true;CMD.sel=+b.dataset.i;cmdMark()}};b.onclick=()=>cmdRun(+b.dataset.i)});
@@ -3558,11 +3562,11 @@ async function renderMine(){
   const[ty,tm,td]=d2j(TODAY);$("#today").textContent=`${WEEK[wdi(TODAY)]} ${faNum(td)} ${MONTHS[tm-1]} ${faNum(ty)}`;
   const boss=(SETTINGS.team||[]).find(t=>t.boss);
   if(!boss){$("#headline").textContent="کارهای من";$("#subline").textContent="";document.title="کارهای من · ریتم";
-    $("#content").innerHTML=`<div class="calm" style="margin-top:60px"><div class="big">👔</div><b>مدیر کل انتخاب نشده</b><span>از تنظیمات، تیم، یکی از اعضا رو مدیر کل کنین تا کارهاش اینجا بیاد.</span><div style="margin-top:14px"><button class="pill" onclick="openSettings('team')">انتخاب مدیر کل</button></div></div>`;return}
+    $("#content").innerHTML=`<div class="calm" style="margin-top:60px"><div class="big">${ic("user",40)}</div><b>مدیر کل انتخاب نشده</b><span>از تنظیمات، تیم، یکی از اعضا رو مدیر کل کنین تا کارهاش اینجا بیاد.</span><div style="margin-top:14px"><button class="pill" onclick="openSettings('team')">انتخاب مدیر کل</button></div></div>`;return}
   if(!MINE||MINE._id!==boss.id)$("#content").innerHTML=`<div class="skel" aria-hidden="true"><i></i><i></i></div>`;
   let pe;
   try{pe=(await api(`/api/team/${boss.id}/me`)).events||[]}catch(e){if(ROUTE.v!=="mine")return;
-    $("#headline").textContent="کارهای من";$("#subline").textContent="";$("#content").innerHTML=`<div class="calm" style="margin-top:60px"><div class="big">⚠️</div><b>کارها نیومد</b><span>${esc(e.message)}</span></div>`;return}
+    $("#headline").textContent="کارهای من";$("#subline").textContent="";$("#content").innerHTML=`<div class="calm" style="margin-top:60px"><div class="big">${ic("warn",40)}</div><b>کارها نیومد</b><span>${esc(e.message)}</span></div>`;return}
   if(ROUTE.v!=="mine")return;
   MINE={_id:boss.id};
   const seen=new Set(),rows=[];
@@ -3575,7 +3579,7 @@ async function renderMine(){
   document.title="کارهای من · ریتم";
   $("#content").innerHTML=open.length||done.length
     ?grp("عقب‌افتاده",late,"red")+grp("امروز",tdy)+grp("بعداً",later)+(done.length?`<details class="donebox"><summary>انجام‌شده (${faNum(done.length)})</summary><div class="tasks">${done.map(row).join("")}</div></details>`:"")
-    :`<div class="calm" style="margin-top:60px"><div class="big">🌱</div><b>کاری با شما نیست</b><span>همه‌چیز دست تیمه.</span></div>`;
+    :`<div class="calm" style="margin-top:60px"><div class="big">${ic("sprout",40)}</div><b>کاری با شما نیست</b><span>همه‌چیز دست تیمه</span></div>`;
 }
 function bossOpt(){
   const T=SETTINGS.team||[],ins=T.filter(t=>t.opened_at),cur=T.find(t=>t.boss);
@@ -3604,7 +3608,7 @@ function teamEdit(id,preRole){
   openSheet(`<h2>${id?"ویرایش عضو تیم":"عضو تازه"}</h2><div class="sub">نقش‌ها همون «مسئول»های برنامه‌اند؛ هر کاری که مسئولش یکی از این نقش‌ها باشه برای او فرستاده می‌شه.</div>
     <div class="field"><input class="txt huge" id="tmName" value="${esc(m.name)}" placeholder="نام، مثلاً علی رضایی" autofocus></div>
     <div class="field"><label>نقش‌ها</label><div class="rchips" id="tmRoles">${META.roles.map(r=>{const h=holder(r);return `<button type="button" class="rchip ${roles.has(r)?"on":""}" data-r="${esc(r)}" title="${h.length?esc("الان: "+h.join("، ")):""}">${esc(r)}${L.get(r)?`<small>${faNum(L.get(r))}</small>`:""}${h.length?`<em>${esc(h.join("، "))}</em>`:""}</button>`}).join("")}</div>
-      <div class="hint" style="margin-top:8px">عدد کنار هر نقش: کارهای دو هفته آینده.</div></div>
+      <div class="hint" style="margin-top:8px">عدد کنار هر نقش: کارهای دو هفته آینده</div></div>
     <div class="field"><label for="tmTitle">عنوان در گفتگو</label><input class="txt" id="tmTitle" maxlength="30" value="${esc(m.chat_title||"")}" placeholder="مثلاً پشتیبان">
       <div class="hint" style="margin-top:6px" id="tmTitleEx"></div>
       ${m.photo?`<label class="ctPh"><input type="checkbox" id="tmPhotoOff"> برداشتن عکس پروفایلش</label>`:""}</div>
@@ -3652,9 +3656,9 @@ async function teamDel(id){
 
 /* ============ team: everyone's own page, the manager sees all ============ */
 let TEAMOV=null;
-/* links in notes: short and tappable («🔗 instagram.com/…»), never a long line that breaks the card */
+/* links in notes: short and tappable (a small link icon + domain), never a long line that breaks the card */
 const shortUrl=u=>{const m=u.match(/^https?:\/\/(?:www\.)?([^\/?#]+)(.*)$/);return m?m[1]+(m[2]&&m[2]!=="/"?"/…":""):u};
-const linkifyT=s=>esc(s).replace(/(https?:\/\/[^\s<]+)/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer" dir="ltr">🔗 ${shortUrl(u)}</a>`);
+const linkifyT=s=>esc(s).replace(/(https?:\/\/[^\s<]+)/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer" dir="ltr">${ic("link",13)} ${shortUrl(u)}</a>`);
 const hhmmT=iso=>iso?faNum(String(iso).slice(11,16)):"";
 /* «امروز، ساعت ۱۰:۳۰» · «دیروز، ساعت …» · «شنبه ۲۷ آذر، ساعت …» — day and hour, everywhere a time is shown */
 const dayAt=iso=>{if(!iso)return"";const d=new Date(iso);if(isNaN(d))return"";const t=new Date(),y=new Date(t-864e5),h=hhmmT(iso);
@@ -3694,7 +3698,7 @@ function paintTeam(){
     $("#content").innerHTML=`<div class="launch">
       <ol class="lsteps"><li><b>هر نفر رو با نقشش اضافه کنین</b><span>نقش‌ها همون «مسئول»های برنامه‌اند؛ کارها خودشان به صاحبشان می‌رسند.</span></li>
         <li><b>لینک شخصی رو روی گوشی‌اش باز کنین</b><span>با QR، یک بار. از اون به بعد فقط کارهای خودش رو می‌بینه.</span></li>
-        <li><b>آخر روز اول، اولین گزارش‌ها این‌جاست</b><span>تیک‌ها، عقب‌افتادن‌ها و یک جمله از هر نفر.</span></li></ol>
+        <li><b>آخر روز اول، اولین گزارش‌ها این‌جاست</b><span>تیک‌ها، عقب‌افتادن‌ها و یک جمله از هر نفر</span></li></ol>
       ${gapHTML("این نقش‌ها کار دارند و هنوز صاحب ندارند")}
       <div style="display:flex;justify-content:center;padding-top:22px"><button class="pill big" onclick="teamEdit()">＋ افزودن اولین عضو</button></div></div>`;return}
   const T=TEAMOV.totals,tot=T.total,dn=T.done,dl=T.delays,late=T.late,rep=M.filter(m=>m.reported_today).length;
@@ -3704,7 +3708,7 @@ function paintTeam(){
     (TEAMOV.changes||[]).length?`${faNum(TEAMOV.changes.length)} تغییر امروز در برنامه دیگران.`:""].filter(Boolean).join(" ");
   $("#content").innerHTML=`${gapHTML("بدون صاحب")}${chgHTML()}<div class="tlist">${M.map((m,i)=>teamCard(m,i)).join("")}</div>
     <div class="calm" style="padding:28px">${SETTINGS.notify.bot.enabled?`<div class="hint" style="margin-bottom:12px">گزارش آخر روز هر نفر به ${SETTINGS.notify.bot.provider==="bale"?"بله":"تلگرام"} شما هم می‌رسه.</div>`:
-      `<div class="hint" style="margin-bottom:12px">تلگرام خودتون هنوز وصل نیست. با «اتصال به تلگرام من» در تنظیمات، گزارش‌های تیم، خلاصه هر صبح با دکمه ✅ برای کارهای خودتون و پشتیبان شبانه به تلگرامتان می‌رسه. <button class="link" onclick="openSettings()">تنظیمات</button></div>`}
+      `<div class="hint" style="margin-bottom:12px">تلگرام خودتون هنوز وصل نیست. با «اتصال به تلگرام من» در تنظیمات، گزارش‌های تیم، خلاصه هر صبح با دکمه تیک برای کارهای خودتون و پشتیبان شبانه به تلگرامتان می‌رسه. <button class="link" onclick="openSettings()">تنظیمات</button></div>`}
       <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap"><button class="pill ghost" onclick="teamEdit()">＋ عضو تازه</button><button class="pill ghost" onclick="allLinks()">لینک‌های همه</button></div></div>`;
 }
 /* «تغییرات امروز»: what پشتیبان / مدیرپروژه changed in others' plans — here, quietly, instead of a message each time */
@@ -3730,10 +3734,10 @@ function teamCard(m,i){
   const stat=[t.total?`<span class="${t.done===t.total?"green":""}">امروز ${faNum(t.done)} از ${faNum(t.total)}</span>`:`<span>امروز کاری نداره</span>`,
     m.late?`<span class="red">${faNum(m.late)} عقب‌مانده</span>`:"",
     m.delays.filter(x=>x.by===m.name).length?`<span class="orange">${faNum(m.delays.filter(x=>x.by===m.name).length)} خبر عقب‌افتادن</span>`:"",
-    m.unread?`<span class="new">💬 ${faNum(m.unread)} تازه در روند</span>`:"",
+    m.unread?`<span class="new">${faNum(m.unread)} تازه در روند</span>`:"",
     m.reported_today?`<span class="green">گزارش ساعت ${hhmmT(r.created||r.at)}${r.edited_at?"، ویرایش شد":""}</span>`:new Date().getHours()>=18?`<span>گزارش امروز نیامده</span>`:""].join("");
   const repH=r?`<div class="tquote"><small>${m.reported_today?"گزارش امروز":"آخرین گزارش"}، فرستاده شد ${esc(dayAt(r.created||r.at))}${r.edited_at?` · <b class="rp-ed">ویرایش شد ${esc(dayAt(r.edited_at))}</b>`:""}</small>
-      ${r.text?`«${linkifyT(r.text)}»`:""}<div class="ln">✅ ${faNum(r.done.length)} انجام، ⏰ ${faNum(r.late.length)} عقب، ○ ${faNum(r.open.length)} مونده</div></div>`:"";
+      ${r.text?`«${linkifyT(r.text)}»`:""}<div class="ln">${faNum(r.done.length)} انجام، ${faNum(r.late.length)} عقب، ${faNum(r.open.length)} مونده</div></div>`:"";
   const mine=x=>x.by===m.name;
   const dls=m.delays.filter(mine).map(d=>`<div class="tnote late"><small>${esc(faNum(d.label))}، ${esc(d.project)}${d.days?`، ${faNum(d.days)} روز`:""}</small>${linkifyT(d.reason||"")}</div>`).join("");
   const nts=m.notes.filter(n=>n.kind!=="late"&&mine(n)).slice(0,3).map(n=>`<div class="tnote go ${esc(n.kind)}${n.new?" new":""}" onclick="if(!event.target.closest('a'))taskSheet('${n.pid}','${n.month}','${esc(n.key)}')"><small>${n.new?"<b style=\"color:var(--accent)\">تازه · </b>":""}${esc(faNum(n.label))}، ${esc(n.project)}، ${whenT(n.at)}</small>${linkifyT(n.text)}</div>`).join("");
@@ -3745,7 +3749,7 @@ function teamCard(m,i){
           <button class="danger" onclick="teamDel('${m.id}')">حذف از تیم</button></span></span></div>
     <div class="tstat">${stat}</div>
     ${repH}${dls||nts?`<div class="tnotes">${dls}${nts}</div>`:""}
-    ${m.tg?"":`<div class="tnotg"><span>تلگرامش وصل نیست؛ کارهای صبح و دکمه ✅ به او نمی‌رسه.</span><button class="pill" onclick="teamInvite('${m.id}')">وصل کردن</button></div>`}
+    ${m.tg?"":`<div class="tnotg"><span>تلگرامش وصل نیست؛ کارهای صبح و دکمه تیک به او نمی‌رسه.</span><button class="pill" onclick="teamInvite('${m.id}')">وصل کردن</button></div>`}
     <div class="tact"><button class="pill ghost" onclick="memberView('${m.id}')">صفحه‌اش رو ببین</button>
       ${isBoss?`<span style="font-size:13px;color:var(--muted)">مدیر کل — بدون لینک شخصی</span>`:`<button class="pill ${m.has_link?"ghost":""}" onclick="memberLink('${m.id}')">${m.has_link?"لینک شخصی":"ساخت لینک شخصی"}</button>`}</div>
   </article>`;
@@ -3799,7 +3803,7 @@ function taskVoice(e){
         <button class="link" onclick="delaySeen('${e.pid}','${e.month}','${e.key}')">دیدم؛ تاریخ بمونه</button></div></div>`}
   h+=thrHTML(e);
   if(e.done&&e.done_by) h+=`<div class="hint" style="margin-top:10px">تیک: ${esc(e.done_by)}${e.done_at?`، ${faWhen(e.done_at)}`:""}</div>`;
-  if(e.made_by||e.made_at) h+=`<div class="hint" style="margin-top:6px">✎ ساخته‌شده توسط <b>${esc(e.made_by||"مدیر")}</b>${e.made_at?`، ${esc(dayAt(e.made_at))}`:""}</div>`;
+  if(e.made_by||e.made_at) h+=`<div class="hint" style="margin-top:6px">ساخته‌شده توسط <b>${esc(e.made_by||"مدیر")}</b>${e.made_at?`، ${esc(dayAt(e.made_at))}`:""}</div>`;
   return h;
 }
 
@@ -3808,7 +3812,7 @@ function resultSheet(p,m,tgSending){
   const s=m.summary;
   openSheet(`<div class="done">
     <div class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-    <h2>ماه ${faNum(m.month)} آماده‌ست.</h2>
+    <h2>ماه ${faNum(m.month)} آماده‌ست</h2>
     <div class="pulse res-pulse" id="resPulse" data-pid="${p.id}" data-m="${m.month}"></div>
     <div class="sub" style="margin-bottom:0">${esc(s.name)}، برنامه کامل ماه ساخته شد.${tgSending&&p.telegram?`<br>تقویم محتوایی در حال ارسال به «${esc(p.telegram.chat_title||"گروه")}» هست.`:""}</div>
     <div class="tiles">
@@ -3903,7 +3907,7 @@ function evRow(e,o={}){
   return `<div class="ev ${e.done?"done":""} ${key?"":"minor"}" data-k="${esc(e.pid+"|"+e.month+"|"+e.key)}"${o.id?` id="${o.id}"`:""} onclick="taskSheet(${a})">
     <button class="chk ${e.done?"on":""}" title="${e.done?"انجام شده":"انجام شد"}" onclick="event.stopPropagation();toggleDone(this,${a})">${CHECK}</button>
     <span class="kic">${key?icon(e.kind,15):"<i></i>"}</span>
-    <div class="t"><b><u class="st">${title}</u>${e.unread?`<i class="nb" title="در روند این کار نوشته‌اند">💬 ${faNum(e.unread)}</i>`:""}</b><span>${sub}${e.shifted?`، <em class="mv">جابه‌جا شده</em>`:""}</span></div>
+    <div class="t"><b><u class="st">${title}</u>${e.unread?`<i class="nb" title="در روند این کار نوشته‌اند">${faNum(e.unread)}</i>`:""}</b><span>${sub}${e.shifted?`، <em class="mv">جابه‌جا شده</em>`:""}</span></div>
     ${o.noAction?"":evAction(e)}
     ${e.done?"":`<span class="qa"><button class="qbtn" onclick="event.stopPropagation();quickTomorrow(${a},this)">فردا</button><button class="qbtn" onclick="event.stopPropagation();taskSheet(${a})">جابه‌جا…</button></span>`}
   </div>`;
@@ -3955,10 +3959,10 @@ function bindSwipe(root){
   CTX.attach(document,".ev",{swipe:false,
     title:el=>{const k=keyOf(el),e=k&&findEv(k[0],k[1],k[2]);return e?shortT(e.title):"";},
     items:el=>{const k=keyOf(el),e=k&&findEv(k[0],k[1],k[2]);if(!e)return[];
-      const tick=e.done?{id:"undo",ic:"\u21A9",t:"برگرداندن"}:{id:"done",ic:"\u2713",t:"انجام شد"};
-      if(k[0]===IN_PID) return [tick,{id:"move",ic:"\uD83D\uDD00",t:"جابه‌جا…"}];
-      const out=[tick,{id:"tom",ic:"\uD83D\uDCC5",t:"فردا"},{id:"move",ic:"\uD83D\uDD00",t:"جابه‌جا…"}];
-      if((e.kind==="publish"||e.kind==="trial")&&e.code)out.push({id:"journey",ic:"\u25C8",t:"مسیر محتوا"});
+      const tick=e.done?{id:"undo",ic:ic("undo",18,true),t:"برگرداندن"}:{id:"done",ic:ic("check",18),t:"انجام شد"};
+      if(k[0]===IN_PID) return [tick,{id:"move",ic:ic("clock",18),t:"جابه‌جا…"}];
+      const out=[tick,{id:"tom",ic:ic("calendar",18),t:"فردا"},{id:"move",ic:ic("clock",18),t:"جابه‌جا…"}];
+      if((e.kind==="publish"||e.kind==="trial")&&e.code)out.push({id:"journey",ic:ic("fileText",18),t:"مسیر محتوا"});
       return out;},
     onPick:(el,id)=>{const k=keyOf(el);if(!k)return;
       if(id==="done")toggleDone(null,k[0],k[1],k[2],true);
@@ -4050,7 +4054,7 @@ function askSheet(title,text,ok,danger){
   });
 }
 function shortcutsSheet(){use("keys");
-  openSheet(`<h2>میان‌برها</h2><div class="sub">برای کار سریع‌تر با صفحه‌کلید.</div>
+  openSheet(`<h2>میان‌برها</h2><div class="sub">برای کار سریع‌تر با صفحه‌کلید</div>
     <table class="kv">${[["Ctrl K","جستجو: پروژه، محتوا، نفر، روز، کار یا تنظیم"],["T","امروز"],["→ ←","روز قبل و بعد"],["N","پروژه جدید"],["/","جستجو"],["Esc","بستن"],["?","همین راهنما"]]
       .map(([k,t])=>`<tr><td><kbd>${k}</kbd></td><td>${t}</td></tr>`).join("")}</table>`);
 }
@@ -4071,9 +4075,9 @@ function crewPicker(id,init){
   host.innerHTML=`<div class="crewp"><div class="crewp-h"><b>نیروهای این ماه</b><span>${multi.length?"کارهای هر نقش فقط برای افراد انتخاب‌شده می‌ره":"هر نقش یک نفر داره؛ چیزی برای انتخاب نیست"}</span></div>
     ${multi.map(({r,people})=>`<div class="crow"><span class="cr">${esc(r)}</span><div class="rchips">${people.map(p=>`<button type="button" class="rchip ${sel[r].has(p.id)?"on":""}" data-r="${esc(r)}" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join("")}</div></div>`).join("")}
     ${single.length?`<div class="crew1">${single.map(({r,people})=>`<span><small>${esc(r)}</small>${esc(people[0].name)}</span>`).join("")}</div>`:""}
-    ${miss.length?`<div class="crewmiss"><b>⚠️ کار این نقش‌ها به هیچ‌کس نمی‌رسه:</b> ${miss.map(esc).join("، ")}<span>تلگرام یادآوری‌شان رو برای کسی نمی‌فرستد. <button type="button" class="link" onclick="mineAdd(${esc(JSON.stringify(miss))},this)">این‌ها با خودم</button> ${miss.map(r=>`<button type="button" class="link" onclick="closeSheet();teamEdit(null,'${esc(r)}')">＋ ${esc(r)}</button>`).join(" ")}</span></div>`:""}</div>`;
+    ${miss.length?`<div class="crewmiss"><b>کار این نقش‌ها به هیچ‌کس نمی‌رسه:</b> ${miss.map(esc).join("، ")}<span>تلگرام یادآوری‌شان رو برای کسی نمی‌فرستد. <button type="button" class="link" onclick="mineAdd(${esc(JSON.stringify(miss))},this)">این‌ها با خودم</button> ${miss.map(r=>`<button type="button" class="link" onclick="closeSheet();teamEdit(null,'${esc(r)}')">＋ ${esc(r)}</button>`).join(" ")}</span></div>`:""}</div>`;
   host.querySelectorAll(".rchip").forEach(b=>b.onclick=()=>{const st=sel[b.dataset.r],id=b.dataset.id;
-    if(st.has(id)){if(st.size===1){toast(`برای «${b.dataset.r}» حداقل یک نفر لازمه`);haptic([8,40,8]);return}st.delete(id)}else st.add(id);
+    if(st.has(id)){if(st.size===1){toast(`برای «${bdi(b.dataset.r)}» حداقل یک نفر لازمه`);haptic([8,40,8]);return}st.delete(id)}else st.add(id);
     b.classList.toggle("on",st.has(id));haptic(4)});
   return {get:()=>Object.fromEntries(Object.entries(sel).map(([r,st])=>[r,[...st]]))};
 }
@@ -4089,7 +4093,7 @@ function crewSheet(pid,month){
 }
 /* recording task: the crew's on-set page */
 /* the edit's video (posted in the project's Telegram group): play it, see what the client said */
-function videoMgrSlot(pid,month,key){return /^(edit|send|pub)\.\d+$/.test(key)?`<div class="vmgr" id="vidMgr" data-pid="${esc(pid)}" data-month="${esc(month)}" data-key="${esc(key)}"><small>🎬 ویدیو</small><div class="none">…</div></div>`:""}
+function videoMgrSlot(pid,month,key){return /^(edit|send|pub)\.\d+$/.test(key)?`<div class="vmgr" id="vidMgr" data-pid="${esc(pid)}" data-month="${esc(month)}" data-key="${esc(key)}"><small>ویدیو</small><div class="none">…</div></div>`:""}
 const vclock=t=>{t=Math.max(0,Math.floor(+t||0));return faNum(Math.floor(t/60)+":"+String(t%60).padStart(2,"0"))};
 const parseT=v=>{const m=String(v||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).trim().match(/^(?:(\d+):)?([0-5]?\d)$/);if(!m)return null;const t=(+m[1]||0)*60+(+m[2]);return t>0?t:null};
 async function videoMgrFill(){
@@ -4097,12 +4101,12 @@ async function videoMgrFill(){
   const {pid,month,key}=b.dataset, code=month+String(key.split(".")[1]).padStart(2,"0"), p=PROJECTS.find(x=>x.id===pid);
   let v=null;try{v=(await api(`/api/video/${encodeURIComponent(pid)}/${month}/${code}/info`)).video}catch(_){}
   if(!document.body.contains(b))return;
-  if(!v){b.innerHTML=`<small>🎬 ویدیو</small><div class="none">${p&&p.telegram&&p.telegram.chat_id?"هنوز نرسیده. ادیتور ویدیو رو در پی‌وی ربات (یا گروه پروژه) می‌فرستد و کد محتوا رو انتخاب می‌کنه؛ همین‌جا، در صفحه کارفرما و با یک پست مرتب در گروه می‌نشیند.":"برای این‌که ویدیوها خودشان این‌جا بنشینند، اول گروه تلگرام پروژه رو وصل کنین."}</div>`;return}
+  if(!v){b.innerHTML=`<small>ویدیو</small><div class="none">${p&&p.telegram&&p.telegram.chat_id?"هنوز نرسیده. ادیتور ویدیو رو در پی‌وی ربات (یا گروه پروژه) می‌فرستد و کد محتوا رو انتخاب می‌کنه؛ همین‌جا، در صفحه کارفرما و با یک پست مرتب در گروه می‌نشیند.":"برای این‌که ویدیوها خودشان این‌جا بنشینند، اول گروه تلگرام پروژه رو وصل کنین."}</div>`;return}
   const st={sent:"منتظر نظر کارفرما",approved:"تأیید کارفرما ✓",changes:"اصلاحیه کارفرما"}[v.state]||"";
-  b.innerHTML=`<small>🎬 ویدیو${v.v>1?" · نسخه "+faNum(v.v):""}<span class="vst ${esc(v.state)}">${st}</span><em>${esc(v.by||"")}${v.mb?" · "+faNum(v.mb)+" مگ":""}</em></small>
-    <div class="vp tg">${v.tg?`🎬 نسخه ${faNum(v.v)} در گروه تلگرامه.<br><a href="${esc(v.tg)}" target="_blank" rel="noopener" style="color:var(--accent-ink);font-weight:700">دیدن در تلگرام ↗</a>`:`نسخه ${faNum(v.v)} رسیده ✓ — در گروه تلگرام پروژه‌ست.`}</div>
-    ${(v.reqs||[]).slice().reverse().map(r=>`<div class="vrq${r.done?" done":""}">${r.t!=null?`<b>⏱ ${vclock(r.t)}</b> `:""}${r.note?`«${esc(r.note)}» `:""}<span class="hint" style="display:inline">${esc(r.by||"")}${r.done?" · نسخه "+faNum(r.v)+"، انجام شد":""}</span>${vPlay(r.voice)}</div>`).join("")}
-    ${(v.tnotes||[]).slice().reverse().map(r=>`<div class="vrq tn${r.done?" done":""}">${r.t!=null?`<b>⏱ ${vclock(r.t)}</b> `:""}«${esc(r.note)}» <span class="hint" style="display:inline">نکته تیم${r.done?" · نسخه "+faNum(r.v)+"، انجام شد":""}</span></div>`).join("")}
+  b.innerHTML=`<small>ویدیو${v.v>1?" · نسخه "+faNum(v.v):""}<span class="vst ${esc(v.state)}">${st}</span><em>${esc(v.by||"")}${v.mb?" · "+faNum(v.mb)+" مگ":""}</em></small>
+    <div class="vp tg">${v.tg?`نسخه ${faNum(v.v)} در گروه تلگرامه.<br><a href="${esc(v.tg)}" target="_blank" rel="noopener" style="color:var(--accent-ink);font-weight:700">دیدن در تلگرام ↗</a>`:`نسخه ${faNum(v.v)} رسیده ✓ — در گروه تلگرام پروژه‌ست.`}</div>
+    ${(v.reqs||[]).slice().reverse().map(r=>`<div class="vrq${r.done?" done":""}">${r.t!=null?`<b>${ic("clock",13)} ${vclock(r.t)}</b> `:""}${r.note?`«${esc(r.note)}» `:""}<span class="hint" style="display:inline">${esc(r.by||"")}${r.done?" · نسخه "+faNum(r.v)+"، انجام شد":""}</span>${vPlay(r.voice)}</div>`).join("")}
+    ${(v.tnotes||[]).slice().reverse().map(r=>`<div class="vrq tn${r.done?" done":""}">${r.t!=null?`<b>${ic("clock",13)} ${vclock(r.t)}</b> `:""}«${esc(r.note)}» <span class="hint" style="display:inline">نکته تیم${r.done?" · نسخه "+faNum(r.v)+"، انجام شد":""}</span></div>`).join("")}
     <div class="tnf"><textarea class="txt" id="tnTx" rows="2" placeholder="نکته تیم برای ادیتور… (کارفرما نمی‌بینه)"></textarea>
       <div class="tnr"><input class="txt" id="tnT" inputmode="numeric" placeholder="لحظه، مثلاً ۰:۱۲ (اختیاری)" style="max-width:180px"><span class="grow"></span><button class="pill" id="tnGo">فرستادن برای ادیتور</button></div></div>`;
   { const go=$("#tnGo");
@@ -4111,7 +4115,7 @@ async function videoMgrFill(){
       catch(e){toast(e.message);go.disabled=false}}; }
 }
 function shootCardMgr(pid,month,key){
-  return `<a class="scnc rec" href="/shoot/${encodeURIComponent(pid)}/${month}/${encodeURIComponent(key)}" data-back><span class="ic">🎬</span>
+  return `<a class="scnc rec" href="/shoot/${encodeURIComponent(pid)}/${month}/${encodeURIComponent(key)}" data-back><span class="ic">${ic("clapper",20)}</span>
     <span><b>صفحه ضبط</b><small>همون چیزی که فیلمبردار و دستیار سر ضبط می‌بینند</small></span><i>‹</i></a>`;
 }
 
@@ -4211,8 +4215,8 @@ function weekCardHTML(){
   const sent=SETTINGS.week_sent===jstr(TODAY), tg=SETTINGS.telegram&&SETTINGS.telegram.effective;
   return `<div class="wk fade"><small>هفته‌ای که گذشت، ${esc(w.range)}</small>
     <div class="big">${faNum(w.done)} از ${faNum(w.total)} کار${w.done?`، ${w.on_time===w.done?"همه سر وقت":faNum(w.on_time)+" سر وقت"}`:""}</div>
-    <div class="row">${w.publish?`<span>📤 ${faNum(w.publish)} انتشار</span>`:""}${w.recording?`<span>🎬 ${faNum(w.recording)} ضبط</span>`:""}${w.internal?`<span>📌 ${faNum(w.internal)} کار داخلی</span>`:""}${w.open?`<span>${faNum(w.open)} باز</span>`:""}</div>
-    ${w.people.length?`<div class="ppl">👏 ${w.people.slice(0,6).map(p=>esc(p.name.split(" ")[0])+" "+faNum(p.done)).join("، ")}</div>`:""}
+    <div class="row">${w.publish?`<span>${ic("upload",13)} ${faNum(w.publish)} انتشار</span>`:""}${w.recording?`<span>${ic("video",13)} ${faNum(w.recording)} ضبط</span>`:""}${w.internal?`<span>${ic("pin",13)} ${faNum(w.internal)} کار داخلی</span>`:""}${w.open?`<span>${faNum(w.open)} باز</span>`:""}</div>
+    ${w.people.length?`<div class="ppl">${w.people.slice(0,6).map(p=>esc(p.name.split(" ")[0])+" "+faNum(p.done)).join("، ")}</div>`:""}
     ${tg?`<button onclick="weekSend(this)" ${sent?"disabled":""}>${sent?"برای تیم فرستاده شد ✓":"فرستادن برای تیم در تلگرام"}</button>`:""}</div>`;
 }
 async function weekSend(b){b.disabled=true;b.textContent="در حال فرستادن…";
@@ -4229,7 +4233,7 @@ function inCardHTML(i){
   const nx=o.filter(e=>e.d>=TODAY).sort((a,b)=>a.d-b.d)[0];
   const cls=late?"red":tdy?"blue":"quiet", label=late?`${faNum(late)} کار عقب‌افتاده`:tdy?`${faNum(tdy)} کار امروز`:o.length?"روبه‌راه":"خالی";
   return `<article class="card h-${cls}" style="animation-delay:${i*40}ms" onclick="inListSheet()">
-    <div class="top"><h3>📌 ${IN_NAME}</h3><span class="status ${cls}"><i></i>${label}</span></div>
+    <div class="top"><h3>${IN_NAME}</h3><span class="status ${cls}"><i></i>${label}</span></div>
     <div class="meta">${o.length?`${faNum(o.length)} کار باز، `:""}کارهای دفتر و کارهای جانبی پروژه‌ها</div>
     ${nx?`<div class="nx"><small>بعدی</small><b>${esc(faNum(shortT(nx.title)))}</b>، ${esc(nx.owner||"")} · ${wname(nx.d)} ${nice(nx.d)} <span class="hint">(${rel(nx.d)})</span></div>`:""}
     <div class="act" onclick="event.stopPropagation()"><button class="pill" onclick="inForm()">+ کار تازه</button></div></article>`;
@@ -4241,7 +4245,7 @@ function inListSheet(){
   openSheet(`<h2>${IN_NAME}</h2><div class="sub">کارهایی که به برنامه ماه ربطی ندارند: کارهای دفتر، یا کارهای جانبی یک پروژه. هر کس کارش رو در صفحه خودش و تلگرام می‌بینه؛ پشتیبان هم همه رو.</div>
     ${open.length||done.length?grp("عقب‌افتاده",late,"red")+grp("امروز",tdy)+grp("بعداً",later)
       +(done.length?`<details class="donebox"><summary>انجام‌شده این هفته (${faNum(done.length)})</summary><div class="tasks">${done.map(e=>evRow(e)).join("")}</div></details>`:"")
-      :`<div class="calm"><div class="big">📌</div><b>هنوز کاری ثبت نشده.</b>مثلاً «تمدید هاست»، «خرید هارد»، یا «فاکتور بانک ویلا».</div>`}
+      :`<div class="calm"><div class="big">${ic("archive",40)}</div><b>هنوز کاری ثبت نشده</b>مثلاً «تمدید هاست»، «خرید هارد»، یا «فاکتور بانک ویلا».</div>`}
     <div class="foot"><button class="pill big" onclick="inForm()">+ کار تازه</button></div>`);
 }
 function inTaskSheet(key){
@@ -4285,7 +4289,7 @@ function inForm(key){
   openSheet(`<h2>${e?"ویرایش کار":"کار تازه"}</h2><div class="sub">${IN_NAME}. هر کس کارش رو در صفحه خودش و تلگرام می‌بینه و همون‌جا تیک می‌زند.</div>
     <div class="field"><input class="txt huge" id="ifT" maxlength="160" value="${esc(f.title)}" placeholder="چه کاری؟ مثلاً تمدید هاست" autofocus></div>
     <div class="field"><label>برای چه کسی؟</label><div class="rchips" id="ifWho">${people.map(([id,n])=>`<button type="button" class="rchip ${f.who.includes(id)?"on":""}" data-v="${esc(id)}">${esc(n)}</button>`).join("")}</div>
-      ${(SETTINGS.team||[]).length?"":`<div class="hint" style="margin-top:6px">هنوز عضوی در تیم نیست؛ از «تیم» اضافه کنین.</div>`}</div>
+      ${(SETTINGS.team||[]).length?"":`<div class="hint" style="margin-top:6px">هنوز عضوی در تیم نیست؛ از «تیم» اضافه کنین</div>`}</div>
     <div class="field"><label>کِی؟</label><div class="dchips" id="ifDay">${dchip(0,"امروز")}${dchip(1,"فردا")}${dchip(2,"پس‌فردا")}
       <button class="dchip ${otherOn?"on":""}" id="ifOther"><small>تقویم</small><span id="ifOtherL">${otherOn?`${wname(day)} ${nice(day)}`:"روز دیگه…"}</span></button></div><div id="ifCal" style="display:none;margin-top:10px"></div></div>
     <div class="field"><label>تکرار</label>${one("ifRep",[["","یک‌بار"],["w","هر هفته"],["m","هر ماه"]],f.rep)}</div>
@@ -4359,14 +4363,14 @@ function taskSheet(pid,month,key,preD){
 function scnCard(m){
   const c=m.scn||{},sent=(c.sent||0)+(c.approved||0)+(c.changes||0);
   const sub=c.changes?`${faNum(c.changes)} اصلاحیه از کارفرما`:sent?`${faNum(sent)} ارسال‌شده، ${faNum(c.approved||0)} تأیید کارفرما`:c.draft?`${faNum(c.draft)} پیش‌نویس`:"هنوز چیزی نوشته نشده";
-  return `<a class="scnc" href="/studio/${encodeURIComponent(m._pid||"")}/${m.month}/${encodeURIComponent(m._key||"")}" data-back><span class="ic">✎</span>
+  return `<a class="scnc" href="/studio/${encodeURIComponent(m._pid||"")}/${m.month}/${encodeURIComponent(m._key||"")}" data-back><span class="ic">${ic("pencil",20)}</span>
     <span><b>صفحه سناریو</b><small>${sub}</small></span><i>‹</i></a>`;
 }
 /* the client's page shows this: the live post (publish) or the report itself (report) */
 function attachHTML(e){
   if(!/^(pub|rep)\./.test(e.key)) return "";
   const a=e.attach||{}, rep=e.key.startsWith("rep.");
-  const cur=a.file?`📄 ${esc(a.name||"فایل")}`:a.url?`<span dir="ltr" style="overflow-wrap:anywhere">${esc(a.url)}</span>`:"";
+  const cur=a.file?`${ic("file",14)} ${esc(a.name||"فایل")}`:a.url?`<span dir="ltr" style="overflow-wrap:anywhere">${esc(a.url)}</span>`:"";
   return `<div class="sec" id="attSec"><h3>برای کارفرما</h3><div class="box">
     ${cur?`<div class="opt"><div class="l" style="min-width:0"><b>${rep?"گزارش":"لینک پست"}</b><span>${cur}</span></div><button class="link" id="attDel" style="color:var(--red)">حذف</button></div>`:""}
     <div class="opt"><div class="l" style="flex:1"><span>${rep?"فایل گزارش (PDF یا عکس) یا لینک اون؛ در صفحه کارفرما «دیدن گزارش» می‌شه.":"لینک پست منتشرشده؛ در صفحه کارفرما «دیدن پست» می‌شه."}</span>
@@ -4397,8 +4401,8 @@ function shiftDone(pid,month,r){
   openSheet(`<div class="done"><div class="check">${CHECK}</div>
     <h2>${r.changes.length?"برنامه به‌روز شد.":"به برنامه اولیه برگشت."}</h2>
     <div class="sub">${r.changes.length?impactLine(r):""}</div>
-    ${r.changes.length?`<div class="chgs" style="text-align:right">${changesList(r.changes,6)}</div>`:""}
-    ${r.offer_resend?`<div class="warn" style="text-align:right">تاریخ‌هایی که کارفرما در تقویم دیده عوض شد. تقویم اصلاحی به «${esc(p.telegram.chat_title||"گروه")}» ارسال بشه؟</div>`:""}
+    ${r.changes.length?`<div class="chgs" style="text-align:end">${changesList(r.changes,6)}</div>`:""}
+    ${r.offer_resend?`<div class="warn" style="text-align:end">تاریخ‌هایی که کارفرما در تقویم دیده عوض شد. تقویم اصلاحی به «${esc(p.telegram.chat_title||"گروه")}» ارسال بشه؟</div>`:""}
     <div class="foot" style="justify-content:center;flex-wrap:wrap">
       ${r.offer_resend?`<button class="pill big" id="resend">ارسال تقویم اصلاحی</button>`:""}
       <button class="pill big ${r.offer_resend?"ghost":""}" onclick="closeSheet()">تمام</button></div></div>`);
@@ -4503,7 +4507,7 @@ async function clientLink(pid,rotate){
 /* ============ telegram groups ============ */
 const PLANE=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>`;
 const AUTO_LABEL={day0:"ارسال خودکار در روز تقویم محتوایی",build:"ارسال خودکار بلافاصله بعد از ساخت ماه",manual:"فقط ارسال دستی"};
-const tgWhere=l=>esc(l.chat_title||l.chat_id)+(l.topic_name?` › ${esc(l.topic_name)}`:"");
+const tgWhere=l=>esc(l.chat_title||l.chat_id)+(l.topic_name?` ‹ ${esc(l.topic_name)}`:"");
 async function sendCalendar(pid,month,btn,reopen){
   const p=PROJECTS.find(x=>x.id===pid);
   if(btn)btn.disabled=true;toast("در حال ارسال به تلگرام…");
@@ -4523,7 +4527,7 @@ async function linkTelegram(pid){
   const hints={day0:"روزی که «طراحی و ارسال تقویم محتوایی» در برنامه‌ست",build:"به‌محض ساخت هر ماه",manual:"فقط با دکمه «ارسال به گروه»"};
   openSheet(`<h2>${l.chat_id?"گروه تلگرام":"وصل کردن گروه تلگرام"}</h2>
     <div class="sub">${esc(p.name)} — تقویم محتوایی هر ماه در گروه ارسال می‌شه و کارفرما با یک دکمه تأیید می‌کنه.</div>
-    ${l.chat_id?`<div class="tgcard" style="margin:0 0 18px"><div class="tgic">${PLANE}</div><div class="tx"><b>${tgWhere(l)}</b><span>${AUTO_LABEL[l.auto||"day0"]}${l.approval===true?"، با دکمه تأیید":""}${l.edit_thread?`<br>🎬 فایل‌های ادیت: ${esc(l.edit_topic||"تاپیک")}`:""}</span></div></div>`:""}
+    ${l.chat_id?`<div class="tgcard" style="margin:0 0 18px"><div class="tgic">${PLANE}</div><div class="tx"><b>${tgWhere(l)}</b><span>${AUTO_LABEL[l.auto||"day0"]}${l.approval===true?"، با دکمه تأیید":""}${l.edit_thread?`<br>فایل‌های ادیت: ${esc(l.edit_topic||"تاپیک")}`:""}</span></div></div>`:""}
     <a class="bigbtn" href="${esc(code.startgroup)}" target="_blank" rel="noopener">${PLANE}<span>${l.chat_id?"وصل کردن به گروه دیگه":"افزودن ربات به گروه"}</span></a>
     <div class="hint" style="text-align:center;margin-top:8px">تلگرام باز می‌شه؛ گروه رو انتخاب کنین. همین — پروژه خودش وصل می‌شه.</div>
     <div class="or"><span>یا اگه ربات از قبل در گروه‌ست</span></div>
@@ -4533,7 +4537,7 @@ async function linkTelegram(pid){
       <div class="hint">پیام‌هایی که ربات برای کارفرما در این گروه می‌فرستد. هر کدام رو که دست نزنید، به تاپیک اصلی می‌ره${l.topic_name?` («${esc(l.topic_name)}»)`:""}.</div>
       <div id="tpList" class="tpl"><div class="hint">…</div></div>
       <div class="hint" id="tpMiss" style="margin-top:8px">تاپیکی در فهرست نیست؟ یک پیام در اون تاپیک بنویسین؛ چند ثانیه بعد این‌جا میاد.</div></div>`:""}
-    ${l.chat_id?`<div class="edsec"><h3>🎬 تاپیک فایل‌های ادیت</h3>
+    ${l.chat_id?`<div class="edsec"><h3>تاپیک فایل‌های ادیت</h3>
       <div class="hint">ادیتور فایل نهایی (ویدیو یا MP4) رو در این تاپیک می‌فرستد؛ ربات بعد از هر فایل می‌پرسد کد کدام محتواست، با دکمه «این اصلاً محتوا نیست».</div>
       <div id="eList" class="tlist"><div class="hint">…</div></div>
       <div class="cmdrow" style="margin-top:10px"><span>یا داخل همون تاپیک بنویسین</span><code dir="ltr" id="eCmd">/edits</code><button class="link" id="eCp">کپی</button></div>
@@ -4589,7 +4593,7 @@ async function linkTelegram(pid){
   if($("#eCp"))$("#eCp").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($("#eCmd").textContent).catch(()=>{});toast("کپی شد")};
   api("/api/telegram/topics").then(r=>{if(!r.ok||!$("#tList"))return;
     $("#tList").innerHTML=r.topics.length?r.topics.map(t=>`<button class="topt" data-c="${esc(t.chat_id)}" data-t="${esc(t.thread_id||"")}" data-ct="${esc(t.chat_title)}" data-tn="${esc(t.topic_name)}">
-      <b>${esc(t.chat_title)}</b><span>${t.topic_name?"› "+esc(t.topic_name):"گروه بدون تاپیک"}</span></button>`).join(""):`<div class="hint">ربات هنوز گروهی ندیده‌ست.</div>`;
+      <b>${esc(t.chat_title)}</b><span>${t.topic_name?"‹ "+esc(t.topic_name):"گروه بدون تاپیک"}</span></button>`).join(""):`<div class="hint">ربات هنوز گروهی ندیده‌ست</div>`;
     document.querySelectorAll("#tList .topt").forEach(b=>b.onclick=()=>{f.chat_id=b.dataset.c;f.thread_id=b.dataset.t||null;f.chat_title=b.dataset.ct;f.topic_name=b.dataset.tn;sel()});sel()}).catch(()=>{});
   const collect=()=>{const mc=$("#mChat").value.trim(),mt=$("#mThread").value.trim();
     if(mc!==String(f.chat_id)){f.chat_id=mc;f.chat_title="";f.topic_name=mt?`تاپیک #${mt}`:""}
@@ -4619,17 +4623,17 @@ async function linkTelegram(pid){
 function linkedSheet(pid){
   const p=PROJECTS.find(x=>x.id===pid), m=p.months[p.months.length-1];
   openSheet(`<div class="done"><div class="check">${CHECK}</div>
-    <h2>وصل شد.</h2><div class="sub">${tgWhere(p.telegram)}<br>${AUTO_LABEL[p.telegram.auto||"day0"]}.</div>
+    <h2>وصل شد</h2><div class="sub">${tgWhere(p.telegram)}<br>${AUTO_LABEL[p.telegram.auto||"day0"]}.</div>
     <div class="foot" style="justify-content:center">
       ${m?`<button class="pill big" id="now">ارسال تقویم ماه ${faNum(m.month)} همین حالا</button>`:""}
       <button class="pill big ghost" onclick="openProject('${pid}')">${m?"بعداً":"تمام"}</button></div></div>`);
   if(m)$("#now").onclick=e=>sendCalendar(pid,m.month,e.target,true);
 }
 function botSetup(onDone,onCancel){
-  openSheet(`<h2>ربات تلگرام</h2><div class="sub">یک بار، برای همه پروژه‌ها و اعلان‌ها.</div>
+  openSheet(`<h2>ربات تلگرام</h2><div class="sub">یک بار، برای همه پروژه‌ها و اعلان‌ها</div>
     <div class="box" style="padding:14px 16px"><ol class="steps-list">
       <li>در تلگرام به <b>\u2066@BotFather\u2069</b> پیام بدین و <code>/newbot</code> رو بزنین.</li>
-      <li>توکنی رو که می‌ده این‌جا بذارین.</li></ol>
+      <li>توکنی رو که می‌ده این‌جا بذارین</li></ol>
       <div class="field" style="margin-top:10px"><input class="txt" id="tTok" dir="ltr" placeholder="123456789:AA…" autofocus></div>
       <div class="hint">اگه تلگرام فیلتره، فقط فیلترشکن رو روشن کنین؛ برنامه خودش راه اتصال رو پیدا می‌کنه.</div>
     </div>
@@ -4715,14 +4719,14 @@ function renderSettings(focus){
   const tgPaired=b.provider==="telegram"&&b.chat_id;
   const conn=!t.effective?`<span>تنظیم نشده</span>`:t.inbox&&t.inbox.ok?`<span class="ok">وصله${t.bot?`، \u2066@${esc(t.bot)}\u2069`:""}${t.auto_proxy?`، از طریق فیلترشکن`:""}</span>`:
     `<span class="bad">${esc((t.inbox&&t.inbox.error)||"در حال اتصال…")}</span>`;
-  openSheet(`<h2 id="setH">تنظیمات</h2><div class="sub" style="margin-bottom:0">خودکار ذخیره می‌شه.</div>
+  openSheet(`<h2 id="setH">تنظیمات</h2><div class="sub" style="margin-bottom:0">خودکار ذخیره می‌شه</div>
    <div class="sec" id="lookSec"><h3>ظاهر</h3><div class="box">
      <div class="opt"><div class="l"><b>حالت نمایش</b><span>فقط روی همین دستگاه؛ هر کس برای خودش</span></div>
        <div class="rchips" id="themeSeg" role="radiogroup" aria-label="حالت نمایش"><button type="button" class="rchip" role="radio" data-th="auto">خودکار</button><button type="button" class="rchip" role="radio" data-th="light">روشن</button><button type="button" class="rchip" role="radio" data-th="dark">تیره</button></div></div>
    </div></div>
    <div class="sec" id="tgSec"><h3>تلگرام</h3><div class="box">
      <div class="opt"><div class="l"><b>ربات</b>${conn}</div>${t.effective?`<button class="link" id="tgChange">تغییر ربات</button>`:`<button class="pill" id="tgSetup">تنظیم ربات</button>`}</div>
-     <div class="opt"><div class="l"><b>اعلان‌ها روی گوشی</b><span>${tgPaired?`وصله ✓ — هر صبح خلاصه روز و کارهای خودتون با دکمه ✅، هشدارها، و هر شب یک نسخه پشتیبان${(NSTATUS.tg_backup||{}).at?` (آخرین: ${esc(agoFa(NSTATUS.tg_backup.at))})`:""}`:"خلاصه صبح با دکمه ✅، هشدارها و پشتیبان شبانه، در تلگرام شما"}</span></div>
+     <div class="opt"><div class="l"><b>اعلان‌ها روی گوشی</b><span>${tgPaired?`وصله ✓ — هر صبح خلاصه روز و کارهای خودتون با دکمه تیک، هشدارها، و هر شب یک نسخه پشتیبان${(NSTATUS.tg_backup||{}).at?` (آخرین: ${esc(agoFa(NSTATUS.tg_backup.at))})`:""}`:"خلاصه صبح با دکمه تیک، هشدارها و پشتیبان شبانه، در تلگرام شما"}</span></div>
        ${tgPaired?`<button class="link" id="tBot">آزمایش</button>${sw("nBot",b.enabled)}`:`<button class="pill ${t.effective?"":"ghost"}" id="pair">اتصال به تلگرام من</button>`}</div>
      ${t.effective?`<div class="opt"><div class="l"><b>خبر برای کارفرما</b><span>در گروه هر پروژه: جمع‌بندی هفتگی محتواهای منتشرشده (پنجشنبه‌ها)، گزارش آماده، یادآوری روز قبل ضبط، تغییر تاریخ بعد از تأیید. کارفرمایی که صفحه‌اش رو به گوشی اضافه کنه، لحظه‌های مهم رو اعلان هم می‌گیره.</span></div>${sw("cnOn",(st.client_notify||{}).enabled!==false)}</div>`:""}
      <button class="opt txrow" id="txOpen"><div class="l"><b>متن پیام‌ها</b><span>هر چیزی که ربات به کارفرما، تیم و شما می‌گه؛ ببینین و به زبان خودتون بنویسین</span></div><span class="chev">‹</span></button>
@@ -4779,7 +4783,7 @@ ${st.server?"":`     <div class="opt"><div class="l"><b>اعلان روی صفح
      <div class="opt"><div class="l"><b>${st.server?"دانلود پشتیبان":"۱. فایل پشتیبان"}</b><span>همه پروژه‌ها، تیم، تیک‌ها و فایل‌ها در یک فایل${SECV&&SECV.backup_lock?"، قفل‌شده با رمز پشتیبان":""}</span></div><button class="pill ghost" id="bkGo">دانلود</button></div>
      ${st.server?"":`<div class="opt"><div class="l" style="flex:1"><b>۲. آدرس سرور</b><span>بعد از نصب روی سرور (راهنمای_نصب_سرور.html)</span>
        <div class="row" style="margin-top:6px"><input class="txt" id="mvUrl" dir="ltr" placeholder="https://5.6.7.8"><button class="pill" id="mvGo2" style="flex:none">منتقل شد</button></div></div></div>`}
-   </div>${st.server?`<div class="hint" style="margin:8px 4px 0">سرور خودش هر شب یک نسخه پشتیبان نگه می‌دارد.</div>`:""}</div>
+   </div>${st.server?`<div class="hint" style="margin:8px 4px 0">سرور خودش هر شب یک نسخه پشتیبان نگه می‌دارد</div>`:""}</div>
    <div class="sec" id="useSec" style="margin-top:14px"><h3>کم‌استفاده‌ها</h3><div class="box" id="useBox">${usageHTML()}</div>
      <div class="hint" style="margin:8px 4px 0">فقط شمارش این‌که کدام بخش باز شده، روی همین کامپیوتر. بدون محتوا و بدون نام.</div></div></details>
    <div class="foot"><button class="pill big ghost" onclick="closeSheet()">بستن</button><div class="grow"></div>
@@ -4800,7 +4804,7 @@ ${st.server?"":`     <div class="opt"><div class="l"><b>اعلان روی صفح
   remoteWatch(st.is_local);
   if($("#quit"))$("#quit").onclick=async()=>{if(!await askSheet("برنامه خاموش بشه؟","تا اجرای دوباره، اعلان‌ها، یادآوری به کارفرما و ارسال خودکار تقویم متوقف می‌شن.","خاموش کردن",true))return openSettings();
     try{await api("/api/shutdown",{method:"POST",body:"{}"})}catch(e){toast(e.message);return}
-    document.body.innerHTML=`<div style="display:grid;place-items:center;height:100vh;font:16px Vazirmatn,system-ui;color:#86868b;text-align:center">برنامه خاموش شد.<br>برای اجرای دوباره، Ritm.exe (یا فایل start) رو باز کنین.</div>`};
+    document.body.innerHTML=`<div style="display:grid;place-items:center;height:100vh;font:16px Vazirmatn,system-ui;color:#86868b;text-align:center">برنامه خاموش شد<br>برای اجرای دوباره، Ritm.exe (یا فایل start) رو باز کنین.</div>`};
   const ts=$("#tgSetup")||$("#tgChange");if(ts)ts.onclick=()=>botSetup(reopen,reopen);
   const pr=$("#pair");if(pr)pr.onclick=async e=>{
     if(!t.effective) return botSetup(reopen,reopen);

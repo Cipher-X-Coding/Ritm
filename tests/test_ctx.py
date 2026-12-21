@@ -74,7 +74,7 @@ ok("X12. empty rows keep the system menu", "the system menu stays" in CTX)
 # ---------------------------------------------------------------- page tags
 for _p in HTML:
     _tag = '<script src="/static/ctx.js?v=1"></script>'
-    _core = '<script src="/static/core.js?v=2"></script>'
+    _core = '<script src="/static/core.js?v=3"></script>'
     _main = HTML[_p].rfind("<script>")
     ok(f"X13-{_p}. ctx.js loads after core, before inline",
        HTML[_p].count(_tag) == 1 and HTML[_p].find(_core) < HTML[_p].find(_tag) < _main)
