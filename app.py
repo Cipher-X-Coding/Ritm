@@ -1520,7 +1520,7 @@ def create_project():
         while slug in used:
             slug = f"{base}{k}"
             k += 1
-        lead = engine.NEW_PROJECT_LEAD
+        lead = min(max(to_int(b.get("lead_days"), 0), 0), 30)
         start = resolve_start(b, lead)
         project = {
             "id": uuid.uuid4().hex[:10], "name": name, "slug": slug, "package": package,

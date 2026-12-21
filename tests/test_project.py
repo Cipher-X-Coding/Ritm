@@ -50,12 +50,13 @@ ok("R1. project route redirects (replace, before anything else)",
    'ROUTE.v==="project"' in V and "curMonth(pp)" in V
    and 'go(`#/p/${pp.id}/${cm.month}`,{replace:true})' in V
    and V.find('ROUTE.v==="project"') < V.find('use("v:"'))
-ok("R1. month-less projects bounce to the list with words",
-   "هنوز ماهی نداره" in V and 'go("#/projects",{replace:true})' in V)
+ok("R1. month-less projects bounce to the list, then offer the way out",
+   'go("#/projects",{replace:true})' in V and "nokMonthSheet(pp)" in V)
 ok("R1. renderProjectPage is gone", "function renderProjectPage(" not in SRC)
 O = fn("openProject")
-for bit in ["curMonth(p)", "`#/p/${pid}/${m.month}`", "هنوز ماهی نداره", 'go("#/projects")']:
+for bit in ["curMonth(p)", "`#/p/${pid}/${m.month}`", "nokMonthSheet(p)"]:
     ok(f"R1. openProject: {bit[:26]}", bit in O, bit)
+ok("R1. the dead «هنوز ماهی نداره» toast is gone", "هنوز ماهی نداره" not in SRC)
 
 # ---------------------------------------------------------------- R2. month chips
 H = fn("mchipsHTML")
@@ -216,6 +217,33 @@ ok("R10. cards keep progress + focus + next",
 ok("R10. project decisions still live on Today",
    "decisionsHTML()" in SRC and "attentionHTML(pid" in SRC)
 ok("R10. crew sheet reachable", "function crewSheet(" in SRC and "crewPicker(" in SRC)
+
+# ---------------------------------------------------------------- R13. no month-less dead ends
+S = fn("nokMonthSheet")
+for bit in ["openSheet(", "هیچ ماهی نداره", 'id="nokDel"', "delProject(p.id)"]:
+    ok(f"R13. way-out sheet: {bit[:26]}", bit in S, bit)
+D = fn("delMonth")
+ok("R13. deleting the last month deletes the project (no new shells)",
+   "p.months.length<=1" in D and "delProject(pid)" in D)
+ok("R13. month menu labels the cascade honestly",
+   'p.months.length<=1?"حذف پروژه":"حذف این ماه"' in MP)
+
+# ---------------------------------------------------------------- R14. day 1 IS the scenario day (lead is opt-in)
+APP = (ROOT / "app.py").read_text(encoding="utf-8")
+for bit in ['mode:"start",date:null,lead:0', 'tok("lead")', "بدون آماده‌سازی",
+            "f.date-(META.first_publish_day-1)-f.lead", "lead_days:f.lead",
+            'stepper("fLead",f.lead,()=>0,()=>14',
+            "سناریونویسی از همون روز شروع پروژه شروع می‌شه"]:
+    ok(f"R14. ui: {bit[:30]}", bit in SRC, bit)
+ok("R14. preview and sheet follow the form's own lead",
+   "preview({start:startOf(),pkg:f.pkg,n:f.n,lead:f.lead,recs:+f.recs})" in SRC
+   and "META.new_project_lead" not in SRC)
+ok("R14. server reads lead_days, 0 when absent, clamped",
+   'to_int(b.get("lead_days"), 0)' in APP and "min(max(" in APP.split('b.get("lead_days")')[0][-40:])
+ok("R14. later months never inherit the lead",
+   'project.get("lead_days", 0) if project.get("first_month") == month else 0' in APP)
+ok("R14. engine default still documented next to the math",
+   "NEW_PROJECT_LEAD" in (ROOT / "engine.py").read_text(encoding="utf-8"))
 
 print(f"\nproject: {passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)
