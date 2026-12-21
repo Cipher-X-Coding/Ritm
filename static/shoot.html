@@ -34,7 +34,7 @@ a{color:inherit;text-decoration:none}
 .eyebrow.calm{color:var(--muted)} .eyebrow.calm i{background:var(--muted);box-shadow:none}
 .hero{display:flex;gap:18px;align-items:center;padding:8px 2px 16px}
 .hero .t{flex:1;min-width:0}
-h1{font-size:34px;font-weight:800;letter-spacing:-.7px;line-height:1.15;margin:4px 0 8px}
+h1{font-size:34px;font-weight:800;line-height:1.15;margin:4px 0 8px}
 .facts{display:flex;gap:7px;flex-wrap:wrap}
 .fact{font-size:13.5px;font-weight:600;color:var(--ink-2);background:var(--surface);box-shadow:var(--shadow);border-radius:999px;padding:5px 12px}
 .ring{width:86px;height:86px;flex:none;position:relative}
@@ -70,7 +70,7 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.7px;line-height:1.15;margin:4
 .rd.open{transform:none}
 .rd-top{display:flex;align-items:center;gap:10px;padding:calc(var(--sat) + 10px) 16px 8px}
 .rd-top .pos{margin-inline-start:auto;color:var(--muted);font-size:14px;font-weight:650}
-.aa{height:34px;padding:0 12px;border-radius:999px;background:var(--line-2);font-weight:750;font-size:14px;color:var(--ink-2)}
+.aa{height:34px;padding:0 12px;border-radius:10px;background:var(--line-2);font-weight:750;font-size:14px;color:var(--ink-2)}
 .rd-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 30px}
 .rd-in{max-width:720px;margin:0 auto}
 .rd-h{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
@@ -80,7 +80,7 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.7px;line-height:1.15;margin:4
 .warn b{color:var(--orange);display:block;font-size:13.5px}
 .team{border-radius:18px;background:var(--violet-soft);padding:12px 15px;margin-bottom:14px;font-size:calc(var(--fs) - 2px);line-height:1.8;white-space:pre-wrap}
 .team small{display:block;color:var(--violet);font-weight:750;font-size:12.5px;margin-bottom:2px}
-.hook{font-size:calc(var(--fs) + 6px);font-weight:800;line-height:1.5;margin:6px 0 14px;letter-spacing:-.2px}
+.hook{font-size:calc(var(--fs) + 6px);font-weight:800;line-height:1.5;margin:6px 0 14px;}
 .body{font-size:var(--fs);line-height:2}
 .ln{display:block;min-height:1em;white-space:pre-wrap;word-break:break-word}
 .ln.sc{cursor:pointer;border-radius:14px;padding:8px 14px;padding-inline-end:52px;margin:12px 0 4px;background:var(--surface);box-shadow:var(--shadow);position:relative;transition:background var(--t-ui)}
@@ -103,7 +103,7 @@ details.cap div{white-space:pre-wrap;color:var(--ink-2);margin-top:6px;font-size
 .done{flex:1;height:56px;border-radius:16px;background:var(--g-brand);color:var(--accent-ink);font-weight:800;font-size:17px;transition:background var(--t-move),transform var(--t-tap)}
 .done:active{transform:scale(.98)}
 .done.on{background:var(--g-go)}
-.toast{position:fixed;left:50%;bottom:calc(var(--sab) + 96px);transform:translate(-50%,calc(100% + 140px));z-index:40;background:var(--ink);color:var(--bg);border-radius:999px;
+.toast{position:fixed;left:50%;bottom:calc(var(--sab) + 96px);transform:translate(-50%,calc(100% + 140px));z-index:40;background:var(--ink);color:var(--bg);border-radius:18px;
   padding:10px 18px;font-size:14.5px;font-weight:600;transition:transform var(--t-flow) var(--m-out),opacity var(--t-move);max-width:calc(100% - 32px);opacity:0;pointer-events:none}
 .toast.on{transform:translate(-50%,0);opacity:1}
 .err{min-height:70vh;display:grid;place-items:center;text-align:center;color:var(--muted)}
@@ -126,7 +126,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pwa div{font-size:13px;line-height:1.5;min-width:0}
 .pwa b{display:block;font-size:13.5px}
 .pwa span{opacity:.72;font-size:12px}
-.pwa [data-p="go"]{flex:none;height:34px;padding:0 18px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px}
+.pwa [data-p="go"]{flex:none;height:34px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px}
 .pwa [data-p="x"]{flex:none;width:30px;height:30px;border-radius:50%;opacity:.6;font-size:18px;line-height:1}
 
 /* lux, Apple-cut: near-flat. A whisper of brand light up top, a breath of gold that swells once in a blue moon. */
@@ -137,16 +137,22 @@ body{background:transparent}
 .lux i:nth-child(2){background:radial-gradient(120% 90% at 50% 115%,color-mix(in srgb,var(--ink) 5%,transparent),transparent 60%)}
 .lux i:nth-child(3){background:radial-gradient(46% 30% at 82% 12%,color-mix(in srgb,#d8b45c 7%,transparent),transparent 70%);animation:luxBreathe var(--t-tap) ease-in-out infinite alternate;will-change:transform,opacity}
 @keyframes luxBreathe{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.05)}}
+
+/* unslop base: the same tail on all 5 pages — visible keyboard focus, line-icon
+   alignment, tabular figures. Method: unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. */
+body{font-variant-numeric:tabular-nums}
+.icsvg{flex:none;vertical-align:-3px}
+button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
 <div class="lux" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="top"><a class="back" id="back" href="#"><b>‹</b><span id="backTx">کارهای من</span></a><button class="net" id="net" data-act="retry" title="تلاش دوباره" hidden></button></div>
+<div class="top"><a class="back" id="back" href="#"><b>›</b><span id="backTx">کارهای من</span></a><button class="net" id="net" data-act="retry" title="تلاش دوباره" hidden></button></div>
 <main class="page" id="app"><div class="err"><div><b>…</b></div></div></main>
 <section class="rd" id="rd" aria-modal="true" role="dialog"></section>
 <div class="toast" id="toast"></div>
 <script src="/static/voice.js?v=33"></script>
-<script src="/static/core.js?v=2"></script>
+<script src="/static/core.js?v=3"></script>
 <script src="/static/ctx.js?v=1"></script>
 <script>
 "use strict";
@@ -185,7 +191,7 @@ const OV = (() => {
     if (on && st()) location.replace(url); else location.href = url; }
   return {arm, disarm, leave, setup(o, b) { isOpen = o; onBack = b; }};
 })();
-/* the top «‹» steps back to the page that opened this one (no Back-loops); opened from Telegram it goes there instead */
+/* the top «›» steps back to the page that opened this one (no Back-loops); opened from Telegram it goes there instead */
 const cameHere = () => { try { const b = JSON.parse(sessionStorage.getItem("ritm-back") || "null"); return !!(b && b.to === location.pathname && history.length > 1); } catch (_) { return false; } };
 $("#back").addEventListener("click", ev => { if (cameHere()) { ev.preventDefault(); history.back(); } });
 document.addEventListener("click", ev => { const a = ev.target.closest && ev.target.closest("a[data-task]"); if (!a) return;
@@ -218,7 +224,7 @@ async function mark(i, on) {
   const q = load(QUEUE, {}); q[it.code] = on; keep(QUEUE, q);
   await flushQueue();
   const left = D.items.filter(x => !x.shot).length;
-  if (on) toast(left ? `ضبط شد ✓ ${fa(left)} محتوا مونده` : "همه ضبط شد 🎬 خسته نباشید");
+  if (on) toast(left ? `ضبط شد ✓ ${fa(left)} محتوا مونده` : "همه ضبط شد؛ خسته نباشید");
 }
 
 /* ---------- list ---------- */
@@ -227,7 +233,7 @@ function paint() {
   const its = D.items, shot = its.filter(x => x.shot).length, C = 2 * Math.PI * 36, frac = its.length ? shot / its.length : 0;
   const isToday = D.rel === "امروز";
   let h = `<section class="hero fade"><div class="t"><div class="eyebrow ${isToday ? "" : "calm"}"><i></i>${isToday ? "امروز، جلسه ضبط" : esc(fa(D.rel)) + "، جلسه ضبط"}</div>
-      <h1>${esc(D.project)}</h1><div class="facts"><span class="fact">${esc(fa(D.label))}</span><span class="fact">${esc(fa(D.nice))}</span>
+      <h1>${bdi(D.project)}</h1><div class="facts"><span class="fact">${esc(fa(D.label))}</span><span class="fact">${esc(fa(D.nice))}</span>
       ${D.done ? `<span class="fact" style="color:var(--green);background:var(--green-soft);box-shadow:none">تیک خورده ✓</span>` : ""}
       ${TOKEN ? `<a class="fact" style="color:var(--accent)" data-task="${esc(PID + "|" + MONTH + "|" + KEY)}" href="/me/${TOKEN}#t=${encodeURIComponent(PID + "|" + MONTH + "|" + KEY)}">یادداشت، عقب‌افتادن، تیک ›</a>` : ""}</div></div>
     <div class="ring" aria-label="${fa(shot)} از ${fa(its.length)} ضبط شد"><svg viewBox="0 0 84 84"><circle class="bgc" cx="42" cy="42" r="36"/>
@@ -235,7 +241,7 @@ function paint() {
   if (D.note) h += `<div class="note">${esc(fa(D.note))}</div>`;
   if (D.crew.length) h += `<div class="crew">تیم این جلسه: ${D.crew.map(n => `<span>${esc(n)}</span>`).join("")}</div>`;
   h += `<div class="list">${its.map((it, i) => `<div class="card${it.shot ? " shot" : ""} fade" style="animation-delay:${Math.min(i, 8) * 30}ms">
-      <button class="open" data-open="${i}"><span class="no">${fa(it.code||it.n)}</span><span class="tx"><b>${it.title ? esc(it.title) : "محتوای " + fa(it.code||it.n)}</b>
+      <button class="open" data-open="${i}"><span class="no">${fa(it.code||it.n)}</span><span class="tx"><b>${it.title ? bdi(it.title) : "محتوای " + fa(it.code||it.n)}</b>
         ${it.scn && it.scn.hook ? `<span class="h">«${esc(fa(it.scn.hook))}»</span>` : ""}<span class="m">${esc(it.type)} ${stateBadge(it)}${it.shot && it.shot.by ? `<span>✓ ${esc(it.shot.by)}</span>` : ""}</span></span></button>
       <button class="tick" data-tick="${i}" aria-label="${it.shot ? "برگرداندن" : "ضبط شد"}"><i>${CHECK}</i></button></div>`).join("")}</div>`;
   $("#app").innerHTML = h;
@@ -257,17 +263,17 @@ let rdCode = "";
 function reader() {
   const it = D.items[cur], s = it.scn, rd = $("#rd"), ob = $("#rdBody"), keepY = ob && rdCode === it.code ? ob.scrollTop : 0;
   const warn = !s ? "" : s.state === "changes" ? `<div class="warn"><b>کارفرما اصلاحیه خواسته و هنوز جواب نگرفته</b>${s.req ? `«${esc(s.req)}»` : ""}${vPlay(s.req_voice)} — قبل از ضبط با سناریونویس هماهنگ کنین.</div>`
-    : s.state === "draft" ? `<div class="warn"><b>پیش‌نویسه</b>هنوز برای کارفرما ارسال نشده.</div>`
-    : s.state === "sent" ? `<div class="warn" style="background:var(--accent-soft)"><b style="color:var(--accent)">هنوز تأیید کارفرما نیامده</b>این نسخه برای کارفرما ارسال شده.</div>` : "";
-  rd.innerHTML = `<div class="rd-top"><button class="back" data-act="close"><b>‹</b>همه محتواها</button><span class="pos">${fa(cur + 1)} از ${fa(D.items.length)}</span>
+    : s.state === "draft" ? `<div class="warn"><b>پیش‌نویسه</b>هنوز برای کارفرما ارسال نشده</div>`
+    : s.state === "sent" ? `<div class="warn" style="background:var(--accent-soft)"><b style="color:var(--accent)">هنوز تأیید کارفرما نیامده</b>این نسخه برای کارفرما ارسال شده</div>` : "";
+  rd.innerHTML = `<div class="rd-top"><button class="back" data-act="close"><b>›</b>همه محتواها</button><span class="pos">${fa(cur + 1)} از ${fa(D.items.length)}</span>
       <button class="aa" data-act="aa" aria-label="اندازه متن">Aa</button></div>
     <div class="rd-body" id="rdBody"><div class="rd-in">
-      <div class="rd-h"><span class="no">${fa(it.code||it.n)}</span><div class="tt"><b>${it.title ? esc(it.title) : "محتوای " + fa(it.code||it.n)}</b><span>${esc(it.type)}${s && s.v > 1 ? `، نسخه ${fa(s.v)}` : ""} · ${s ? ST[s.state] : "بدون سناریو"}</span></div></div>
+      <div class="rd-h"><span class="no">${fa(it.code||it.n)}</span><div class="tt"><b>${it.title ? bdi(it.title) : "محتوای " + fa(it.code||it.n)}</b><span>${esc(it.type)}${s && s.v > 1 ? `، نسخه ${fa(s.v)}` : ""} · ${s ? ST[s.state] : "بدون سناریو"}</span></div></div>
       ${warn}
       ${s ? `${s.shoot ? `<div class="team"><small>یادداشت برای تیم ضبط</small>${esc(fa(s.shoot))}</div>` : ""}
         ${s.hook ? `<div class="hook">«${esc(fa(s.hook))}»</div>` : ""}<div class="body">${bodyHTML(it)}</div>
         ${s.caption ? `<details class="cap"><summary>کپشن</summary><div>${esc(fa(s.caption))}</div></details>` : ""}`
-      : `<div class="empty"><b>سناریوی این محتوا هنوز نوشته نشده</b>با سناریونویس هماهنگ کنین.</div>`}
+      : `<div class="empty"><b>سناریوی این محتوا هنوز نوشته نشده</b>با سناریونویس هماهنگ کنین</div>`}
     </div></div>
     <div class="rd-foot"><button class="nav" data-act="prev" ${cur === 0 ? "disabled" : ""} aria-label="قبلی">›</button>
       <button class="done${it.shot ? " on" : ""}" data-act="done">${it.shot ? "ضبط شد ✓" : "ضبط شد"}</button>
@@ -319,7 +325,7 @@ async function refresh(quiet) {
     const d = await api("");
     D = d; keep(CACHE, d); applyQueue(D); setNet(true); paint(); flushQueue();
   } catch (e) {
-    if (e.hard) { if (!quiet || !D) $("#app").innerHTML = `<div class="err"><div><b>${esc(e.message)}</b>از مدیرپروژه بخواین لینک تازه بفرسته.</div></div>`; return; }
+    if (e.hard) { if (!quiet || !D) $("#app").innerHTML = `<div class="err"><div><b>${esc(e.message)}</b>از مدیرپروژه بخواین لینک تازه بفرسته</div></div>`; return; }
     setNet(false, D && D.at);
     if (!D) $("#app").innerHTML = `<div class="err"><div><b>اینترنت وصل نیست</b>وقتی وصل شد دوباره باز کنین؛ بعد از یک بار باز شدن، بدون اینترنت هم کار می‌کنه.</div></div>`;
   }
@@ -347,8 +353,8 @@ setInterval(() => document.visibilityState === "visible" && refresh(true), 60000
     title: el => Tof(Iof(el)),
     items: el => { const i = Iof(el); if (i < 0 || !D || !D.items[i]) return [];
       const shot = !!D.items[i].shot;
-      return [{id: "open", ic: "\uD83C\uDFAC", t: "باز کردن"},
-        shot ? {id: "back", ic: "\u21A9", t: "برگرداندن"} : {id: "shot", ic: "\u2713", t: "ضبط شد"}]; },
+      return [{id: "open", ic: ic("clapper",18), t: "باز کردن"},
+        shot ? {id: "back", ic: ic("undo",18,true), t: "برگرداندن"} : {id: "shot", ic: ic("check",18), t: "ضبط شد"}]; },
     primary: el => { const i = Iof(el); if (i < 0) return false; mark(i, !D.items[i].shot); return true; },
     onPick: (el, id) => { const i = Iof(el); if (i < 0) return;
       if (id === "open") openAt(i);
@@ -360,10 +366,10 @@ setInterval(() => document.visibilityState === "visible" && refresh(true), 60000
     items: () => {
       if (!D || cur < 0 || !D.items[cur]) return [];
       const shot = !!D.items[cur].shot, last = D.items.length - 1;
-      return [shot ? {id: "back", ic: "\u21A9", t: "برگرداندن"} : {id: "shot", ic: "\u2713", t: "ضبط شد"},
-        {id: "prev", ic: "\u203A", t: "قبلی", dis: cur <= 0 ? 1 : 0},
-        {id: "next", ic: "\u2039", t: "بعدی", dis: cur >= last ? 1 : 0},
-        {id: "close", ic: "\u2715", t: "بستن"}];
+      return [shot ? {id: "back", ic: ic("undo",18,true), t: "برگرداندن"} : {id: "shot", ic: ic("check",18), t: "ضبط شد"},
+        {id: "prev", ic: ic("chevR",18), t: "قبلی", dis: cur <= 0 ? 1 : 0},
+        {id: "next", ic: ic("chevL",18), t: "بعدی", dis: cur >= last ? 1 : 0},
+        {id: "close", ic: ic("x",18), t: "بستن"}];
     },
     onPick: (el, id) => {
       const q = s => document.querySelector('.rd-foot [data-act="' + s + '"], .rd-top [data-act="' + s + '"]');

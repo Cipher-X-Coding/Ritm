@@ -29,10 +29,10 @@ main{max-width:560px;margin:0 auto;padding:calc(var(--sat) + 26px) 20px calc(var
 
 /* hero */
 .hero{display:flex;align-items:center;gap:18px;margin:0 0 14px;background:var(--surface);border-radius:22px;box-shadow:var(--shadow);padding:18px;position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;top:0;right:0;left:0;height:4px;background:var(--g-progress)}
+.hero::after{content:"";position:absolute;top:0;inset-inline:0;height:4px;background:var(--g-progress)}
 .hero .t{flex:1;min-width:0}
 .hi{color:var(--muted);font-size:15px;font-weight:500}
-.big{font-size:34px;font-weight:800;letter-spacing:-.6px;line-height:1.2;margin:2px 0 4px}
+.big{font-size:34px;font-weight:800;line-height:1.2;margin:2px 0 4px}
 .sub{color:var(--ink-2);font-size:15px}
 .ring{width:84px;height:84px;flex:none;position:relative}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -43,12 +43,12 @@ main{max-width:560px;margin:0 auto;padding:calc(var(--sat) + 26px) 20px calc(var
 .ring b small{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:-6px}
 
 /* sections */
-h2{font-size:13px;font-weight:700;color:var(--muted);margin:28px 6px 8px;display:flex;align-items:center;gap:8px;letter-spacing:.2px}
+h2{font-size:13px;font-weight:700;color:var(--muted);margin:28px 6px 8px;display:flex;align-items:center;gap:8px;}
 h2 .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
 h2.red{color:var(--red)} h2 .n{font-weight:500}
 .card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
 .row{display:flex;align-items:center;gap:14px;padding:14px 16px;min-height:64px;position:relative;transition:background var(--t-ui)}
-.row+.row::before{content:"";position:absolute;top:0;right:64px;left:0;border-top:1px solid var(--line-2)}
+.row+.row::before{content:"";position:absolute;top:0;inset-inline-start:64px;inset-inline-end:0;border-top:1px solid var(--line-2)}
 .row:active{background:var(--line-2)}
 .chk{width:30px;height:30px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;position:relative;transition:border-color var(--t-ui),background var(--t-soft),transform var(--t-tap)}
 .chk::after{content:"";position:absolute;inset:-9px}
@@ -57,6 +57,7 @@ h2.red{color:var(--red)} h2 .n{font-weight:500}
 .row.done .chk{background:var(--green);border-color:var(--green)}
 .row.done .chk svg{stroke-dashoffset:0}
 .row.late .chk{border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.trow .chk.lock{font-size:13px;border-style:dashed;opacity:.55}
 .body{flex:1;min-width:0;text-align:start}
 .lbl{font-weight:650;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color var(--t-soft)}
 .meta{color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -105,7 +106,7 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft
 .shb span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .shb b{font-size:22px;font-weight:400;line-height:1}
 .shx:active,.shb:active{opacity:.55}
-.sheet h4{font-size:23px;font-weight:800;margin:0 0 2px;letter-spacing:-.3px}
+.sheet h4{font-size:23px;font-weight:800;margin:0 0 2px;}
 .sheet .p{color:var(--muted);font-size:14.5px;margin-bottom:14px}
 .rev{display:flex;align-items:center;gap:12px;background:var(--orange-soft);border-radius:18px;padding:13px 15px;margin-bottom:8px;width:100%;text-align:start}
 .rev .ic{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--orange);color:var(--accent-ink);font-weight:800}
@@ -118,7 +119,7 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft
 .studio .dots{display:flex;gap:4px;margin-top:8px} .studio .dots i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.25)}
 .studio .dots i.draft{background:rgba(255,255,255,.55)} .studio .dots i.sent{background:#fff} .studio .dots i.approved{background:#5ef0a0} .studio .dots i.changes{background:#ffb547}
 .studio .ar{font-size:24px;opacity:.85}
-.studio.rec{background:var(--g-rec);box-shadow:0 10px 30px rgba(224,49,63,.25)}
+.studio.rec{background:var(--g-rec);box-shadow:0 10px 30px rgba(0,0,0,.16)}
 .vbox{margin-bottom:14px}
 .vbox>small{display:block;color:var(--muted);font-weight:700;font-size:12.5px;margin:0 2px 6px}
 .vplay{position:relative;margin:0 auto;border-radius:18px;overflow:hidden;background:#000;max-height:58vh;aspect-ratio:var(--ar,9/16)}
@@ -180,13 +181,13 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft
 .ti.busy .ok{opacity:.35;transform:none;background:var(--muted)}
 
 .toast{position:fixed;left:50%;bottom:calc(var(--sab) + 22px);transform:translate(-50%,140%);z-index:30;background:var(--ink);color:var(--bg);
-  border-radius:999px;padding:10px 10px 10px 18px;font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:12px;
+  border-radius:18px;padding:10px 10px 10px 18px;font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:12px;
   transition:transform var(--t-flow) var(--m-out),opacity var(--t-move);max-width:calc(100% - 32px);white-space:nowrap;opacity:0;pointer-events:none}
 .toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 body.sheeted .toast{bottom:auto;top:calc(var(--sat) + 14px);transform:translate(-50%,-160%)}
 body.sheeted .toast.on{transform:translate(-50%,0)}
 .toast:not(:has(button)){padding:10px 18px}
-.toast button{background:color-mix(in srgb,var(--bg) 20%,transparent);color:var(--bg);border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px}
+.toast button{background:color-mix(in srgb,var(--bg) 20%,transparent);color:var(--bg);border-radius:8px;padding:5px 14px;font-weight:700;font-size:14px}
 /* «پشتیبان»: the whole team on the same link */
 .tseg{display:flex;gap:4px;background:var(--line-2);border-radius:12px;padding:3px;margin:-8px 0 22px}
 .tseg button{flex:1;height:36px;border-radius:10px;font-weight:650;font-size:14.5px;color:var(--ink-2);transition:background var(--t-ui),color var(--t-ui)}
@@ -214,21 +215,21 @@ body.sheeted .toast.on{transform:translate(-50%,0)}
 .spc small em{font-style:normal;color:var(--red);font-weight:700}
 .spc .n{font-size:20px;font-weight:800}
 .spc .chev{color:var(--muted);font-size:20px;line-height:1}
-.spc .f{position:absolute;bottom:0;right:0;height:3px;background:var(--c)}
+.spc .f{position:absolute;bottom:0;inset-inline-start:0;height:3px;background:var(--c)}
 .tnew{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border-radius:18px;padding:14px 16px;margin:0 0 8px;background:var(--g-brand);color:var(--accent-ink);font-weight:700;font-size:16px;box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 22%,transparent)}
 .tnew .pl{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:21px;line-height:1;flex:none}
 .tnew small{display:block;font-weight:500;font-size:13px;opacity:.85}
-.tmem{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:10px}
-.tmem>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer}
-.tmem>summary::-webkit-details-marker{display:none}
-.tmem .av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;background:var(--accent-soft);color:var(--accent)}
-.tmem.hot .av{background:var(--red-soft);color:var(--red)} .tmem.ok .av{background:var(--green-soft);color:var(--green)}
-.tmem .nm{flex:1;min-width:0} .tmem .nm b{display:block;font-size:16px}
-.tmem .nm small{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tmem.hot .nm small{color:var(--red)}
-.tmem .cnt{flex:none;font-weight:750;font-size:14px;color:var(--ink-2)}
-.tmem .chev{flex:none;color:var(--muted);transition:transform var(--t-soft)} .tmem[open] .chev{transform:rotate(-90deg)}
-.tmem .lst{border-top:1px solid var(--line-2)}
+/* support home: one row per person — avatar, today x/y under the name, tap to enter */
+.tmr{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:12px 14px;margin:0 0 8px}
+.tmr .av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;background:var(--accent-soft);color:var(--accent)}
+.tmr.hot .av{background:var(--red-soft);color:var(--red)} .tmr.ok .av{background:var(--green-soft);color:var(--green)}
+.tmr .tx{flex:1;min-width:0} .tmr .tx b{display:block;font-size:15.5px}
+.tmr .tx small{display:block;color:var(--muted);font-size:12.5px;margin:1px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tmr.hot .tx small{color:var(--red)}
+.tmr .bar{display:block;height:5px;border-radius:3px;background:var(--line-2);overflow:hidden}
+.tmr .bar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.tmr.hot .bar i{background:var(--red)} .tmr.ok .bar i{background:var(--green)}
+.tmr .chev{flex:none;color:var(--muted);font-size:20px;line-height:1}
 .tpg.enter>*{animation:fade var(--t-enter) var(--m-out) both}
 .tpg.enter>:nth-child(2){animation-delay:.04s}
 .tpg.enter>:nth-child(3){animation-delay:.08s}
@@ -237,10 +238,9 @@ body.sheeted .toast.on{transform:translate(-50%,0)}
 .tpg.enter>:nth-child(n+6){animation-delay:var(--t-ui)}
 .tfree-names{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px;color:var(--muted);font-size:13.5px;padding:6px 12px 2px;text-align:center}
 .tfree-names button{color:var(--accent);font:inherit;font-weight:700;padding:6px 2px}
-.tmem .sub{font-size:12.5px;font-weight:700;color:var(--muted);padding:10px 16px 0}
 .tinp{width:100%;height:50px;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:0 14px;outline:none;font-size:16px;transition:border-color var(--t-ui),box-shadow var(--t-ui)}
 .tinp:focus,.tsel:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
-.tsel{height:40px;border-radius:999px;border:0;background:var(--line-2);padding:0 14px;font:inherit;font-weight:600;font-size:14.5px;color:var(--ink);outline:none;max-width:100%}
+.tsel{height:40px;border-radius:10px;border:0;background:var(--line-2);padding:0 14px;font:inherit;font-weight:600;font-size:14.5px;color:var(--ink);outline:none;max-width:100%}
 .tsel.on{background:var(--ink);color:var(--bg)}
 .chip:disabled{opacity:.35}
 /* the team's plan: people, range, project; week strip, month grid; hold or drag to move */
@@ -260,7 +260,6 @@ body.sheeted .toast.on{transform:translate(-50%,0)}
 .tone{display:flex;gap:8px;align-items:stretch;margin-bottom:8px} .tone .tnew{flex:1;margin:0;min-width:0}
 .tmsg{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:72px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow);font-weight:700;font-size:13px;color:var(--accent)}
 .tmsg .bub{width:22px;height:18px;border:2.2px solid currentColor;border-radius:10px 10px 10px 3px}
-.tmem .more.plan{color:var(--ink-2);font-weight:650;border-top:1px solid var(--line-2)}
 .twk{display:flex;align-items:center;gap:8px;margin:0 0 10px}
 .twk>div{flex:1;text-align:center} .twk b{display:block;font-size:16px} .twk small{color:var(--muted);font-size:12.5px}
 .twk button{width:40px;height:40px;border-radius:50%;background:var(--line-2);font-size:22px;line-height:1;color:var(--ink)} .twk button:disabled{opacity:.3}
@@ -307,11 +306,11 @@ body.tdrag [data-drop]{outline:1.5px dashed transparent}
   opacity:0;transition:opacity var(--t-flow);padding:30px;text-align:center;pointer-events:none}
 .dd>div{pointer-events:auto}
 .dd.on{opacity:1}
-.dd .c{width:112px;height:112px;margin:0 auto 18px;border-radius:50%;background:var(--g-go);display:grid;place-items:center;transform:scale(.4);transition:transform var(--t-slow) var(--m-spring);box-shadow:0 18px 50px color-mix(in srgb,var(--green) 40%,transparent)}
+.dd .c{width:112px;height:112px;margin:0 auto 18px;border-radius:50%;background:var(--g-go);display:grid;place-items:center;transform:scale(.4);transition:transform var(--t-slow) var(--m-spring);box-shadow:0 18px 50px color-mix(in srgb,var(--ink) 18%,transparent)}
 .dd.on .c{transform:none}
 .dd .c svg{width:58px;height:58px;stroke:var(--accent-ink);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset var(--t-enter) var(--t-flow) ease}
 .dd.on .c svg{stroke-dashoffset:0}
-.dd b{display:block;font-size:30px;font-weight:800;letter-spacing:-.5px}
+.dd b{display:block;font-size:30px;font-weight:800;}
 .dd p{color:var(--ink-2);margin:4px 0 22px;font-size:16px}
 .dd .btn{max-width:300px;margin:0 auto 10px}
 /* first visit: three lines, then never again */
@@ -334,14 +333,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (pointer:coarse){.replater button{padding:10px 8px;margin:-6px -4px}.m41-back{position:relative}.m41-back::after{content:"";position:absolute;inset:-4px -10px}}
 
 /* «پیام‌ها»: one round button, always in reach (left: away from where the lines start) */
-.cfab{position:fixed;left:16px;bottom:calc(var(--sab) + 18px);z-index:19;width:58px;height:58px;border-radius:50%;border:0;background:var(--g-brand);color:var(--accent-ink);display:grid;place-items:center;
-  box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 38%,transparent),0 2px 6px rgba(0,0,0,.12);cursor:pointer;transition:transform var(--t-ui),opacity var(--t-ui)}
+.cfab{position:fixed;inset-inline-end:16px;bottom:calc(var(--sab) + 18px);z-index:19;width:58px;height:58px;border-radius:50%;border:0;background:var(--g-brand);color:var(--accent-ink);display:grid;place-items:center;
+  box-shadow:0 8px 22px color-mix(in srgb,var(--ink) 16%,transparent),0 2px 6px rgba(0,0,0,.12);cursor:pointer;transition:transform var(--t-ui),opacity var(--t-ui)}
 .cfab:active{transform:scale(.92)}
 .cfab svg{width:26px;height:26px}
-.cfab i{position:absolute;top:-3px;right:-3px;min-width:22px;height:22px;border-radius:11px;background:var(--red);color:var(--accent-ink);font-style:normal;font-size:12.5px;font-weight:700;display:grid;place-items:center;padding:0 6px;box-shadow:0 0 0 2.5px var(--bg)}
+.cfab i{position:absolute;top:-3px;inset-inline-start:-3px;min-width:22px;height:22px;border-radius:11px;background:var(--red);color:var(--accent-ink);font-style:normal;font-size:12.5px;font-weight:700;display:grid;place-items:center;padding:0 6px;box-shadow:0 0 0 2.5px var(--bg)}
 .cfab i:empty{display:none}
-.cfab-tip{position:absolute;left:68px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;padding:6px 12px;border-radius:10px;pointer-events:none;display:none}
-.cfab-tip::before{content:"";position:absolute;left:-5px;top:50%;margin-top:-5px;border:5px solid transparent;border-left:0;border-right-color:var(--ink)}
+.cfab-tip{position:absolute;inset-inline-end:68px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;padding:6px 12px;border-radius:10px;pointer-events:none;display:none}
+.cfab-tip::before{content:"";position:absolute;inset-inline-end:-5px;top:50%;margin-top:-5px;border:5px solid transparent;border-inline-end:0;border-inline-start-color:var(--ink)}
 .cfab.tip .cfab-tip{display:block;animation:cfTip 2.4s ease-in-out infinite}
 @keyframes cfTip{50%{transform:translate(4px,-50%)}}
 body.sheeted .cfab,body.rc-open .cfab{opacity:0;pointer-events:none;transform:scale(.6)}
@@ -357,7 +356,7 @@ body.has-cfab #app{padding-bottom:calc(var(--sab) + 96px)}
 .m41-av{width:86px;height:86px;border-radius:50%;flex:none;border:4px solid var(--surface);background:var(--g-brand);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:32px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.12)}
 .m41-av img{width:100%;height:100%;object-fit:cover;display:block}
 .m41-pf .nm{flex:1;min-width:0;padding-top:10px}
-.m41-pf .nm b{display:block;font-size:22px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m41-pf .nm b{display:block;font-size:22px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m41-roles{display:block;overflow:hidden;white-space:nowrap;margin-top:4px}
 .m41-roles .mq{display:inline-flex;gap:5px}
 .m41-pf.marq .mq{animation:mqGo var(--t-hero) ease-in-out infinite alternate}
@@ -485,7 +484,7 @@ button.m41-sec:active,button.m41-pj:active{transform:scale(.975)}
 
 /* round 42: compact rows; every part on its own page */
 .row{gap:10px;padding:8px 12px;min-height:50px}
-.row+.row::before{right:46px}
+.row+.row::before{inset-inline-start:46px}
 .chk{width:24px;height:24px;border-width:1.8px}
 .chk::after{inset:-11px}
 .chk svg{width:13px;height:13px}
@@ -506,11 +505,11 @@ button.m41-pj{display:block;width:100%;text-align:start;padding:12px 14px 11px;m
 .m41-bar{height:7px;margin:8px 0 6px}
 .m41-bar.big{height:10px;margin:0 2px 6px}
 .m41-ph{position:sticky;top:0;z-index:12;margin:calc(-1 * var(--sat) - 26px) -20px 4px;padding:calc(var(--sat) + 10px) 12px 6px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.m41-back{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 10px 0 14px;border-radius:999px;color:var(--accent);font-weight:700;font-size:15px}
+.m41-back{display:inline-flex;align-items:center;gap:4px;height:38px;padding-block:0;padding-inline-start:10px;padding-inline-end:14px;border-radius:10px;color:var(--accent);font-weight:700;font-size:15px}
 .m41-back{font-size:24px;line-height:1} .m41-back span{font-size:15px}
 .m41-back:active{background:var(--line-2)}
 .m41-pt{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;margin:4px 4px 14px}
-.m41-pt h1{font-size:27px;font-weight:800;letter-spacing:-.4px;margin:0;line-height:1.3}
+.m41-pt h1{font-size:27px;font-weight:800;margin:0;line-height:1.3}
 .m41-pt p{flex-basis:100%;margin:2px 0 0;color:var(--muted);font-size:14px}
 .m41-pdot{width:14px;height:14px;border-radius:4px;background:var(--c);flex:none}
 .m41-list{overflow:hidden;margin-bottom:6px}
@@ -527,7 +526,7 @@ button.m41-pj{display:block;width:100%;text-align:start;padding:12px 14px 11px;m
 .pwa div{font-size:13px;line-height:1.5;min-width:0}
 .pwa b{display:block;font-size:13.5px}
 .pwa span{opacity:.72;font-size:12px}
-.pwa [data-p="go"]{flex:none;height:34px;padding:0 18px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px}
+.pwa [data-p="go"]{flex:none;height:34px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px}
 .pwa [data-p="x"]{flex:none;width:30px;height:30px;border-radius:50%;opacity:.6;font-size:18px;line-height:1}
 
 /* lux, Apple-cut: near-flat. A whisper of brand light up top, a breath of gold that swells once in a blue moon. */
@@ -538,6 +537,14 @@ body{background:transparent}
 .lux i:nth-child(2){background:radial-gradient(120% 90% at 50% 115%,color-mix(in srgb,var(--ink) 5%,transparent),transparent 60%)}
 .lux i:nth-child(3){background:radial-gradient(46% 30% at 82% 12%,color-mix(in srgb,#d8b45c 7%,transparent),transparent 70%);animation:luxBreathe var(--t-tap) ease-in-out infinite alternate;will-change:transform,opacity}
 @keyframes luxBreathe{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.05)}}
+
+/* unslop base: the same tail on all 5 pages — visible keyboard focus, line-icon
+   alignment, tabular figures. Method: unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. */
+body{font-variant-numeric:tabular-nums}
+.icsvg{flex:none;vertical-align:-3px}
+button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* inbox marker: a quiet dot, not an emoji (used in mixed lists where the section is not enough) */
+.indt{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-inline-end:7px}
 </style>
 </head>
 <body>
@@ -548,7 +555,7 @@ body{background:transparent}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 <div class="toast" id="toast"></div>
 <button class="cfab" id="cfab" hidden aria-label="پیام‌ها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/></svg><i id="cfabN"></i><span class="cfab-tip" id="cfabTip">پیام‌ها اینجاست</span></button>
-<script src="/static/core.js?v=2"></script>
+<script src="/static/core.js?v=3"></script>
 <script src="/static/ctx.js?v=1"></script>
 <script>
 "use strict";
@@ -560,13 +567,13 @@ const TOKEN = MGR ? "" : (location.pathname.match(/\/me\/([\w-]+)/) || [])[1] ||
 const vPlay = vo => window.RitmVoice && vo && vo.id ? RitmVoice.player(vo, TOKEN ? `/api/me/${TOKEN}/voice/${vo.id}` : `/api/voice/${vo.id}`) : "";
 const API = TOKEN ? "/api/me/" + TOKEN : "/api/team/" + MGR + "/me";
 const RO = !!MGR;                       // manager preview is read-only
-const vSaid = (note, vo) => note ? `«${esc(note)}»${vo ? " 🎙" : ""}` : vo ? `🎙 پیام صوتی${window.RitmVoice ? ` ${RitmVoice.clock(vo.dur)}` : ""}` : "";
+const vSaid = (note, vo) => note ? `«${esc(note)}»${vo ? " " + ic("mic",13) : ""}` : vo ? `${ic("mic",13)} پیام صوتی${window.RitmVoice ? ` ${RitmVoice.clock(vo.dur)}` : ""}` : "";
 const shortUrl = u => { const m = u.match(/^https?:\/\/(?:www\.)?([^\/?#]+)(.*)$/); return m ? m[1] + (m[2] && m[2] !== "/" ? "/…" : "") : u; };
-const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer" dir="ltr">🔗 ${shortUrl(u)}</a>`);
+const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer" dir="ltr">${ic("link",13)} ${shortUrl(u)}</a>`);
 const ekey = e => e.pid + "|" + e.month + "|" + e.key;
 const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 let D = null, showAllLate = false, openDays = new Set(), draft = "";
-let T = null, VIEW = "me", TOPEN = {}, TNEXT = new Set();      // «پشتیبان»: team data, which view, which people are unfolded
+let T = null, VIEW = "me";      // «پشتیبان»: team data, which view
 try { VIEW = sessionStorage.getItem("me-view-" + TOKEN) || "me"; } catch (_) {}
 const IN = "_in", REP = {w: "هر هفته", m: "هر ماه"};
 try { draft = localStorage.getItem("me-draft-" + TOKEN) || ""; } catch (_) {}
@@ -611,8 +618,8 @@ const shootUrl = x => RO ? `/shoot/${x.pid}/${x.month}/${x.key}` : `/me/${TOKEN}
 function openShoot(x) { if (RO) window.open(shootUrl(x), "_blank", "noopener"); else OV.leave(shootUrl(x)); }
 function shootCard(e, big) {
   const s = e.shoot, sub = s.shot ? `${fa(s.shot)} از ${fa(s.n)} محتوا ضبط شد` : s.ready < s.n ? `${fa(s.ready)} از ${fa(s.n)} سناریو آماده‌ست` : `${fa(s.n)} سناریو، آماده ضبط`;
-  return `<button class="studio rec${big ? " fade" : ""}" data-act="shoot" data-k="${esc(ekey(e))}"><span class="ic">🎬</span><span class="tx">
-    <b>${big ? `امروز ضبط · ${esc(e.project)}` : "سناریوهای جلسه ضبط"}</b><span>${sub}${big && s.crew && s.crew.length > 1 ? " · " + esc(s.crew.join("، ")) : ""}</span></span><span class="ar">‹</span></button>`;
+  return `<button class="studio rec${big ? " fade" : ""}" data-act="shoot" data-k="${esc(ekey(e))}"><span class="ic">${ic("clapper",22)}</span><span class="tx">
+    <b>${big ? `امروز ضبط · ${bdi(e.project)}` : "سناریوهای جلسه ضبط"}</b><span>${sub}${big && s.crew && s.crew.length > 1 ? " · " + esc(s.crew.join("، ")) : ""}</span></span><span class="ar">‹</span></button>`;
 }
 function scnBox(s) {
   const st = {approved: "تأیید کارفرما ✓", sent: "منتظر تأیید کارفرما", changes: "اصلاحیه باز", draft: "پیش‌نویس"}[s.state] || "";
@@ -623,13 +630,13 @@ function scnBox(s) {
 const clock = t => { t = Math.max(0, Math.floor(+t || 0)); return fa(Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0")); };
 function videoBox(v) {
   const st = {approved: "تأیید کارفرما ✓", sent: "منتظر نظر کارفرما", changes: "اصلاحیه کارفرما"}[v.state] || "";
-  const jump = r => r.t != null ? `⏱ ${clock(r.t)} ` : "";
+  const jump = r => r.t != null ? `${ic("clock",13)} ${clock(r.t)} ` : "";
   const old = (v.reqs || []).filter(r => r.done).slice(-2).reverse();
   return `<div class="vbox"><small>ویدیو${v.v > 1 ? " · نسخه " + fa(v.v) : ""} · ${st}</small>
-    <div class="vplay tg"><div>🎬 نسخه ${fa(v.v)} در گروه تلگرامه.${v.tg ? ` <a href="${esc(v.tg)}" target="_blank" rel="noopener">دیدن در تلگرام</a>` : ""}</div></div>
+    <div class="vplay tg"><div>نسخه ${fa(v.v)} در گروه تلگرامه.${v.tg ? ` <a href="${esc(v.tg)}" target="_blank" rel="noopener">دیدن در تلگرام</a>` : ""}</div></div>
     ${v.req ? `<div class="vreq"><b>اصلاحیه کارفرما</b>${jump(v.req)}${v.req.note ? `«${esc(v.req.note)}»` : ""}${vPlay(v.req.voice)}<small>${esc(v.req.by)}، ${hhmm(v.req.at)}</small></div>` : ""}
     ${v.state === "changes" && !RO ? `<div class="hint">نسخه اصلاح‌شده رو در تاپیک خودت در گروه داخلی بفرست؛ ربات اون رو زیر اصلاحیه کارفرما در گروه می‌ذاره.</div>` : ""}
-    ${old.map(r => `<div class="vreq old"><b>اصلاحیه نسخه ${fa(r.v)} · انجام شد</b>${r.t != null ? `⏱ ${clock(r.t)} ` : ""}${r.note ? `«${esc(r.note)}»` : ""}${vPlay(r.voice)}</div>`).join("")}</div>`;
+    ${old.map(r => `<div class="vreq old"><b>اصلاحیه نسخه ${fa(r.v)} · انجام شد</b>${r.t != null ? `${ic("clock",13)} ${clock(r.t)} ` : ""}${r.note ? `«${esc(r.note)}»` : ""}${vPlay(r.voice)}</div>`).join("")}</div>`;
 }
 function openVideoRev(x) {
   openSheet(`<h4>${x.team ? "نکته تیم روی ویدیو" : "اصلاحیه ویدیو"}</h4><div class="p">${esc(x.project)}، محتوای ${fa(x.code||x.n)}${x.title ? ` «${esc(x.title)}»` : ""}</div>${x.video ? videoBox(x.video) : ""}`);
@@ -642,7 +649,7 @@ function studioCard(e) {
   const wr = cs.filter(c => c.scn !== "empty").length;
   const sub = ch ? `${fa(ch)} اصلاحیه از کارفرما منتظر توست` : !wr ? `${fa(cs.length)} محتوا؛ از اولی شروع کن` :
               sent === cs.length ? (n("approved") === cs.length ? "همه رو کارفرما تأیید کرد ✓" : `همه رفت؛ ${fa(n("approved"))} تأیید شده`) : `${fa(wr)} نوشته، ${fa(sent)} ارسال‌شده از ${fa(cs.length)}`;
-  return `<button class="studio" data-act="studio"><span class="ic">✎</span><span class="tx"><b>${RO ? "دیدن سناریوها" : "صفحه نوشتن سناریو"}</b><span>${sub}</span>
+  return `<button class="studio" data-act="studio"><span class="ic">${ic("pencil",20)}</span><span class="tx"><b>${RO ? "دیدن سناریوها" : "صفحه نوشتن سناریو"}</b><span>${sub}</span>
     <span class="dots">${cs.map(c => `<i class="${c.scn}"></i>`).join("")}</span></span><span class="ar">‹</span></button>`;
 }
 function revHTML() {
@@ -651,14 +658,14 @@ function revHTML() {
   const kinds = new Set(r.map(x => x.kind || "scn"));
   const head = r.some(x => x.team) ? "اصلاحیه‌ها" : kinds.size > 1 ? "اصلاحیه‌های کارفرما" : kinds.has("video") ? "اصلاحیه ویدیو" : "اصلاحیه سناریو";
   return `<h2 style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>${head} <span class="n">${fa(r.length)}</span></h2>
-    ${r.map((x, i) => `<button class="rev fade" data-act="rev" data-i="${i}"><span class="ic">${x.kind === "video" ? "🎬" : "✎"}</span><span class="tx"><b>${esc(x.project)}، محتوای ${fa(x.code||x.n)}${x.title ? ` «${esc(x.title)}»` : ""}</b>
-      <span>${x.team ? '<b style="color:var(--blue)">نکته تیم:</b> ' : ""}${x.kind === "video" && x.t != null ? "⏱ " + clock(x.t) + " — " : ""}${vSaid(x.note, x.voice)}</span></span><span class="go">${x.kind === "video" ? "دیدن" : "اصلاح"} ‹</span></button>`).join("")}`;
+    ${r.map((x, i) => `<button class="rev fade" data-act="rev" data-i="${i}"><span class="ic">${x.kind === "video" ? ic("video",18) : ic("pencil",18)}</span><span class="tx"><b>${esc(x.project)}، محتوای ${fa(x.code||x.n)}${x.title ? ` «${esc(x.title)}»` : ""}</b>
+      <span>${x.team ? '<b style="color:var(--blue)">نکته تیم:</b> ' : ""}${x.kind === "video" && x.t != null ? ic("clock",13) + " " + clock(x.t) + " — " : ""}${vSaid(x.note, x.voice)}</span></span><span class="go">${x.kind === "video" ? "دیدن" : "اصلاح"} ‹</span></button>`).join("")}`;
 }
 
 function row(e) {
   const late = e.when === "late" && !e.done;
   let tag = "";
-  if (e.unread && !RO) tag = `<span class="tag new">💬 ${e.unread > 1 ? fa(e.unread) + " پیام تازه" : "پیام تازه"}</span>`;
+  if (e.unread && !RO) tag = `<span class="tag new">${e.unread > 1 ? fa(e.unread) + " پیام تازه" : "پیام تازه"}</span>`;
   else if (e.fresh && !RO && !e.done) tag = `<span class="tag new" title="${esc(e.fresh.by)}">تازه</span>`;
   else if (e.delay && !e.done) tag = `<span class="tag orange">عقب${e.delay.days ? "، " + fa(e.delay.days) + " روز" : ""}</span>`;
   else if (late) tag = `<span class="tag red">${esc(e.rel)}</span>`;
@@ -669,7 +676,7 @@ function row(e) {
   else if (e.contents && e.contents.length) { const f = e.contents.filter(c => c.title).length;
     tag = `<span class="tag${f === e.contents.length ? " green" : ""}">عنوان ${fa(f)}/${fa(e.contents.length)}</span>`; }
   else if (e.video) tag = e.video.state === "approved" ? `<span class="tag green">ویدیو تأیید شد</span>` : e.video.state === "changes" ? `<span class="tag orange">اصلاحیه ویدیو</span>` : `<span class="tag">ویدیو رفت</span>`;
-  else if (e.notes && e.notes.length) tag = `<span class="tag">💬 ${fa(e.notes_n || e.notes.length)}</span>`;
+  else if (e.notes && e.notes.length) tag = `<span class="tag">${fa(e.notes_n || e.notes.length)}</span>`;
   const meta = [pjName(e), e.ctitle ? "«" + e.ctitle + "»" : "", e.pid === IN && e.rep ? "↻ " + REP[e.rep] : "",
                 e.when !== "today" && !tag.includes(e.rel) ? e.rel : ""].filter(Boolean).join("، ");
   const kn = kindName(e), kdup = (e.label || "").includes(kn);   /* round 42: the chip doesn't repeat the title */
@@ -870,8 +877,8 @@ function filterBox() {
     <div class="m41-fls"><h4>وضعیت</h4><select id="flSt" aria-label="وضعیت">${stSel("", "همه")}${stSel("open", "انجام نشده")}${stSel("done", "انجام شده")}${stSel("late", "عقب افتاده")}</select></div>
     <div class="m41-fls tm"><h4>بازه زمانی</h4><div class="m41-flr">${ch("tm", "", "هر وقت")}${ch("tm", "today", "امروز")}${ch("tm", "week", "این هفته")}${ch("tm", "past", "روزهای قبل")}${ch("tm", "custom", "دلخواه")}</div>
     ${FL.tm === "custom" ? `<div class="m41-fld2">
-      <button class="m41-fld" data-act="cal" data-end="df"><span><small>از</small><b>${jfmt(FL.df) || "انتخاب"}</b></span><i>📅</i></button>
-      <button class="m41-fld" data-act="cal" data-end="dt"><span><small>تا</small><b>${jfmt(FL.dt) || "انتخاب"}</b></span><i>📅</i></button></div>
+      <button class="m41-fld" data-act="cal" data-end="df"><span><small>از</small><b>${jfmt(FL.df) || "انتخاب"}</b></span><i>${ic("calendar",20)}</i></button>
+      <button class="m41-fld" data-act="cal" data-end="dt"><span><small>تا</small><b>${jfmt(FL.dt) || "انتخاب"}</b></span><i>${ic("calendar",20)}</i></button></div>
       ${!(FL.df || FL.dt) ? `<div class="m41-fldh">بازه‌ت رو از تقویم انتخاب کن — هر سمت خالی باشه، اون سمت بازه</div>` : `<button class="m41-fldx" data-act="cal-clear">حذف بازه</button>`}` : ""}</div>
     <div class="m41-flsel"><select id="flPj" aria-label="پروژه"><option value="">همه پروژه‌ها</option>${pjs.map(g => `<option value="${esc(g.pid)}"${FL.pj === g.pid ? " selected" : ""}>${esc(g.name)}</option>`).join("")}</select>
       <select id="flKind" aria-label="نوع کار"><option value="">همه نوع کارها</option>${kinds.map(k => `<option value="${esc(k)}"${FL.kind === k ? " selected" : ""}>${esc(k === "internal" ? "کار داخلی" : (D.kinds || {})[k] || k)}</option>`).join("")}</select>
@@ -917,27 +924,27 @@ function pageHTML(p, X) {
   if (p === "late") {
     const l = X.lateOpen.slice().sort(sortEv);
     return head("عقب افتاده", l.length ? `${fa(l.length)} کار از روزهای قبل؛ قدیمی‌ترینش ${esc(l[0].rel)}` : "هیچ کاری عقب نیفتاده ✓")
-      + listCard(l.concat(X.lateDoneToday), "چیزی از روزهای قبل نمونده 👏");
+      + listCard(l.concat(X.lateDoneToday), "چیزی از روزهای قبل نمونده");
   }
   if (p === "next") {
     const days = [...new Set(X.next.map(e => e.date))];
     return head("روزهای بعد", X.next.length ? `${fa(X.next.length)} کار تا یه هفته دیگه` : "تا یه هفته دیگه کاری نیست")
-      + (days.length ? days.map(d => { const it = X.next.filter(e => e.date === d); return subList(`${esc(it[0].rel)}، ${esc(fa(it[0].wd + " " + it[0].nice))}`, it); }).join("") : `<div class="card calm">تا یه هفته دیگه کاری نیست.</div>`);
+      + (days.length ? days.map(d => { const it = X.next.filter(e => e.date === d); return subList(`${esc(it[0].rel)}، ${esc(fa(it[0].wd + " " + it[0].nice))}`, it); }).join("") : `<div class="card calm">تا یه هفته دیگه کاری نیست</div>`);
   }
   if (p === "pjs") {
     const pjs = D.projects || [];
-    return head("پروژه‌های من", `${fa(pjs.length)} پروژه؛ سبز = انجام شده، قرمز = عقب افتاده`) + (pjs.length ? pjs.map(g => pjCard(g)).join("") : `<div class="card calm">پروژه‌ای نیست.</div>`);
+    return head("پروژه‌های من", `${fa(pjs.length)} پروژه؛ سبز = انجام شده، قرمز = عقب افتاده`) + (pjs.length ? pjs.map(g => pjCard(g)).join("") : `<div class="card calm">پروژه‌ای نیست</div>`);
   }
   if (p.startsWith("pj:")) {
     const pid = p.slice(3), g = (D.projects || []).find(x => x.pid === pid);
-    if (!g) return head("پروژه", "") + `<div class="card calm">این پروژه دیگه کاری با تو نداره.</div>`;
+    if (!g) return head("پروژه", "") + `<div class="card calm">این پروژه دیگه کاری با تو نداره</div>`;
     const evs = D.events.filter(e => e.pid === pid).sort(sortEv);
     const pd = g.total ? 100 * g.done / g.total : 0, pl = g.total ? 100 * g.late / g.total : 0;
     return head(esc(g.name), `${fa(g.done)} از ${fa(g.total)} کار تو انجام شد${g.late ? `، ${fa(g.late)} تا عقب افتاده` : ""}`, `<i class="m41-pdot" style="--c:${pjColor(pid)}"></i>`)
       + `<div class="m41-bar big"><span class="d" style="width:${pd}%"></span><span class="l" style="width:${pl}%"></span></div>`
       + (evs.length ? subList("عقب افتاده", evs.filter(isLate)) + subList("امروز", evs.filter(e => e.when === "today" && !e.done))
           + subList("روزهای بعد", evs.filter(e => e.when === "next" && !e.done)) + subList("انجام شده", evs.filter(e => e.done))
-        : `<div class="card calm">این هفته کاری از این پروژه با تو نیست.</div>`);
+        : `<div class="card calm">این هفته کاری از این پروژه با تو نیست</div>`);
   }
   if (p === "fl") {
     const res = flOn() ? D.events.filter(flPass).sort(sortEv) : [];
@@ -945,7 +952,7 @@ function pageHTML(p, X) {
       + filterBox() + (flOn() && res.length ? `<div class="card m41-list">${res.slice(0, 150).map(row).join("")}</div>` : "");
   }
   if (p === "spjs" || p.startsWith("spj:") || p.startsWith("spc:")) {
-    if (!D.support || RO) return head("پروژه‌ها", "") + `<div class="card calm">این بخش فقط برای پشتیبان و مدیرپروژه‌ست.</div>`;
+    if (!D.support || RO) return head("پروژه‌ها", "") + `<div class="card calm">این بخش فقط برای پشتیبان و مدیرپروژه‌ست</div>`;
     if (!T) return head("پروژه‌ها", "برنامه تیم") + `<div class="card calm">کارهای تیم در راه‌ست…</div>`;
   }
   if (p === "spjs") {
@@ -954,7 +961,7 @@ function pageHTML(p, X) {
       + (ids.length ? ids.map(pid => { const evs = spEv(pid), c = spCounts(evs);
           const nx = evs.filter(e => !e.done).sort((a, b) => a.date.localeCompare(b.date))[0];
           return pjCard({pid, name: spName(pid), done: c.done, total: c.n, late: c.late, next: !!nx, next_rel: nx ? nx.rel : ""}, `spj:${pid}`); }).join("")
-        : `<div class="card calm">پروژه‌ای نیست.</div>`);
+        : `<div class="card calm">پروژه‌ای نیست</div>`);
   }
   if (p.startsWith("spj:")) {
     const pid = p.slice(4), evs = spEv(pid), c = spCounts(evs);
@@ -963,14 +970,14 @@ function pageHTML(p, X) {
     return head(esc(spName(pid)), `${fa(c.done)} از ${fa(c.n)} انجام شد${c.late ? `، ${fa(c.late)} عقب` : ""}`, `<i class="m41-pdot" style="--c:${pjColor(pid)}"></i>`)
       + `<div class="m41-bar big"><span class="d" style="width:${pd}%"></span><span class="l" style="width:${pl}%"></span></div>`
       + (cats.length ? cats.map(k => spcCard(pid, k, evs.filter(e => spKind(e) === k))).join("")
-        : `<div class="card calm">کاری از این پروژه در برنامه نیست.</div>`);
+        : `<div class="card calm">کاری از این پروژه در برنامه نیست</div>`);
   }
   if (p.startsWith("spc:")) {
     const [, pid, kind] = p.split(":"), own = tOwners();
     const evs = spEv(pid).filter(e => spKind(e) === kind).sort((a, b) => (a.done - b.done) || a.date.localeCompare(b.date));
     const c = spCounts(evs), col = kind === "_in" ? "#6b7280" : KCOL[kind] || "#6b7280";
     return head(esc(spKindName(kind)), `${esc(spName(pid))} · ${fa(c.open)} باز${c.late ? `، ${fa(c.late)} عقب` : ""}`, `<i class="m41-pdot" style="--c:${col}"></i>`)
-      + (evs.length ? `<div class="card m41-list">${evs.map(e => trow(e, own)).join("")}</div>` : `<div class="card calm">کاری نیست.</div>`);
+      + (evs.length ? `<div class="card m41-list">${evs.map(e => trow(e, own)).join("")}</div>` : `<div class="card calm">کاری نیست</div>`);
   }
   return "";
 }
@@ -1003,9 +1010,9 @@ function render() {
     h += revHTML();
     h += `<div class="m41-tiles">`;
     const nw = freshEv();                                   /* round 42: something new for you is visible from home */
-    if (nw.length) h += tileHTML("new", "new", "✨", "تازه برای تو", nw.slice(0, 2).map(e => esc(e.label)).join("، ") + (nw.length > 2 ? "…" : ""), fa(nw.length));
-    h += tileHTML("next", "next", "🗓", "روزهای بعد", next.length ? `${fa(next.length)} کار تا یه هفته دیگه، اولیش ${esc(next[0].rel)}` : "تا یه هفته دیگه کاری نیست", "");
-    h += tileHTML("fl", "fls", "🔎", "فیلتر و جستجو", "انجام شده یا نه، پروژه، نوع کار…", "");
+    if (nw.length) h += tileHTML("new", "new", ic("bell",20), "تازه برای تو", nw.slice(0, 2).map(e => esc(e.label)).join("، ") + (nw.length > 2 ? "…" : ""), fa(nw.length));
+    h += tileHTML("next", "next", ic("calendar",20), "روزهای بعد", next.length ? `${fa(next.length)} کار تا یه هفته دیگه، اولیش ${esc(next[0].rel)}` : "تا یه هفته دیگه کاری نیست", "");
+    h += tileHTML("fl", "fls", ic("search",20), "فیلتر و جستجو", "انجام شده یا نه، پروژه، نوع کار…", "");
     h += `</div>`;
     const pjs = D.projects || [];
     if (pjs.length) h += `<div class="m41-h2">پروژه‌های من <span class="n">${fa(pjs.length)}</span></div>` + pjs.map(g => pjCard(g)).join("");
@@ -1031,19 +1038,19 @@ function reportHTML(today, late) {
   const names = a => a.slice(0, 3).map(e => e.label).join("، ") + (a.length > 3 ? "، …" : "");
   if (sent && !reportEditing) {
     return `<h2>گزارش امروز</h2><div class="card rep"><div class="auto">
-      ${line("✅", sent.done.length, `${fa(sent.done.length)} کار انجام شد`)}${line("⏰", sent.late.length, `${fa(sent.late.length)} کار عقب افتاد`)}
+      ${line(ic("check",14), sent.done.length, `${fa(sent.done.length)} کار انجام شد`)}${line(ic("clock",14), sent.late.length, `${fa(sent.late.length)} کار عقب افتاد`)}
       ${line("○", sent.open.length, `${fa(sent.open.length)} کار مونده`)}</div>
       ${sent.text ? `<div class="idea">«${esc(sent.text)}»</div>` : ""}
       <div class="m41-rep"><span>✓ ${esc(dayAt(sent.created || sent.at))} برای مدیر فرستاده شد</span>${RO ? "" : `<button data-act="rep-edit">ویرایش</button>`}
-        ${sent.edited_at ? `<span class="ed">✎ ویرایش شد، ${esc(dayAt(sent.edited_at))}${(sent.edits || 0) > 1 ? ` (${fa(sent.edits)} بار)` : ""}</span>` : ""}</div></div>`;
+        ${sent.edited_at ? `<span class="ed">${ic("pencil",12)} ویرایش شد، ${esc(dayAt(sent.edited_at))}${(sent.edits || 0) > 1 ? ` (${fa(sent.edits)} بار)` : ""}</span>` : ""}</div></div>`;
   }
-  if (RO) return `<h2>گزارش امروز</h2><div class="card calm">هنوز گزارشی نفرستاده.</div>`;
+  if (RO) return `<h2>گزارش امروز</h2><div class="card calm">هنوز گزارشی نفرستاده</div>`;
   if (!repOpen && !draft && open.length && new Date().getHours() < 15)          // nobody writes the day's report at 9 in the morning
     return `<div class="replater">گزارش آخر روز، عصر همین‌جا میاد <button data-act="rep-open">الان بنویس</button></div>`;
   return `<h2>گزارش امروز</h2><div class="card rep">
     <div class="head"><b>آخر روز، یه جمله</b><span>بقیه‌ش خودکاره</span></div>
-    <div class="auto">${line("✅", doneToday.length, `${fa(doneToday.length)} کار انجام شد`, names(doneToday))}
-      ${line("⏰", delayed.length, `${fa(delayed.length)} کار عقب افتاد`, names(delayed))}
+    <div class="auto">${line(ic("check",14), doneToday.length, `${fa(doneToday.length)} کار انجام شد`, names(doneToday))}
+      ${line(ic("clock",14), delayed.length, `${fa(delayed.length)} کار عقب افتاد`, names(delayed))}
       ${line("○", open.length, `${fa(open.length)} کار مونده`, names(open))}
       ${!doneToday.length && !delayed.length && !open.length ? `<div><i>·</i><span>امروز کاری ثبت نشده</span></div>` : ""}</div>
     <textarea id="repText" rows="3" placeholder="چی کار کردی، چی مونده، مشکلی هست؟"></textarea>
@@ -1110,13 +1117,13 @@ function paintTick(k, on, late) {
 
 function helloHTML() {
   try { if (RO || localStorage.getItem("me-hello-" + TOKEN)) return ""; } catch (_) { return ""; }
-  return `<section class="card hellocard fade"><div class="hh"><b>این صفحه مال توست 👋</b>
+  return `<section class="card hellocard fade"><div class="hh"><b>سه چیز برای شروع</b>
     <button class="shx" data-act="hello-x" aria-label="بستن"><svg width="12" height="12" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="hello"><div><i>۱</i><span>امروز و عقب‌افتاده‌ات همون بالای صفحه‌ست؛ روشون بزن تا باز بشن.<small>«روزهای بعد» و «جستجو» هم کاشی خودشون رو دارن.</small></span></div>
     <div><i>۲</i><span>کاری رو انجام دادی؟ دایره کنارش رو بزن.<small>اشتباه زدی؟ دوباره بزن. روی خود کار بزنی، «روند کار» باز می‌شه: هر قدم رو با تاریخ و ساعت بنویس تا مدیر ببینه.</small></span></div>
-    <div><i>۳</i><span>آخر روز یک خط گزارش بفرست.</span></div>
-    <div><i>۴</i><span>با هم‌تیمی‌ها حرف بزن: دکمه گرد آبی پایین صفحه.<small>مثل تلگرام؛ پیام بنویس یا صدا بفرست.</small></span></div>
-    ${D.support ? `<div><i>۵</i><span>برنامه همه: دکمه «تیم» بالای صفحه.<small>روز، هفته یا ماه هر نفر رو می‌بینی؛ کار رو نگه دار تا جابه‌جا بشه، یادداشت بذار یا کار تازه بده.</small></span></div>` : ""}</div>
+    <div><i>۳</i><span>آخر روز یک خط گزارش بفرست</span></div>
+    <div><i>۴</i><span>با هم‌تیمی‌ها حرف بزن: دکمه گرد آبی پایین صفحه.<small>مثل تلگرام؛ پیام بنویس یا صدا بفرست</small></span></div>
+    ${D.support ? `<div><i>۵</i><span>برنامه همه: دکمه «تیم» بالای صفحه<small>روز، هفته یا ماه هر نفر رو می‌بینی؛ کار رو نگه دار تا جابه‌جا بشه، یادداشت بذار یا کار تازه بده.</small></span></div>` : ""}</div>
     <button class="btn" data-act="hello-x">فهمیدم</button></section>`;
 }
 function dayClosed() {
@@ -1186,13 +1193,13 @@ const OV = (() => {
   return {arm, disarm, leave, setup(o, b) { isOpen = o; onBack = b; }};
 })();
 const SHX = `<button class="shx" data-x aria-label="بستن"><svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
-/* every sheet: ✕ to close; a sheet opened from another one also gets «‹ its title» (and the phone's Back) to return */
+/* every sheet: ✕ to close; a sheet opened from another one also gets «› its title» (and the phone's Back) to return */
 let SHUP = null;
 function openSheet(html, up) {
   const s = $("#sheet");
   if (up && !up.title) up.title = ((s.classList.contains("on") && s.querySelector("h4")) || {}).textContent || "برگشت";
   SHUP = up || null;
-  s.innerHTML = `<div class="shbar"><div class="handle"></div>${SHUP ? `<button class="shb" data-up><b>‹</b><span>${esc(SHUP.title)}</span></button>` : ""}${SHX}</div>` + html;
+  s.innerHTML = `<div class="shbar"><div class="handle"></div>${SHUP ? `<button class="shb" data-up><b>›</b><span>${esc(SHUP.title)}</span></button>` : ""}${SHX}</div>` + html;
   s.classList.add("on"); $("#scrim").classList.add("on"); document.body.classList.add("sheeted");
   s.scrollTop = 0; OV.arm();
 }
@@ -1290,7 +1297,7 @@ function openLate(e) {
   };
   openSheet(`<h4>عقب افتاد</h4><div class="p">${esc(e.label)}، ${esc(pjName(e))}</div>
     <div class="lab">تا کِی طول می‌کشه؟</div><div class="chips" id="dchips">
-    ${[[1, "یه روز"], [2, "دو روز"], [3, "سه روز"], [7, "یه هفته"], [-1, "📅 تاریخ دیگه"]].map(([d, l]) => `<button class="chip${d === 1 ? " on" : ""}" data-d="${d}">${l}</button>`).join("")}</div>
+    ${[[1, "یه روز"], [2, "دو روز"], [3, "سه روز"], [7, "یه هفته"], [-1, "تاریخ دیگه"]].map(([d, l]) => `<button class="chip${d === 1 ? " on" : ""}" data-d="${d}">${l}</button>`).join("")}</div>
     <div id="lateCal" hidden></div>
     <div class="lab">چرا؟</div><textarea id="lateText" rows="2" placeholder="یه جمله کافیه؛ مثلاً «فایل خام هنوز نرسیده»"></textarea>
     <div class="hint">${e.pid === IN ? "تاریخش همین الان جابه‌جا می‌شه و مدیر هم خبردار می‌شه." : "تاریخ رو مدیر جابه‌جا می‌کنه؛ این فقط خبر دادنه."}</div>
@@ -1323,19 +1330,23 @@ async function loadTeam(quiet) {
   try { adoptT(await TFLY); }
   catch (err) { if (!quiet) toast(err.message); }
 }
+/* a tick is the assignee's word: on team rows the box locks for everyone else (the server
+   enforces the same; the panel keeps the master switch). `mine` rides the team payload. */
+const tickHint = e => { const w = (e.who && e.who.length ? e.who : [e.owner]).filter(Boolean);
+  return w.length ? `فقط ${w.slice(0, 2).join(" و ")} می‌تونه تیک بزنه` : "این کار مسئول نداره؛ از پنل اصلی مسئولش رو تعیین کن"; };
 function trow(e, own) {
-  const late = e.when === "late" && !e.done;
+  const late = e.when === "late" && !e.done, lock = e.mine === false;
   let tag = "";
   if (e.delay && !e.done) tag = `<span class="tag orange">عقب${e.delay.days ? "، " + fa(e.delay.days) + " روز" : ""}</span>`;
   else if (late) tag = `<span class="tag red">${esc(e.rel)}</span>`;
   else if (e.when === "next") tag = `<span class="tag">${esc(e.rel)}</span>`;
-  else if (e.notes && e.notes.length) tag = `<span class="tag">💬 ${fa(e.notes_n || e.notes.length)}</span>`;
+  else if (e.notes && e.notes.length) tag = `<span class="tag">${fa(e.notes_n || e.notes.length)}</span>`;
   const who = own ? (own[ekey(e)] || []).join("، ") : "";
   const meta = e.pid === IN ? [e.who && e.who.length ? e.who.join("، ") : "", e.project, e.rep ? "↻" : ""].filter(Boolean).join(" · ")
     : [who, e.project, e.done && e.done_by ? "✓ " + e.done_by : ""].filter(Boolean).join("، ");
   return `<div class="row trow${e.done ? " done" : ""}${late ? " late" : ""}" data-k="${esc(ekey(e))}"${DND ? ' draggable="true"' : ""}>
-    <button class="chk" aria-label="${e.done ? "برگرداندن" : "انجام شد"}">${CHECK}</button>
-    <button class="body"><div class="lbl">${e.pid === IN ? "📌 " : ""}${esc(e.label)}</div><div class="meta">${esc(meta)}</div></button>${tag}</div>`;
+    ${lock ? `<button class="chk lock" aria-label="${esc(tickHint(e))}" disabled>🔒</button>` : `<button class="chk" aria-label="${e.done ? "برگرداندن" : "انجام شد"}">${CHECK}</button>`}
+    <button class="body"><div class="lbl">${e.pid === IN ? '<i class="indt"></i>' : ""}${bdi(e.label)}</div><div class="meta">${esc(meta)}</div></button>${tag}</div>`;
 }
 /* ---- the team's plan: whose, which project, today / week / month ---- */
 let TP = {who: "all", pj: "", range: "today", day: "", wk: 0};
@@ -1384,8 +1395,6 @@ function newBtn(day) {
 }
 /* the team view glides in only on arrival (view/range/person/project/week hop), never on a tick */
 function tEnter(key) { const e = key !== tEnter._l; tEnter._l = key; return e; }
-const tBusy = x => x.late.length || x.today.length || x.next.length || x.doneLate.length;
-const tSplit = P => ({hot: P.filter(x => x.hot), busy: P.filter(x => !x.hot && tBusy(x)), free: P.filter(x => !x.hot && !tBusy(x))});
 function renderTeam() {
   if (!T) { $("#app").innerHTML = segHTML() + `<div class="card calm"><b>…</b>کارهای تیم در راه‌ست</div>`; loadTeam(); return; }
   if (TP.who !== "all" && !tMem(TP.who)) TP.who = "all";
@@ -1402,53 +1411,43 @@ function renderTeam() {
     requestAnimationFrame(() => requestAnimationFrame(() => { c.style.strokeDashoffset = c.dataset.do; })); });
   const pp = $("#tppl");
   if (pp) { if (sl !== null) pp.scrollLeft = sl; else { const on = pp.querySelector(".on"); if (on && on.offsetLeft) pp.scrollLeft = on.offsetLeft - pp.clientWidth / 2 + on.clientWidth / 2; } }
-  document.querySelectorAll(".tmem").forEach(d => d.addEventListener("toggle", () => { TOPEN[d.dataset.m] = d.open; }));
 }
+/* the support home: what needs chasing first (one flat queue, oldest first), then
+   everyone's today at a glance (one row each — tap to enter). Nothing expanded,
+   nothing repeated: the follow-up list and the progress board, in that order. */
 function tTodayAll() {
+  const own = tOwners();
+  const late = tList().filter(e => e.when === "late" && !e.done);
   const people = T.members.map(m => {
     const ev = m.events.filter(tpPass);
-    const late = ev.filter(e => e.when === "late" && !e.done), today = ev.filter(e => e.when === "today");
-    const doneLate = ev.filter(e => e.when === "late" && e.done), next = ev.filter(e => e.when === "next" && e.date <= T.days[14].d);
-    const dl = ev.filter(e => e.delay && !e.done).length, tDone = today.filter(e => e.done).length;
-    return {m, late, today, doneLate, next, dl, tDone, hot: late.length + dl};
-  }).filter(x => !x.m.mgr || x.late.length || x.today.length).filter(x => !TP.pj || x.late.length || x.today.length || x.next.length);
-  people.sort((a, b) => (a.m.mgr - b.m.mgr) || (b.hot - a.hot) || ((b.today.length - b.tDone) - (a.today.length - a.tDone)));
-  const tot = people.reduce((o, x) => { o.t += x.today.length; o.d += x.tDone; o.l += x.late.length; return o; }, {t: 0, d: 0, l: 0});
+    const today = ev.filter(e => e.when === "today"), tDone = today.filter(e => e.done).length;
+    const l = ev.filter(e => e.when === "late" && !e.done).length, dl = ev.filter(e => e.delay && !e.done).length;
+    return {m, t: today.length, d: tDone, l, dl};
+  }).filter(x => !x.m.mgr || x.l || x.t).filter(x => !TP.pj || x.l || x.t);
+  const tot = people.reduce((o, x) => { o.t += x.t; o.d += x.d; o.l += x.l; return o; }, {t: 0, d: 0, l: 0});
   const open = tot.t - tot.d;
   let h = `<section class="hero fade"><div class="t"><div class="hi">${TP.pj ? esc(tpjName()) : "تیم"}، ${esc(fa(T.today_label))}</div>
     <div class="big">${!tot.t && !tot.l ? "تیم امروز آزاده" : !open && !tot.l ? "همه انجام شد" : open ? `${fa(open)} کار باز` : `${fa(tot.l)} کار عقب`}</div>
     <div class="sub">${tot.l ? `<span style="color:var(--red)">${fa(tot.l)} کار از روزهای قبل مونده</span>` : tot.t ? `${fa(tot.d)} از ${fa(tot.t)} کار امروز انجام شده` : "کاری برای امروز ثبت نشده"}</div></div>
     ${ringHTML(tot.d, tot.t)}</section>`;
   h += newBtn();
-  const {hot, busy, free} = tSplit(people);
-  if (hot.length && (busy.length || free.length)) h += `<h2 style="color:var(--red)">نیازمند توجه <span class="n">${fa(hot.length)}</span></h2>`;
-  else if (!hot.length && busy.length) h += `<h2>آدم‌ها</h2>`;
-  const card = ({m, late, today, doneLate, next, dl, tDone, hot}) => {
-    const isOpen = m.id in TOPEN ? TOPEN[m.id] : hot > 0;
-    const allDone = today.length && tDone === today.length && !late.length;
-    const sub = hot ? [late.length ? `${fa(late.length)} کار عقب` : "", dl ? `${fa(dl)} گزارش تأخیر` : ""].filter(Boolean).join("، ")
-      : allDone ? "همه کارهای امروز انجام شد ✓" : today.length ? today.filter(e => !e.done).slice(0, 2).map(e => e.label).join("، ") : "امروز کاری نداره";
-    const list = [...late, ...doneLate, ...today];
-    return `<details class="tmem${hot ? " hot" : allDone ? " ok" : ""}" data-m="${esc(m.id)}"${isOpen ? " open" : ""}>
-      <summary><span class="av">${esc((m.name.trim()[0]) || "؟")}</span><span class="nm"><b>${esc(m.name)}${m.reported ? ` <span class="tag green" style="font-size:12px">گزارش داد</span>` : ""}</b><small>${esc(fa(sub))}</small></span>
-        ${today.length ? `<span class="cnt">${fa(tDone)}/${fa(today.length)}</span>` : ""}<span class="chev">‹</span></summary>
-      <div class="lst">${list.map(e => trow(e)).join("") || `<div class="calm" style="padding:18px">امروز چیزی با ${esc(m.name.split(" ")[0])} نیست</div>`}
-        ${next.length ? (TNEXT.has(m.id) ? `<div class="sub">این هفته</div>${next.map(e => trow(e)).join("")}` : `<button class="more" data-act="t-next" data-m="${esc(m.id)}">این هفته، ${fa(next.length)} کار دیگه</button>`) : ""}
-        <button class="more plan" data-act="t-who" data-m="${esc(m.id)}">برنامه ${esc(m.mgr ? "مدیر" : fname(m.name))} ‹</button></div></details>`;
-  };
-  h += hot.map(card).join("");
-  if (hot.length && busy.length) h += `<h2>بقیه <span class="n">${fa(busy.length)}</span></h2>`;
-  h += busy.map(card).join("");
-  if (!hot.length && !busy.length && !free.length) h += `<div class="card calm"><b>چیزی نیست</b>با این پروژه امروز و این هفته کاری نیست.</div>`;
+  if (late.length) h += `<h2 style="color:var(--red)">عقب‌افتاده‌ها <span class="n">${fa(late.length)}</span></h2><div class="card">${late.map(e => trow(e, own)).join("")}</div>`;
+  else h += `<div class="card calm"><b>✓ عقب‌افتاده‌ای نیست</b>همه سر وقتن</div>`;
+  const busy = people.filter(x => x.l || x.t), free = people.filter(x => !x.l && !x.t);
+  busy.sort((a, b) => (b.l - a.l) || ((b.t - b.d) - (a.t - a.d)));
+  if (busy.length) {
+    h += `<h2>امروز <span class="n">${fa(busy.length)}</span></h2>`;
+    h += busy.map(({m, t, d, l, dl}) => {
+      const pct = t ? Math.round(100 * d / t) : 100, all = t && d === t && !l;
+      const sub = [l ? `${fa(l)} عقب` : "", dl ? `${fa(dl)} گزارش تأخیر` : "",
+                   t ? `${fa(d)} از ${fa(t)} انجام شد` : (l ? "" : "امروز کاری نداره")].filter(Boolean).join(" · ");
+      return `<button class="tmr${l ? " hot" : all ? " ok" : ""}" data-act="t-who" data-m="${esc(m.id)}">
+        <span class="av">${esc(m.mgr ? "م" : (m.name.trim()[0] || "؟"))}</span>
+        <span class="tx"><b>${esc(m.name)}${m.reported ? ` <span class="tag green" style="font-size:12px">گزارش داد</span>` : ""}</b><small>${esc(fa(sub))}</small>
+        <span class="bar"><i style="width:${pct}%"></i></span></span><span class="chev">‹</span></button>`;
+    }).join("");
+  } else h += `<div class="card calm"><b>چیزی نیست</b>${TP.pj ? "با این پروژه کاری نیست." : "امروز کاری ثبت نشده."}</div>`;
   if (free.length) h += `<div class="tfree-names"><span>امروز آزاد:</span>${free.map(x => `<button data-act="t-who" data-m="${esc(x.m.id)}">${esc(tName(x.m))}</button>`).join("، ")}</div>`;
-  const ins = T.internal.filter(tpPass).sort((a, b) => a.done - b.done || a.date.localeCompare(b.date));
-  if (!TP.pj || TP.pj === IN || ins.length) {
-    const io = ins.filter(e => !e.done), il = io.filter(e => e.when === "late").length;
-    const iOpen = "in" in TOPEN ? TOPEN.in : il > 0 || io.some(e => e.when === "today");
-    h += `<details class="tmem${il ? " hot" : ""}" data-m="in"${iOpen ? " open" : ""}>
-      <summary><span class="av">📌</span><span class="nm"><b>${esc(T.in_name)}</b><small>${io.length ? (il ? `${fa(il)} عقب، ` : "") + `${fa(io.length)} باز` : "چیزی باز نیست ✓"}</small></span>${ins.length ? `<span class="cnt">${fa(ins.length - io.length)}/${fa(ins.length)}</span>` : ""}<span class="chev">‹</span></summary>
-      <div class="lst">${ins.length ? ins.map(e => trow(e)).join("") : `<div class="calm" style="padding:18px">هنوز کار داخلی‌ای نیست؛ کارهای دفتر و کارهای جانبی پروژه‌ها اینجا جمع می‌شن.</div>`}</div></details>`;
-  }
   return h;
 }
 const tpjName = () => TP.pj === IN ? T.in_name : ((T.projects.find(p => p.id === TP.pj) || {}).name || "");
@@ -1464,7 +1463,7 @@ function tTodayOne() {
   h += `<div class="tone">${newBtn()}${m.id !== T.me && window.RitmChat && !RO ? `<button class="tmsg" data-act="t-msg" data-m="${esc(m.id)}" aria-label="پیام به ${esc(m.mgr ? "مدیر" : m.name)}"><span class="bub"></span>پیام</button>` : ""}</div>`;
   if (late.length || doneLate.length) h += `<h2 style="color:var(--red)">عقب‌افتاده <span class="n">${fa(late.length)}</span></h2><div class="card">${[...late, ...doneLate].map(e => trow(e)).join("")}</div>`;
   h += `<h2>امروز <span class="n">${fa(today.length)}</span></h2>`;
-  h += today.length ? `<div class="card">${today.map(e => trow(e)).join("")}</div>` : `<div class="card calm"><b>امروز کاری نداره</b>با «کار تازه» برایش کاری بذار.</div>`;
+  h += today.length ? `<div class="card">${today.map(e => trow(e)).join("")}</div>` : `<div class="card calm"><b>امروز کاری نداره</b>با «کار تازه» برایش کاری بذار</div>`;
   if (soon.length) {
     h += `<h2>هفته پیش رو <span class="n">${fa(soon.length)}</span></h2><div class="card">${soon.slice(0, 8).map(e => trow(e)).join("")}
       <button class="more" data-act="t-range" data-v="week">${soon.length > 8 ? `${fa(soon.length - 8)} کار دیگه، ` : ""}برنامه هفته ‹</button></div>`;
@@ -1513,6 +1512,7 @@ async function supCall(path, body, msg) {
   catch (err) { toast(err.message); return false; }
 }
 async function supTick(e, on, note) {
+  if (e.mine === false) { toast(tickHint(e)); return; }
   const k = ekey(e);
   e.done = on; PEND.set(k, {on, t: Date.now()}); buzz(); paintTick(k, on, e.when === "late" && !on);
   const ok = await supCall("/sup/done", {pid: e.pid, month: e.month, key: e.key, done: on, note: note || ""});
@@ -1526,17 +1526,18 @@ async function supTick(e, on, note) {
 function supSheet(e) {
   if (!e) return;
   const who = e.who && e.who.length ? e.who.join("، ") : e.owner || "";
-  let h = `<h4>${e.pid === IN ? "📌 " : ""}${esc(e.label)}</h4><div class="p">${esc(who)} · ${esc(e.project)}${e.pid !== IN ? "، ماه " + fa(e.month) : ""}</div>
-    <div class="tmeta"><span class="tag${e.when === "late" && !e.done ? " red" : ""}">🗓 ${esc(fa(e.wd + " " + e.nice))}، ${esc(e.rel)}</span>
+  let h = `<h4>${e.pid === IN ? '<i class="indt"></i>' : ""}${bdi(e.label)}</h4><div class="p">${esc(who)} · ${esc(e.project)}${e.pid !== IN ? "، ماه " + fa(e.month) : ""}</div>
+    <div class="tmeta"><span class="tag${e.when === "late" && !e.done ? " red" : ""}">${esc(fa(e.wd + " " + e.nice))}، ${esc(e.rel)}</span>
     ${e.rep ? `<span class="tag">↻ ${REP[e.rep]}</span>` : ""}${e.done ? `<span class="tag green">✓ انجام شد${e.done_by ? "، " + esc(e.done_by) : ""}</span>` : ""}
     ${e.shifted ? `<span class="tag orange">جابه‌جا شده</span>` : ""}</div>`;
   if (e.ctitle) h += `<div class="idea"><small>ایده محتوا</small>«${esc(e.ctitle)}»</div>`;
   if (e.desc && e.pid === IN) h += `<div class="idea"><small>توضیح</small>${linkify(e.desc)}</div>`;
   if (e.delay && !e.done) h += `<div class="idea" style="background:var(--orange-soft)"><small>${esc(e.delay.by || "")} گفته عقب می‌افتد</small>${e.delay.days ? fa(e.delay.days) + " روز، " : ""}${esc(e.delay.reason || "")}</div>`;
   h += threadHTML({...e, unread: 0}, "supNote");
+  const can = e.mine !== false, noTick = `<div class="idea" style="margin:14px 0 0"><small>تیک</small>🔒 ${esc(tickHint(e))}</div>`;
   h += e.done
-    ? `<div class="btns"><button class="btn ghost" data-act="t-undo">برگرداندن تیک</button></div>`
-    : `<button class="btn green" data-act="t-done" style="margin-top:14px">انجام شد</button>
+    ? (can ? `<div class="btns"><button class="btn ghost" data-act="t-undo">برگرداندن تیک</button></div>` : noTick)
+    : `${can ? `<button class="btn green" data-act="t-done" style="margin-top:14px">انجام شد</button>` : noTick}
        <div class="btns"><button class="btn ghost" data-act="t-move">جابه‌جایی</button></div>`;
   if (e.pid === IN) h += `<div class="btns"><button class="btn ghost" data-act="t-edit">ویرایش</button><button class="btn red" data-act="t-del">حذف</button></div>`;
   openSheet(h);
@@ -1579,8 +1580,8 @@ function moveSheet(e, preset) {
       const dd = T.days.find(x => x.d === d);
       pv.innerHTML = `<div class="tpv"><b>«${esc(e.label)}»</b> می‌ره به <b>${esc(fa(dd ? dd.wd + " " + dd.nice : d))}</b>.
         ${others.length ? `<div>${fa(others.length)} کار دیگه هم با اون جابه‌جا می‌شه:</div><ul>${others.slice(0, 6).map(c => `<li>${esc(fa(c.title))}</li>`).join("")}${others.length > 6 ? `<li>…</li>` : ""}</ul>` : ""}
-        ${r.publish_moved ? `<div class="w">⚠ ${fa(r.publish_moved)} انتشار هم عقب می‌ره؛ مدیر و کارفرما باید بدانند.</div>` : ""}
-        ${(r.new_conflicts || []).map(c => `<div class="r">⚠ ${esc(fa(c.text))}</div>`).join("")}
+        ${r.publish_moved ? `<div class="w">${ic("warn",15)} ${fa(r.publish_moved)} انتشار هم عقب می‌ره؛ مدیر و کارفرما باید بدانند.</div>` : ""}
+        ${(r.new_conflicts || []).map(c => `<div class="r">${ic("warn",15)} ${esc(fa(c.text))}</div>`).join("")}
         <div class="hint" style="margin-top:4px">صاحب هر کار در صفحه‌اش «تازه» می‌بینه و روی گوشی خبردار می‌شه.</div></div>`;
       go.disabled = false;
     } catch (err) { if (to === d) pv.innerHTML = `<div class="tpv"><span class="r">${esc(err.message)}</span></div>`; }
@@ -1809,7 +1810,7 @@ function srPaint(q) {
   const box = $("#srR"); if (!box || !SRIX) return;
   const res = srSearch(q, SRIX).sort((a, b) => b.score - a.score).slice(0, 60);
   SRRES = res;
-  if (!res.length) { box.innerHTML = `<div class="card calm" style="margin-top:14px">چیزی پیدا نشد.</div>`; return; }
+  if (!res.length) { box.innerHTML = `<div class="card calm" style="margin-top:14px">چیزی پیدا نشد</div>`; return; }
   let h = "", last = "";
   res.forEach((o, i) => {
     const sec = o.sec === "recent" ? "آخرین‌ها" : SR_SEC[o.sec];
@@ -1842,13 +1843,14 @@ let HELD = false;
     title: el => { const e = tfind(el.dataset.k); return e ? e.label : ""; },
     items: el => {
       const e = tfind(el.dataset.k); if (!e) return [];
-      const out = [e.done ? {id: "undo", ic: "\u21A9", t: "برگرداندن"} : {id: "done", ic: "\u2713", t: "انجام شد"},
-        {id: "note", ic: "\uD83D\uDCAC", t: "یادداشت"}, {id: "move", ic: "\uD83D\uDCC5", t: "جابه‌جا"}];
-      if (e.pid === IN) out.push({id: "edit", ic: "\u2710\uFE0F", t: "ویرایش"}, {id: "del", ic: "\uD83D\uDDD1\uFE0F", t: "حذف", red: 1});
+      const out = e.mine === false ? [] : [e.done ? {id: "undo", ic: ic("undo",18,true), t: "برگرداندن"} : {id: "done", ic: ic("check",18), t: "انجام شد"}];
+      out.push({id: "note", ic: ic("chat",18), t: "یادداشت"}, {id: "move", ic: ic("calendar",18), t: "جابه‌جا"});
+      if (e.pid === IN) out.push({id: "edit", ic: ic("pencil",18), t: "ویرایش"}, {id: "del", ic: ic("trash",18), t: "حذف", red: 1});
       return out;
     },
     onOpen: (el, via) => { if (via !== "menu") touchHeld(); },
-    primary: el => { const e = tfind(el.dataset.k); if (!e) return false; supTick(e, !e.done); return true; },
+    primary: el => { const e = tfind(el.dataset.k); if (!e) return false;
+      if (e.mine === false) { toast(tickHint(e)); return true; } supTick(e, !e.done); return true; },
     onPick: async (el, id) => {
       const e = tfind(el.dataset.k); if (!e) return;
       if (id === "done") supTick(e, true);
@@ -1897,7 +1899,6 @@ document.addEventListener("click", async ev => {
     }
     else if (act === "t-msg") { if (window.RitmChat && T.me) RitmChat.open("d:" + [T.me, ta.dataset.m].sort().join("|")); }
     else if (act === "hello-x") { try { localStorage.setItem("me-hello-" + TOKEN, "1"); } catch (_) {} render(); }
-    else if (act === "t-next") { TNEXT.add(ta.dataset.m); render(); }
     else if (act === "t-done") { const e = se(), n = $("#supNote").value.trim(); closeSheet(); if (e) supTick(e, true, n); }
     else if (act === "t-undo") { const e = se(); closeSheet(); if (e) supTick(e, false); }
     else if (act === "t-move") { const e = se(); if (e) moveSheet(e); }
@@ -2002,7 +2003,7 @@ function snapSave() { if (!TOKEN || !D) return; clearTimeout(SNAP_T); SNAP_T = s
 let OFFLINE = null, LAST_OK = null;   /* OFFLINE = snapshot time while cached data is on screen */
 function offlineBanner() {
   if (!OFFLINE) return "";
-  return `<div class="offbar fade">📴 آفلاین — این آخرین وضعیت ذخیره‌شده‌ست <small>(${esc(whenFa(OFFLINE))})</small><button class="lnk" data-act="retry">تلاش دوباره</button></div>`;
+  return `<div class="offbar fade">${ic("cloudOff",16)} آفلاین — این آخرین وضعیت ذخیره‌شده‌ست <small>(${esc(whenFa(OFFLINE))})</small><button class="lnk" data-act="retry">تلاش دوباره</button></div>`;
 }
 function snapLoad() { try { if (!TOKEN) return null; const x = JSON.parse(localStorage.getItem(SNAP) || "null"); if (!x || !x.D || !x.D.events || Date.now() - x.at > 6 * 36e5) return null; return x; } catch (e) { return null; } }
 async function load(quiet) {

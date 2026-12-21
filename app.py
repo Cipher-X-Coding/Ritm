@@ -3897,12 +3897,14 @@ def _sup_member(db, token):
     return mem
 
 
-def _lite(e, today, ts):
+def _lite(e, today, ts, req=None):
     d = parse_jdate(e["date"])
-    return {**{k: e.get(k) for k in ("pid", "project", "month", "key", "kind", "title", "owner", "code", "ctitle", "done", "done_by",
-                                     "done_at", "notes", "notes_n", "delay", "rep", "link", "who", "who_ids", "desc", "group", "made_by", "made_at", "shifted")},
-            "date": e["date"], "label": _me_label(e), "wd": engine.wd(d), "nice": agenda.nice(d), "rel": _rel_fa(d, today),
-            "when": "late" if e["date"] < ts else "today" if e["date"] == ts else "next"}
+    o = {**{k: e.get(k) for k in ("pid", "project", "month", "key", "kind", "title", "owner", "code", "ctitle", "done", "done_by",
+                                  "done_at", "notes", "notes_n", "delay", "rep", "link", "who", "who_ids", "desc", "group", "made_by", "made_at", "shifted")},
+         "date": e["date"], "label": _me_label(e), "wd": engine.wd(d), "nice": agenda.nice(d), "rel": _rel_fa(d, today),
+         "when": "late" if e["date"] < ts else "today" if e["date"] == ts else "next"}
+    o["mine"] = bool(req is not None and _mine(req, e))
+    return o
 
 
 TEAM_AHEAD = 48                                                 # the month view: six weeks from this week's Saturday
@@ -3923,16 +3925,17 @@ def _team_payload(me=None):
             return str(e.get("done_at", "")).startswith(gtoday) if e["done"] else e["date"] >= max(since, lo)
         return True
 
+    req = next((m for m in team if m["id"] == me), None)
     members = []
     for mem in team:
         since = _mem_since(db, mem, ts)
         members.append({"id": mem["id"], "name": mem["name"], "roles": mem.get("roles") or [],
                         "reported": any(r.get("mid") == mem["id"] and r.get("date") == ts for r in reps),
-                        "events": [_lite(e, today, ts) for e in evs if _mine(mem, e) and shown(e, since)]})
+                        "events": [_lite(e, today, ts, req) for e in evs if _mine(mem, e) and shown(e, since)]})
     since = db["settings"].get("tracking_since") or ts
-    mgr = [_lite(e, today, ts) for e in evs if e.get("key") and shown(e, since) and not any(_mine(m, e) for m in team)]
+    mgr = [_lite(e, today, ts, req) for e in evs if e.get("key") and shown(e, since) and not any(_mine(m, e) for m in team)]
     members.append({"id": "mgr", "name": _mgr_name(db), "roles": [], "mgr": True, "events": mgr})
-    internal = [_lite(e, today, ts) for e in evs if e["kind"] == "internal"
+    internal = [_lite(e, today, ts, req) for e in evs if e["kind"] == "internal"
                 and (not e["done"] or str(e.get("done_at", "")).startswith(gtoday))]
     days = []
     for i in range(-7, TEAM_AHEAD + 1):
@@ -4023,14 +4026,18 @@ def sup_done(token):
         db = load()
         mem = _sup_member(db, token)
         p, m, e = _any_event(db, b.get("pid"), b.get("month"), str(b.get("key")))
+        if not _mine(mem, e):
+            # a tick is the assignee's word: support/PM follow up from their page, but only the person
+            # the task belongs to ticks it. The manager's panel (mark_done) keeps the master switch.
+            who = [w for w in (e.get("who") or []) if w]
+            raise PlanError(f"فقط {' و '.join(who[:2])} می‌تونه تیک بزنه." if who
+                            else "این کار مسئول نداره؛ از پنل اصلی مسئولش رو تعیین کن.")
         on = bool(b.get("done", True))
         _set_done(m, [e["key"]], on, mem["name"])
         if on and b.get("note"):
             _add_note(m, e["key"], mem["name"], b["note"], "done", mem["id"])
         if on and (m.get("delays") or {}).get(e["key"]):
             m["delays"][e["key"]]["resolved"] = True
-        if not _mine(mem, e):
-            _sup_log(db, mem, "done" if on else "undone", _me_label(e), e["project"], _clean_note(b.get("note")) if on else "", e)
         save(db)
     return jsonify(_team_payload(mem["id"]))
 
@@ -8109,7 +8116,7 @@ def team_callback(cfg, cb, parts, chat, msg):
     if not e:
         tg.answer_callback(cfg, cb["id"], T("pop.t_gone"))
         return
-    if mem and not is_mgr and not _is_sup(mem) and not agenda.is_mine(mem, e):
+    if mem and not is_mgr and not agenda.is_mine(mem, e):
         tg.answer_callback(cfg, cb["id"], T("pop.t_not_yours"))
         return
     label = _short_task(e)
