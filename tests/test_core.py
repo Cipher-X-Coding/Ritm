@@ -92,7 +92,7 @@ ok("J7. shoot speaks OFFLINE (no lowercase twin)",
    "OFFLINE = false" in SRC["shoot"] and "OFFLINE = !on" in SRC["shoot"] and
    "offline" not in SRC["shoot"])
 for _p in PAGES:
-    _tag = '<script src="/static/core.js?v=1"></script>'
+    _tag = '<script src="/static/core.js?v=2"></script>'
     _main = HTML[_p].rfind("<script>")
     ok(f"J8-{_p}. core.js loads before the inline script",
        _tag in HTML[_p] and HTML[_p].find(_tag) < _main)
@@ -277,7 +277,7 @@ for _p in PAGES:
             _dangle.append(f"{_p}:{_m.group(1)}")
 ok("T4. no dangling var() on any page", not _dangle, "; ".join(_dangle[:6]))
 for _p in PAGES:
-    _tag = '<link rel="stylesheet" href="/static/tokens.css?v=2">'
+    _tag = '<link rel="stylesheet" href="/static/tokens.css?v=3">'
     ok(f"T5-{_p}. tokens.css links before <style>",
        _tag in HTML[_p] and HTML[_p].find(_tag) < HTML[_p].find("<style>"))
 ok("T6. emptied roots are gone",
@@ -334,6 +334,19 @@ ok("W2. client worker serves both offline",
 ok("W3. member worker serves both offline",
    "core.js" in _msw and "tokens.css" in _msw)
 ok("W4. both files are PUBLIC", '"/static/core.js"' in _ap and '"/static/tokens.css"' in _ap)
+
+# ---------------------------------------------------------------- V. cache-buster discipline (?v= must move with the file)
+# Versioned statics are served immutable for a year (see _immutable in app.py):
+# shipping a changed core.js/tokens.css under the same ?v= strands every
+# returning browser on the old bytes (this exact bug once shipped a theme
+# switch that tapped dead). So the hashes below are a tripwire: touch either
+# file, then bump its ?v= on all 5 pages AND record the new hash here.
+import hashlib as _hl
+_V = {"core.js": ("4e4dfcc7a9337e28", "?v=2"), "tokens.css": ("87ad80cb42c5f96b", "?v=3")}
+for _f, (_h, _v) in _V.items():
+    _now = _hl.sha256((ROOT / "static" / _f).read_bytes()).hexdigest()[:16]
+    ok(f"V. {_f} unchanged since {_v} (bump ?v= on all 5 pages, then re-pin)",
+       _now == _h, f"{_f} now {_now}")
 
 print(f"\ncore: {passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)
