@@ -204,6 +204,17 @@ body.sheeted .toast.on{transform:translate(-50%,0)}
 .srow .tt{flex:1;min-width:0;display:flex;flex-direction:column}
 .srow .lbl,.srow .meta{display:block}
 #sheet mark{background:var(--accent-soft);color:inherit;border-radius:4px;padding:0 1px}
+.lnk{font:inherit;color:var(--accent);font-weight:700}
+/* support projects: one category per card — the count first, the bar under */
+.spc{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px 17px;margin:0 0 10px;overflow:hidden}
+.spc i{width:10px;align-self:stretch;border-radius:6px;background:var(--c);flex:none}
+.spc .tx{flex:1;min-width:0}
+.spc b{display:block;font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spc small{display:block;color:var(--muted);font-size:13px;margin-top:1px}
+.spc small em{font-style:normal;color:var(--red);font-weight:700}
+.spc .n{font-size:20px;font-weight:800}
+.spc .chev{color:var(--muted);font-size:20px;line-height:1}
+.spc .f{position:absolute;bottom:0;right:0;height:3px;background:var(--c)}
 .tnew{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border-radius:18px;padding:14px 16px;margin:0 0 8px;background:var(--g-brand);color:var(--accent-ink);font-weight:700;font-size:16px;box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 22%,transparent)}
 .tnew .pl{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:21px;line-height:1;flex:none}
 .tnew small{display:block;font-weight:500;font-size:13px;opacity:.85}
@@ -671,7 +682,7 @@ function segHTML() {
   if (!D.support || RO) return "";
   const late = T ? T.members.reduce((n, m) => n + m.events.filter(e => e.when === "late" && !e.done).length, 0) : 0;
   return `<div class="tsegw"><div class="tseg" role="tablist"><button class="${VIEW === "me" ? "on" : ""}" data-act="view" data-v="me">کارهای من</button>
-    <button class="${VIEW === "team" ? "on" : ""}" data-act="view" data-v="team">تیم${late ? `<i>${fa(late)}</i>` : ""}</button></div><button class="tsrch" data-act="srch" aria-label="جستجو"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>`;
+    <button class="${VIEW === "team" ? "on" : ""}" data-act="view" data-v="team">تیم${late ? `<i>${fa(late)}</i>` : ""}</button></div><button class="tsrch" data-act="srch" aria-label="جستجو"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button class="tsrch" data-act="spjs" aria-label="پروژه‌ها"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></button></div>`;
 }
 /* ---- round 41: colours and names that make a task's project and category obvious at a glance ---- */
 const PJC = ["#0b7a52", "#2f6fde", "#c2410c", "#7c3aed", "#0891b2", "#be185d", "#65a30d", "#b45309", "#4f46e5", "#0f766e"];
@@ -759,9 +770,9 @@ function profileHTML(lateOpen, todayOpen) {
 </section>`;
 }
 
-function pjCard(g) {
+function pjCard(g, to) {
   const pd = g.total ? 100 * g.done / g.total : 0, pl = g.total ? 100 * g.late / g.total : 0;
-  return `<button class="m41-pj m41-pjh" style="--c:${pjColor(g.pid)}" data-act="pg" data-p="pj:${esc(g.pid)}">
+  return `<button class="m41-pj m41-pjh" style="--c:${pjColor(g.pid)}" data-act="pg" data-p="${to || `pj:${esc(g.pid)}`}">
       <div class="m41-pjt"><i></i><b>${esc(g.name)}</b><em>${fa(Math.round(pd))}٪</em><span class="chev">‹</span></div>
       <div class="m41-bar" role="img" aria-label="${fa(Math.round(pd))} درصد انجام، ${fa(Math.round(pl))} درصد عقب"><span class="d" style="width:${pd}%"></span><span class="l" style="width:${pl}%"></span></div>
       <div class="m41-pjm"><span class="g"><i style="background:var(--green)"></i>${fa(g.done)} از ${fa(g.total)} انجام شد</span>
@@ -871,6 +882,24 @@ function filterBox() {
 const listCard = (rows, empty) => rows.length ? `<div class="card m41-list">${rows.map(row).join("")}</div>` : `<div class="card calm">${empty}</div>`;
 const subList = (lab, a) => a.length ? `<div class="m41-h2">${lab} <span class="n">${fa(a.length)}</span></div><div class="card m41-list">${a.map(row).join("")}</div>` : "";
 
+/* ---- support projects: every project, its categories as cards, each category's tasks ----
+   T holds the whole team; these pages only slice it. Rows are the same trow as the team
+   view, so ticking, sheets, moves and menus all behave identically. Nothing is ever
+   expanded here: projects -> categories -> tasks, one tap at a time. */
+const SPC_ORD = ["publish", "trial", "recording", "roughcut", "edit", "design", "scenario", "send", "calendar", "meeting", "report", "planning", "call", "_in"];
+const spKind = e => (e.pid === IN || e.kind === "internal" ? "_in" : e.kind);
+const spKindName = k => k === "_in" ? "کارهای داخلی" : (D.kinds || {})[k] || k;
+const spName = pid => pid === IN ? T.in_name : (T.projects.find(x => x.id === pid) || {}).name || "پروژه";
+const spAll = () => { const seen = new Set(), out = []; tAll().forEach(e => { const k = ekey(e); if (seen.has(k)) return; seen.add(k); out.push(e); }); return out; };
+const spEv = pid => spAll().filter(e => pid === IN ? e.pid === IN && !e.link : e.pid === pid || (e.pid === IN && e.link === pid));
+const spCounts = evs => ({n: evs.length, open: evs.filter(e => !e.done).length, late: evs.filter(e => e.when === "late" && !e.done).length, done: evs.filter(e => e.done).length});
+const spOi = k => { const i = SPC_ORD.indexOf(k); return i < 0 ? 99 : i; };
+function spcCard(pid, k, evs) {
+  const c = spCounts(evs), col = k === "_in" ? "#6b7280" : KCOL[k] || "#6b7280";
+  const pd = c.n ? Math.round(100 * c.done / c.n) : 0;
+  return `<button class="spc" style="--c:${col}" data-act="pg" data-p="spc:${esc(pid)}:${esc(k)}"><i></i><span class="tx"><b>${esc(spKindName(k))}</b><small>${fa(c.open)} باز${c.late ? `، <em>${fa(c.late)} عقب</em>` : ""} · ${fa(c.done)} انجام شد</small></span><span class="n">${fa(c.open)}</span><span class="chev">‹</span><span class="f" style="width:${pd}%"></span></button>`;
+}
+
 function pageHTML(p, X) {
   const head = (title, sub, extra) => `<div class="m41-ph"><button class="m41-back" data-act="pg-back" aria-label="برگشت">›<span>برگشت</span></button></div>
     <div class="m41-pt">${extra || ""}<h1>${title}</h1>${sub ? `<p>${sub}</p>` : ""}</div>`;
@@ -897,7 +926,7 @@ function pageHTML(p, X) {
   }
   if (p === "pjs") {
     const pjs = D.projects || [];
-    return head("پروژه‌های من", `${fa(pjs.length)} پروژه؛ سبز = انجام شده، قرمز = عقب افتاده`) + (pjs.length ? pjs.map(pjCard).join("") : `<div class="card calm">پروژه‌ای نیست.</div>`);
+    return head("پروژه‌های من", `${fa(pjs.length)} پروژه؛ سبز = انجام شده، قرمز = عقب افتاده`) + (pjs.length ? pjs.map(g => pjCard(g)).join("") : `<div class="card calm">پروژه‌ای نیست.</div>`);
   }
   if (p.startsWith("pj:")) {
     const pid = p.slice(3), g = (D.projects || []).find(x => x.pid === pid);
@@ -915,6 +944,34 @@ function pageHTML(p, X) {
     return head("فیلتر و جستجو", flOn() ? (res.length ? `${fa(res.length)} کار پیدا شد` : "چیزی پیدا نشد") : "یکی از گزینه‌ها رو بزن یا بنویس")
       + filterBox() + (flOn() && res.length ? `<div class="card m41-list">${res.slice(0, 150).map(row).join("")}</div>` : "");
   }
+  if (p === "spjs" || p.startsWith("spj:") || p.startsWith("spc:")) {
+    if (!D.support || RO) return head("پروژه‌ها", "") + `<div class="card calm">این بخش فقط برای پشتیبان و مدیرپروژه‌ست.</div>`;
+    if (!T) return head("پروژه‌ها", "برنامه تیم") + `<div class="card calm">کارهای تیم در راه‌ست…</div>`;
+  }
+  if (p === "spjs") {
+    const ids = T.projects.map(x => x.id).concat(spEv(IN).length ? [IN] : []);
+    return head("پروژه‌ها", `${fa(ids.length)} پروژه؛ روی هر کدوم بزن تا دسته‌هاش رو ببینی`)
+      + (ids.length ? ids.map(pid => { const evs = spEv(pid), c = spCounts(evs);
+          const nx = evs.filter(e => !e.done).sort((a, b) => a.date.localeCompare(b.date))[0];
+          return pjCard({pid, name: spName(pid), done: c.done, total: c.n, late: c.late, next: !!nx, next_rel: nx ? nx.rel : ""}, `spj:${pid}`); }).join("")
+        : `<div class="card calm">پروژه‌ای نیست.</div>`);
+  }
+  if (p.startsWith("spj:")) {
+    const pid = p.slice(4), evs = spEv(pid), c = spCounts(evs);
+    const cats = [...new Set(evs.map(spKind))].sort((a, b) => spOi(a) - spOi(b));
+    const pd = c.n ? 100 * c.done / c.n : 0, pl = c.n ? 100 * c.late / c.n : 0;
+    return head(esc(spName(pid)), `${fa(c.done)} از ${fa(c.n)} انجام شد${c.late ? `، ${fa(c.late)} عقب` : ""}`, `<i class="m41-pdot" style="--c:${pjColor(pid)}"></i>`)
+      + `<div class="m41-bar big"><span class="d" style="width:${pd}%"></span><span class="l" style="width:${pl}%"></span></div>`
+      + (cats.length ? cats.map(k => spcCard(pid, k, evs.filter(e => spKind(e) === k))).join("")
+        : `<div class="card calm">کاری از این پروژه در برنامه نیست.</div>`);
+  }
+  if (p.startsWith("spc:")) {
+    const [, pid, kind] = p.split(":"), own = tOwners();
+    const evs = spEv(pid).filter(e => spKind(e) === kind).sort((a, b) => (a.done - b.done) || a.date.localeCompare(b.date));
+    const c = spCounts(evs), col = kind === "_in" ? "#6b7280" : KCOL[kind] || "#6b7280";
+    return head(esc(spKindName(kind)), `${esc(spName(pid))} · ${fa(c.open)} باز${c.late ? `، ${fa(c.late)} عقب` : ""}`, `<i class="m41-pdot" style="--c:${col}"></i>`)
+      + (evs.length ? `<div class="card m41-list">${evs.map(e => trow(e, own)).join("")}</div>` : `<div class="card calm">کاری نیست.</div>`);
+  }
   return "";
 }
 
@@ -922,7 +979,7 @@ function pageHTML(p, X) {
 function pgEnter(pg) { const e = pg !== pgEnter._l; pgEnter._l = pg; return e; }
 
 function render() {
-  if (D.support && !RO && VIEW === "team") return renderTeam();
+  if (D.support && !RO && VIEW === "team" && !PAGE().startsWith("sp")) return renderTeam();
   const evs = D.events;
   const today = evs.filter(e => e.when === "today");
   const late = evs.filter(e => e.when === "late");
@@ -951,7 +1008,7 @@ function render() {
     h += tileHTML("fl", "fls", "🔎", "فیلتر و جستجو", "انجام شده یا نه، پروژه، نوع کار…", "");
     h += `</div>`;
     const pjs = D.projects || [];
-    if (pjs.length) h += `<div class="m41-h2">پروژه‌های من <span class="n">${fa(pjs.length)}</span></div>` + pjs.map(pjCard).join("");
+    if (pjs.length) h += `<div class="m41-h2">پروژه‌های من <span class="n">${fa(pjs.length)}</span></div>` + pjs.map(g => pjCard(g)).join("");
     h += reportHTML(today, late);
   }
   h = offlineBanner() + h;
@@ -1037,7 +1094,7 @@ function adoptT(nt) {
   applyTeamPend(nt);
   if (T && JSON.stringify(nt) === JSON.stringify(T)) return;
   T = nt;
-  if (VIEW !== "team") return;
+  if (VIEW !== "team" && !PAGE().startsWith("sp")) return;
   if (PEND.size || meBusy()) { PDIRTY = true; settleRender(); } else render();
 }
 /* one row, in place: no full repaint, so fast taps never land on a swapped-out list */
@@ -1726,6 +1783,11 @@ function srHome(IX) {
   all.filter(o => o.sec === "proj" && !out.some(x => x.id === o.id)).forEach(o => out.push(o));
   return out;
 }
+function openProjects() {
+  if (!D || !D.support || RO) return;
+  goPage("spjs");
+  if (!T) loadTeam(true);
+}
 async function openSupSearch() {
   if (!D || !D.support || RO) return;
   closeSheet();
@@ -1863,6 +1925,7 @@ document.addEventListener("click", async ev => {
   const act = a.dataset.act;
   const se = () => find($("#sheet").dataset.k);
   if (act === "srch") { openSupSearch(); return; }
+  if (act === "spjs") { openProjects(); return; }
   if (act === "sr-retry") { openSupSearch(); return; }
   if (act === "sr-go") { srGo(+a.dataset.i); return; }
   if (act === "pg") { goPage(a.dataset.p); return; }
@@ -2006,7 +2069,7 @@ liveStart(meBusy, async () => {
   let nd, nt = null;
   try {
     nd = await api("");
-    if (nd.support && !RO && VIEW === "team") nt = await api("/team");
+    if (nd.support && !RO && (VIEW === "team" || PAGE().startsWith("sp"))) nt = await api("/team");
   } catch (_) {   // offline mid-visit: keep the data, raise the banner (never under the fingers)
     if (D && !OFFLINE && !meBusy()) { OFFLINE = LAST_OK || new Date().toISOString(); render(); }
     return false;

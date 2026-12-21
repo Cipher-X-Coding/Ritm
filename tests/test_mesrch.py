@@ -170,11 +170,47 @@ APP = (ROOT / "app.py").read_text(encoding="utf-8")
 ok("S12. /api/me preloads the avatar while the page parses",
    'rel=preload; as=image' in APP and "chat/av/" in APP)
 
+# ---------------------------------------------------------------- S13. support projects browser
+SEG = fn("segHTML")
+ok("S13. projects button rides next to search",
+   SEG.index('data-act="srch"') < SEG.index('data-act="spjs"') and 'aria-label="پروژه‌ها"' in SEG)
+PG = fn("pageHTML")
+ok("S13. three pages: projects, one project, one category",
+   'p === "spjs"' in PG and 'p.startsWith("spj:")' in PG and 'p.startsWith("spc:")' in PG)
+ok("S13. support-only, never read-only",
+   '!D.support || RO' in PG and "فقط برای پشتیبان" in PG)
+ok("S13. pjCard keeps its door, learns an override",
+   "function pjCard(g, to)" in SRC and 'to || `pj:${esc(g.pid)}`' in SRC)
+ok("S13. project page shows category cards, never rows",
+   "spcCard(pid, k" in PG and PG.count("trow(") == 1)
+ok("S13. category page reuses the team rows",
+   "trow(e, own)" in PG and "tOwners()" in PG)
+ok("S13. linked internals fold into their project",
+   'e.link === pid' in SRC and '!e.link' in SRC)
+RN = fn("render")
+ok("S13. browsing projects is not the team view",
+   '!PAGE().startsWith("sp")' in RN)
+AD = fn("adoptT")
+ok("S13. live team data repaints the browser",
+   '!PAGE().startsWith("sp")' in AD)
+ok("S13. live poll keeps fetching while browsing",
+   '(VIEW === "team" || PAGE().startsWith("sp"))' in SRC)
+OP = fn("openProjects")
+ok("S13. the button lands on projects, fetching first",
+   'goPage("spjs")' in OP and "!T" in OP and "loadTeam(true)" in OP)
+ok("S13. one category per card, count first, bar under",
+   ".spc{" in CSS and ".spc .f{" in CSS and ".spc .n{" in CSS)
+
 # ---------------------------------------------------------------- S-live. behavior
 r = subprocess.run(["node", str(ROOT / "tests" / "client" / "mesrch.mjs")],
                    capture_output=True, text=True, cwd=ROOT)
 m = re.search(r"mesrch: (\d+) passed, (\d+) failed", r.stdout)
 ok("S-live. mesrch.mjs green", r.returncode == 0 and m and m.group(2) == "0",
+   (r.stdout.strip().splitlines() or [""])[-1][:120] + r.stderr[:80])
+r = subprocess.run(["node", str(ROOT / "tests" / "client" / "mespjs.mjs")],
+                   capture_output=True, text=True, cwd=ROOT)
+m = re.search(r"mespjs: (\d+) passed, (\d+) failed", r.stdout)
+ok("S-live. mespjs.mjs green", r.returncode == 0 and m and m.group(2) == "0",
    (r.stdout.strip().splitlines() or [""])[-1][:120] + r.stderr[:80])
 
 print(f"\nmesrch: {passed} passed, {failed} failed")
