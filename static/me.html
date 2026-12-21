@@ -191,6 +191,18 @@ body.sheeted .toast.on{transform:translate(-50%,0)}
 .tseg button{flex:1;height:36px;border-radius:10px;font-weight:650;font-size:14.5px;color:var(--ink-2);transition:background var(--t-ui),color var(--t-ui)}
 .tseg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .tseg button i{font-style:normal;font-size:12px;font-weight:700;color:var(--accent-ink);background:var(--red);border-radius:999px;padding:0 6px;margin-inline-start:6px}
+.tsegw{display:flex;gap:8px;align-items:stretch;margin:-8px 0 22px}
+.tsegw .tseg{flex:1;margin:0}
+.tsrch{flex:none;width:42px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink-2);display:grid;place-items:center}
+.srch{position:sticky;top:-10px;z-index:2;display:flex;gap:8px;align-items:center;background:var(--surface);margin:0 -20px;padding:10px 20px 8px}
+.srbox{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;border-radius:12px;background:var(--line-2);padding:0 12px;color:var(--muted)}
+.srbox input{flex:1;min-width:0;border:0;background:none;outline:none;font:inherit;font-size:16px;color:var(--ink);padding:11px 0}
+.srsec{font-size:12.5px;font-weight:700;color:var(--muted);margin:14px 2px 2px}
+.srow{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:11px 2px;border-bottom:1px solid var(--line-2);min-height:44px}
+.srow:last-child{border-bottom:0}
+.srow .tt{flex:1;min-width:0;display:flex;flex-direction:column}
+.srow .lbl,.srow .meta{display:block}
+#sheet mark{background:var(--accent-soft);color:inherit;border-radius:4px;padding:0 1px}
 .tnew{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border-radius:18px;padding:14px 16px;margin:0 0 8px;background:var(--g-brand);color:var(--accent-ink);font-weight:700;font-size:16px;box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 22%,transparent)}
 .tnew .pl{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:21px;line-height:1;flex:none}
 .tnew small{display:block;font-weight:500;font-size:13px;opacity:.85}
@@ -657,8 +669,8 @@ function row(e) {
 function segHTML() {
   if (!D.support || RO) return "";
   const late = T ? T.members.reduce((n, m) => n + m.events.filter(e => e.when === "late" && !e.done).length, 0) : 0;
-  return `<div class="tseg" role="tablist"><button class="${VIEW === "me" ? "on" : ""}" data-act="view" data-v="me">کارهای من</button>
-    <button class="${VIEW === "team" ? "on" : ""}" data-act="view" data-v="team">تیم${late ? `<i>${fa(late)}</i>` : ""}</button></div>`;
+  return `<div class="tsegw"><div class="tseg" role="tablist"><button class="${VIEW === "me" ? "on" : ""}" data-act="view" data-v="me">کارهای من</button>
+    <button class="${VIEW === "team" ? "on" : ""}" data-act="view" data-v="team">تیم${late ? `<i>${fa(late)}</i>` : ""}</button></div><button class="tsrch" data-act="srch" aria-label="جستجو"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>`;
 }
 /* ---- round 41: colours and names that make a task's project and category obvious at a glance ---- */
 const PJC = ["#0b7a52", "#2f6fde", "#c2410c", "#7c3aed", "#0891b2", "#be185d", "#65a30d", "#b45309", "#4f46e5", "#0f766e"];
@@ -1548,6 +1560,198 @@ function taskForm(e, pre) {
   };
 }
 
+/* ============ «پشتیبان» search: the same box the main panel has ============
+   One search over the team's plan: a day («فردا»، «شنبه»، «۲۶ آذر»), a person,
+   a project, a content (number, code or the words of its title) or any task —
+   notes and delay reasons included. Same forgiveness: the wrong keyboard
+   layout, one typo, whole-number matches. A tap lands where the thing lives:
+   the task's sheet, the person's filter, the project's filter, or the day
+   on the month grid. */
+const srEnNum = s => String(s ?? "").replace(/[۰-۹]/g, c => "۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c));
+const srNorm = s => srEnNum(String(s || "")).replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/ة/g, "ه").replace(/[\u200c\u200f\u200e]/g, " ").replace(/[أإآ]/g, "ا").replace(/ؤ/g, "و").replace(/[ًٌٍَُِّْ]/g, "").toLowerCase();
+const SRLAYOUT = {q: "ض", w: "ص", e: "ث", r: "ق", t: "ف", y: "غ", u: "ع", i: "ه", o: "خ", p: "ح", "[": "ج", "]": "چ", a: "ش", s: "س", d: "ی", f: "ب", g: "ل", h: "ا", j: "ت", k: "ن", l: "م", ";": "ک", "'": "گ", z: "ظ", x: "ط", c: "ز", v: "ر", b: "ذ", n: "د", m: "پ", ",": "و", "\\": "پ", C: "ژ", H: "آ"};
+const srToFa = s => [...s].map(c => SRLAYOUT[c] ?? SRLAYOUT[c.toLowerCase()] ?? c).join("");
+const WDFA = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"];
+const srTI = () => T.days.findIndex(d => d.d === T.today);
+const srOff = d => { const i = T.days.findIndex(x => x.d === d); return i < 0 ? (d < T.today ? -14 : 60) : i - srTI(); };
+const srCells = () => { const ds = T.days, ti = srTI(); const s = Math.max(0, ti - ds[ti].wi); return new Set(ds.slice(s, s + 42).map(d => d.d)); };
+const srWday = nm => { const w = nm.replace(/ /g, ""); const f = T.days.find(d => d.d >= T.today && d.wd.replace(/ /g, "") === w); return f ? f.d : null; };
+function srDay(tok, next) {
+  const ds = T.days, ti = srTI(), at = o => ds[ti + o] ? ds[ti + o].d : null;
+  let d = null, n = 1;
+  if (tok === "امروز") d = at(0);
+  else if (tok === "فردا") d = at(1);
+  else if (tok === "پسفردا" || (tok === "پس" && next === "فردا")) { d = at(2); n = tok === "پس" ? 2 : 1; }
+  else if (tok === "دیروز") d = at(-1);
+  else if (tok === "سه" && next === "شنبه") { d = srWday("سه شنبه"); n = 2; }
+  else if (WDFA.findIndex(w => srNorm(w).replace(/ /g, "") === tok) >= 0) d = srWday(WDFA[WDFA.findIndex(w => srNorm(w).replace(/ /g, "") === tok)]);
+  else {
+    let m = tok.match(/^(1[34]\d\d)[./-](\d{1,2})[./-](\d{1,2})$/);
+    if (m) { const c = `${m[1]}.${m[2].padStart(2, "0")}.${m[3].padStart(2, "0")}`; if (ds.some(x => x.d === c)) d = c; }
+    else if ((m = tok.match(/^(\d{1,2})[./](\d{1,2})$/))) {
+      const a = +m[1], b = +m[2], [mo, da] = a <= 12 && b > 12 ? [a, b] : b <= 12 && a > 12 ? [b, a] : [a, b];
+      if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31) { const f = ds.find(x => +x.d.split(".")[1] === mo && x.dn === da); if (f) d = f.d; }
+    }
+    else if (/^\d{1,2}$/.test(tok)) {
+      const mi = JM.findIndex(x => srNorm(x) === next);
+      if (mi >= 0) { const f = ds.find(x => x.dn === +tok && +x.d.split(".")[1] === mi + 1); if (f) { d = f.d; n = 2; } }
+    }
+  }
+  return d ? {d, n} : null;
+}
+function srFuzzy(h, t) {                                   // one typo: a missing, extra or swapped letter
+  const ws = h.split(/[\s،«»()]+/);
+  return ws.some(w => { if (Math.abs(w.length - t.length) > 1 || w.length < 3) return false;
+    let i = 0, j = 0, e = 0; while (i < w.length && j < t.length) { if (w[i] === t[j]) { i++; j++; continue; }
+      if (++e > 1) return false;
+      if (w[i + 1] === t[j] && w[i] === t[j + 1]) { i += 2; j += 2; continue; }
+      if (w.length > t.length) i++; else if (t.length > w.length) j++; else { i++; j++; } }
+    return e + (w.length - i) + (t.length - j) <= 1; });
+}
+function srHi(text, toks) {                                // highlight on the original text (srNorm keeps positions)
+  const N = srNorm(text), marks = new Array(text.length).fill(false);
+  toks.filter(t => t.length >= 2 || /\d/.test(t)).forEach(t => { let i = N.indexOf(t); while (i >= 0) { for (let k = i; k < i + t.length; k++) marks[k] = true; i = N.indexOf(t, i + t.length); } });
+  let out = "", on = false; [...text].forEach((c, i) => { if (marks[i] !== on) { out += on ? "</mark>" : "<mark>"; on = marks[i]; } out += esc(c); });
+  return out + (on ? "</mark>" : "");
+}
+const SR_SEC = {day: "روز", content: "محتوا", task: "کارها", team: "نفرات", proj: "پروژه‌ها"};
+function srIndex() {
+  const it = [];
+  const add = o => { o.T = srNorm(o.t); o.S = srNorm(`${o.sub || ""} ${o.kw || ""} ${/[\u200c]/.test(o.t) ? o.t.replace(/[\u200c]/g, "") : ""}`); o.N = srNorm(o.deep || "");
+    const K = `${o.T} ${srNorm(o.kw || "")}`; o.nums = new Set((K.match(/\d+/g) || []).map(x => String(+x)).concat(K.match(/\d{4}/g) || [])); it.push(o); };
+  const own = tOwners(), seen = new Set(), evs = [];
+  tAll().forEach(e => { const k = ekey(e); if (seen.has(k)) return; seen.add(k); evs.push(e); });
+  const byDate = {}; evs.forEach(e => (byDate[e.date] = byDate[e.date] || []).push(e));
+  T.members.forEach(m => {
+    const td = m.events.filter(e => e.date === T.today), left = td.filter(e => !e.done).length;
+    add({id: `m:${m.id}`, sec: "team", t: m.mgr ? "مدیر" : m.name,
+      sub: `${m.roles.join("، ") || "مدیر"}${td.length ? `، امروز ${left ? fa(left) + " کار مونده" : "همه انجام شد"}` : ""}`,
+      kw: `تیم نفر عضو کارهای ${m.roles.join(" ")}`, base: 2.5, mid: m.id});
+  });
+  const pjOpen = pid => evs.filter(e => !e.done && (pid === IN ? e.pid === IN : e.pid === pid)).length;
+  T.projects.forEach(p => { const o = pjOpen(p.id);
+    add({id: `j:${p.id}`, sec: "proj", t: p.name, sub: o ? `${fa(o)} کار باز` : "کاری باز نیست", kw: "پروژه", base: 2.8, pid: p.id}); });
+  add({id: `j:${IN}`, sec: "proj", t: T.in_name, sub: `کارهای داخلی${(() => { const o = pjOpen(IN); return o ? `، ${fa(o)} باز` : ""; })()}`, kw: "پروژه داخلی دفتر", base: 2.4, pid: IN});
+  evs.forEach(e => {
+    const pub = e.kind === "publish", code = srEnNum(e.code || "");
+    const notes = (e.notes || []).map(x => x.text).join(" ") + " " + ((e.delay && e.delay.reason) || "") + " " + (e.desc || "");
+    const who = (own[ekey(e)] || []).join("، ");
+    add({id: `e:${ekey(e)}`, sec: pub ? "content" : "task", code: pub ? code : "",
+      t: pub ? (e.ctitle ? `«${e.ctitle}»` : `محتوای ${fa(/^\d{4}$/.test(code) ? code : code.slice(-2) || "?")}`) : e.label,
+      sub: `${e.project}، ${e.wd} ${e.nice}${who ? `، ${who}` : ""}`,
+      kw: `${kindName(e)} ${e.owner || ""} ${who} ${e.code || ""} ${e.ctitle || ""} ${e.project}`,
+      deep: notes, date: e.date, dn: srOff(e.date), done: e.done,
+      tag: e.done ? ["انجام شد", "green"] : e.delay ? ["عقب اعلام شد", "orange"] : e.when === "late" ? [e.rel, "red"] : null,
+      base: pub ? (e.ctitle ? 1.2 : .6) : .8, k: ekey(e)});
+  });
+  return {it, byDate};
+}
+function srScore(o, toks) {
+  let sc = 0;
+  for (const t of toks) {
+    let b = 0;
+    if (/^\d+$/.test(t)) {                                 // numbers match whole numbers only («۷» is not «۱۷»)
+      if (o.code && t.length === 4 && o.code === t) b = 4.5;
+      else if (o.nums.has(String(+t)) || o.nums.has(t)) b = /\d/.test(o.T) && new RegExp(`(^|\\D)0*${+t}(\\D|$)`).test(o.T) ? 3 : 2;
+    } else {
+      const te = t.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&");
+      const w = new RegExp("(^|[\\s،«(])" + te);
+      if (w.test(o.T)) b = o.T.startsWith(t) ? 3.6 : 3.2; else if (o.T.includes(t)) b = 2.2;
+      else if (w.test(o.S)) b = 1.6; else if (o.S.includes(t)) b = 1.1;
+      else if (t.length >= 3 && o.N.includes(t)) b = .7;
+      else if (t.length >= 3 && (srFuzzy(o.T, t) || t.length >= 4 && srFuzzy(o.S, t))) b = .9;
+    }
+    if (!b) return -1;
+    sc += b;
+  }
+  sc += o.base || 0;
+  if (o.T === toks.join(" ")) sc += 3;                     // the exact name wins
+  if (o.dn != null) { const x = o.dn; sc += 1.6 * Math.exp(-Math.abs(x) / (x >= 0 ? 8 : 4)); if (o.done) sc -= .4; }
+  const r = SR_REC.indexOf(o.id); if (r >= 0) sc += 1.5 - r * .15;
+  return sc;
+}
+let SR_REC = [];
+try { SR_REC = JSON.parse(localStorage.getItem("me.sr." + TOKEN) || "[]"); } catch (_) {}
+function srRemember(id) { if (!id || id.startsWith("d:")) return; SR_REC = [id, ...SR_REC.filter(x => x !== id)].slice(0, 8);
+  try { localStorage.setItem("me.sr." + TOKEN, JSON.stringify(SR_REC)); } catch (_) {} }
+let SR = {toks: [], fixed: ""}, SRRES = [], SRIX = null;
+function srSearch(q, IX) {
+  const all = IX.it;
+  let toks = srNorm(q).replace(/[«»"']/g, " ").trim().split(/\s+/).filter(Boolean);
+  if (!toks.length) return srHome(IX);
+  let day = null;
+  for (let i = 0; i < toks.length; i++) { const r = srDay(toks[i], toks[i + 1]); if (r) { day = r.d; toks.splice(i, r.n); break; } }
+  let pool = all;
+  const res = [];
+  if (day != null) {
+    const evs = IX.byDate[day] || [], open = evs.filter(e => !e.done).length, x = tDayOf(day);
+    if (x && srCells().has(day)) res.push({id: `d:${day}`, sec: "day", t: `${x.wd} ${x.nice}`,
+      sub: evs.length ? `${fa(evs.length)} کار${open && day <= T.today ? `، ${fa(open)} مونده` : ""}` : "کاری ثبت نشده",
+      score: toks.length ? 2 : 99, day});
+    pool = all.filter(o => o.date === day);
+    if (!toks.length) pool.forEach(o => res.push({...o, score: 5 + (o.base || 0) - (o.done ? 1 : 0)}));
+  }
+  const scoreAll = (tk, src) => src.map(o => ({o, s: srScore(o, tk)})).filter(x => x.s >= 0).map(x => ({...x.o, score: x.s}));
+  if (toks.length) {
+    let hits = scoreAll(toks, pool);
+    SR.fixed = "";
+    const raw = q.trim();
+    if (/[a-z;\[\]',\\]/i.test(raw)) {
+      const fq = srToFa(raw), ft = srNorm(fq).trim().split(/\s+/).filter(Boolean);
+      const fh = scoreAll(ft, pool);
+      if (fh.length && (!hits.length || Math.max(...fh.map(x => x.score)) > Math.max(...hits.map(x => x.score)) + 1)) { hits = fh; toks = ft; SR.fixed = fq; }
+    }
+    res.push(...hits);
+  }
+  SR.toks = toks;
+  return res;
+}
+function srHome(IX) {
+  SR.toks = []; SR.fixed = "";
+  const all = IX.it, by = id => all.find(o => o.id === id), out = [];
+  SR_REC.map(by).filter(Boolean).slice(0, 4).forEach(o => out.push({...o, sec: "recent"}));
+  all.filter(o => o.sec === "proj" && !out.some(x => x.id === o.id)).forEach(o => out.push(o));
+  return out;
+}
+async function openSupSearch() {
+  if (!D || !D.support || RO) return;
+  closeSheet();
+  if (!T) { await loadTeam(true); if (!T) return toast("کارهای تیم بار نشد؛ وصل نیستی؟"); }
+  SRIX = srIndex(); SRRES = [];
+  openSheet(`<div class="srch"><div class="srbox"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="srQ" placeholder="پروژه، محتوا، نفر، روز یا هر کلمه‌ای…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="جستجو"></div></div><div id="srR"></div>`);
+  delete $("#sheet").dataset.k; delete $("#sheet").dataset.team;
+  const inp = $("#srQ");
+  inp.addEventListener("input", () => srPaint(inp.value));
+  inp.addEventListener("keydown", ev => { if (ev.key === "Enter" && SRRES.length) { ev.preventDefault(); srGo(0); } });
+  srPaint("");
+  setTimeout(() => inp.focus(), 350);
+}
+function srPaint(q) {
+  const box = $("#srR"); if (!box || !SRIX) return;
+  const res = srSearch(q, SRIX).sort((a, b) => b.score - a.score).slice(0, 60);
+  SRRES = res;
+  if (!res.length) { box.innerHTML = `<div class="card calm" style="margin-top:14px">چیزی پیدا نشد.</div>`; return; }
+  let h = "", last = "";
+  res.forEach((o, i) => {
+    const sec = o.sec === "recent" ? "آخرین‌ها" : SR_SEC[o.sec];
+    if (sec !== last) { h += `<div class="srsec">${sec}</div>`; last = sec; }
+    h += `<button class="srow" data-act="sr-go" data-i="${i}"><span class="tt"><span class="lbl">${srHi(o.t, SR.toks)}</span>${o.sub ? `<span class="meta">${srHi(o.sub, SR.toks)}</span>` : ""}</span>${o.tag ? `<span class="tag ${o.tag[1] || ""}">${esc(o.tag[0])}</span>` : ""}</button>`;
+  });
+  if (SR.fixed) h += `<div class="hint">منظورت «${esc(SR.fixed)}» بود؟</div>`;
+  box.innerHTML = h;
+}
+function srGo(i) {
+  const o = SRRES[i]; if (!o) return;
+  srRemember(o.id);
+  if (o.sec === "content" || o.sec === "task" || o.sec === "recent" && o.k) { const e = tfind(o.k); if (e) return supSheet(e); closeSheet(); return toast("این کار دیگه در برنامه نیست."); }
+  closeSheet();
+  VIEW = "team"; try { sessionStorage.setItem("me-view-" + TOKEN, VIEW); } catch (_) {}
+  if (o.sec === "team" || o.sec === "recent" && o.mid) { TP.who = o.mid; TP.range = "today"; tpSave(); render(); scrollTo(0, 0); }
+  else if (o.sec === "proj" || o.sec === "recent" && o.pid) { TP.who = "all"; TP.pj = o.pid; TP.range = "today"; tpSave(); render(); scrollTo(0, 0); }
+  else if (o.sec === "day") { TP.range = "month"; TP.day = o.day; tpSave(); render();
+    setTimeout(() => { const sec = $("#tmday"); if (sec) sec.scrollIntoView({block: "start", behavior: RM() ? "auto" : "smooth"}); }, 60); }
+}
+
 let HELD = false;
 /* the row's own menu: right-click on desktop, long-press on the phone.
    Swipe right ticks the task; swipe left opens this same menu. */
@@ -1641,6 +1845,8 @@ document.addEventListener("click", async ev => {
   if (!a) return;
   const act = a.dataset.act;
   const se = () => find($("#sheet").dataset.k);
+  if (act === "srch") { openSupSearch(); return; }
+  if (act === "sr-go") { srGo(+a.dataset.i); return; }
   if (act === "pg") { goPage(a.dataset.p); return; }
   if (act === "pg-back") { pageBack(); return; }
   if (act === "retry") { a.disabled = true;
@@ -1695,7 +1901,9 @@ document.addEventListener("click", async ev => {
   s.addEventListener("touchmove", e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0);
     if (dy > 0) { s.style.transition = "none"; s.style.transform = `translateY(${dy}px)`; } }, {passive: true});
   s.addEventListener("touchend", () => { if (y0 === null) return; s.style.transition = s.style.transform = ""; if (dy > 90) closeSheet(); y0 = null; });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet();
+    if (e.key === "/" && D && D.support && !RO && !$("#sheet").classList.contains("on")
+        && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "")) { e.preventDefault(); openSupSearch(); } });
 })();
 
 /* from a push: open that task; if it moved beyond this week, say where it went instead of doing nothing */
