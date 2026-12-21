@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-page="c">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f2f6f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="referrer" content="no-referrer">
@@ -377,13 +377,14 @@ body{font-variant-numeric:tabular-nums}
 .icsvg{flex:none;vertical-align:-3px}
 button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
+<link rel="stylesheet" href="/static/design.css?v=1">
 </head>
 <body>
 <div class="lux" aria-hidden="true"><i></i><i></i><i></i></div>
 <main id="app"><div aria-label="در حال باز شدن" style="padding-top:8px"><div class="sk" style="width:36%;height:18px"></div><div class="sk" style="width:58%;height:40px"></div>
   <div class="sk" style="width:70%;height:16px"></div><div class="sk" style="height:8px;margin-bottom:30px"></div><div class="sk" style="height:84px;border-radius:22px"></div><div class="sk" style="height:220px;border-radius:22px"></div></div></main>
 <div class="scrim" id="scrim"></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="false"></div>
 <div class="toast" id="toast"></div>
 <script src="/static/voice.js?v=33"></script>
 <script src="/static/core.js?v=3"></script>
@@ -989,5 +990,6 @@ function chatLazy() {
 })();
 </script>
 <button class="cfab" id="cfab" hidden aria-label="پیام‌ها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/></svg><i id="cfabN"></i><span class="cfab-tip">گفتگو با پشتیبانی</span></button>
+<script src="/static/design.js?v=1"></script>
 </body>
 </html>
