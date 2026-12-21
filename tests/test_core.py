@@ -280,6 +280,10 @@ for _p in PAGES:
     _tag = '<link rel="stylesheet" href="/static/tokens.css?v=3">'
     ok(f"T5-{_p}. tokens.css links before <style>",
        _tag in HTML[_p] and HTML[_p].find(_tag) < HTML[_p].find("<style>"))
+for _p in PAGES:
+    _pre = '<link rel="preload" href="/static/fonts/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin>'
+    ok(f"T5b-{_p}. the font preloads before the CSS needs it",
+       _pre in HTML[_p] and HTML[_p].find(_pre) < HTML[_p].find("<style>"))
 ok("T6. emptied roots are gone",
    not roots_of(STYLE["c"]) and len(roots_of(STYLE["index"])) == 2 and
    all("--ink" not in b or "#f5f5f7" not in b for b in roots_of(STYLE["me"])))

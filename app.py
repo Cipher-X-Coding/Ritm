@@ -3765,7 +3765,10 @@ def me_data(token):
             mem["opened_at"] = datetime.now().isoformat(timespec="seconds")
             mem.setdefault("first_opened_at", mem["opened_at"])
             save(db)
-    return jsonify(_me_payload(db, mem))
+    r = jsonify(_me_payload(db, mem))
+    if mem.get("photo"):                                    # the face starts flying while the page still parses
+        r.headers["Link"] = f"</api/me/{token}/chat/av/{mem['id']}?v={mem['photo']}>; rel=preload; as=image"
+    return r
 
 
 @app.post("/api/me/<token>/done")

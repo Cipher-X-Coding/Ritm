@@ -14,6 +14,7 @@
 <link rel="icon" href="/static/icons/icon-192.png?v=41">
 <title>کارهای من</title>
 <script>try{var t=localStorage.getItem("ritm.theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preload" href="/static/fonts/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/tokens.css?v=3">
 <style>
 @font-face{font-family:"Vazirmatn";src:url("/static/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
@@ -690,7 +691,7 @@ function dayAt(iso) {
 }
 const avUrl = () => D.member.photo ? (TOKEN ? `/api/me/${TOKEN}/chat/av/${D.member.id}?v=${D.member.photo}` : `/api/chat/av/${D.member.id}?v=${D.member.photo}`) : "";
 const avHTML = (big) => { const u = avUrl(), n = (D.member.name || "؟").trim()[0];
-  return `<div class="m41-av"${big ? ` style="width:${big}px;height:${big}px"` : ""}>${u ? `<img src="${esc(u)}" alt="" onerror="this.remove()">` : esc(n)}</div>`; };
+  return `<div class="m41-av"${big ? ` style="width:${big}px;height:${big}px"` : ""}>${u ? `<img src="${esc(u)}" alt="" fetchpriority="high" decoding="async" onerror="this.remove()">` : esc(n)}</div>`; };
 
 /* which folds are open (remembered on this phone) and the filter */
 let FL = {st: "", pj: "", kind: "", tm: "", q: "", df: "", dt: ""};
@@ -1259,8 +1260,10 @@ function openLate(e) {
 /* ============ «پشتیبان»: everyone's day, and tasks for anyone ============ */
 const tAll = () => T ? T.members.flatMap(m => m.events).concat(T.internal) : [];
 const tfind = k => tAll().find(e => ekey(e) === k);
+let TFLY = null;   // one /team flight at a time: tab, search and boot all await the same promise
 async function loadTeam(quiet) {
-  try { adoptT(await api("/team")); }
+  if (!TFLY) TFLY = api("/team").then(r => { TFLY = null; return r; }, err => { TFLY = null; throw err; });
+  try { adoptT(await TFLY); }
   catch (err) { if (!quiet) toast(err.message); }
 }
 function trow(e, own) {
@@ -1726,15 +1729,19 @@ function srHome(IX) {
 async function openSupSearch() {
   if (!D || !D.support || RO) return;
   closeSheet();
-  if (!T) { await loadTeam(true); if (!T) return toast("کارهای تیم بار نشد؛ وصل نیستی؟"); }
-  SRIX = srIndex(); SRRES = [];
   openSheet(`<div class="srch"><div class="srbox"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="srQ" placeholder="پروژه، محتوا، نفر، روز یا هر کلمه‌ای…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="جستجو"></div></div><div id="srR"></div>`);
   delete $("#sheet").dataset.k; delete $("#sheet").dataset.team;
   const inp = $("#srQ");
   inp.addEventListener("input", () => srPaint(inp.value));
   inp.addEventListener("keydown", ev => { if (ev.key === "Enter" && SRRES.length) { ev.preventDefault(); srGo(0); } });
-  srPaint("");
   setTimeout(() => inp.focus(), 350);
+  if (T) { SRIX = srIndex(); srPaint(inp.value); return; }
+  SRIX = null; SRRES = [];                                    // the box is up at once; the team fills in
+  $("#srR").innerHTML = `<div class="card calm">کارهای تیم در راه‌ست…</div>`;
+  await loadTeam(true);
+  if (!document.contains(inp)) return;                        // this box closed meanwhile
+  if (!T) { $("#srR").innerHTML = `<div class="card calm">کارهای تیم بار نشد. <button class="lnk" data-act="sr-retry">تلاش دوباره</button></div>`; return; }
+  SRIX = srIndex(); srPaint(inp.value);
 }
 function srPaint(q) {
   const box = $("#srR"); if (!box || !SRIX) return;
@@ -1856,6 +1863,7 @@ document.addEventListener("click", async ev => {
   const act = a.dataset.act;
   const se = () => find($("#sheet").dataset.k);
   if (act === "srch") { openSupSearch(); return; }
+  if (act === "sr-retry") { openSupSearch(); return; }
   if (act === "sr-go") { srGo(+a.dataset.i); return; }
   if (act === "pg") { goPage(a.dataset.p); return; }
   if (act === "pg-back") { pageBack(); return; }
@@ -1948,6 +1956,7 @@ async function load(quiet) {
       }
     } catch (_) {} }
     if (D.support && !RO && !T && VIEW !== "team") loadTeam(true);
+    chatLazy();
     snapSave();
     let want = (location.hash.match(/^#t=([^&]+)/) || [])[1] || (new URLSearchParams(location.search).get("task") ? encodeURIComponent(new URLSearchParams(location.search).get("task")) : "");
     try { const w = sessionStorage.getItem("ritm-open-task"); if (w && !quiet) { sessionStorage.removeItem("ritm-open-task"); want = encodeURIComponent(w); } } catch (_) {}
@@ -1961,7 +1970,8 @@ async function load(quiet) {
 }
 { const snap = snapLoad(); if (snap) { D = snap.D; document.title = "کارهای " + (D.member ? D.member.name : "من");
   if (navigator.onLine === false) OFFLINE = new Date(snap.at).toISOString();
-  try { render(); } catch (e) { D = null; } } }
+  try { render(); } catch (e) { D = null; }
+  if (D && D.support && !RO) loadTeam(true); } }   // team data flies next to the fresh load, not after it
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/me/sw.js", {scope: "/me/"}).catch(() => {});
 addEventListener("offline", () => { if (D && !OFFLINE && !meBusy()) { OFFLINE = LAST_OK || new Date().toISOString(); render(); } });
 addEventListener("online", () => load(true));
@@ -1977,14 +1987,13 @@ function chatStart() {
   RitmChat.init({base: `/api/me/${TOKEN}/chat`, sw: "/me/sw.js", swScope: "/me/", arm: () => OV.arm(), disarm: () => OV.disarm(),
     onUnread: c => { n.textContent = c ? fa(c > 99 ? "99+" : c) : ""; fab.setAttribute("aria-label", c ? `پیام‌ها، ${fa(c)} پیام تازه` : "پیام‌ها"); }});
 }
-/* chat + voice arrive after the first paint: ~150KB off the critical path. Absence is already guarded (vPlay/vSaid/chatStart). */
+/* chat + voice arrive after the first data: ~150KB that never races the plan, the font or the face. Absence is already guarded (vPlay/vSaid/chatStart). */
 function chatLazy() {
   if (window.RitmChat || chatLazy.on) return; chatLazy.on = 1;
   const js = (s, ok) => { const e = document.createElement("script"); e.src = s; e.onload = ok;
     e.onerror = () => { chatLazy.on = 0; addEventListener("online", chatLazy, {once: true}) }; document.head.appendChild(e) };
   js("/static/voice.js?v=33", () => js("/static/chat.js?v=38", chatStart));
 }
-chatLazy();
 /* back here from the studio / recording page without a reload: open what it asked for, keep Back honest */
 addEventListener("pageshow", ev => { if (!ev.persisted) return;
   try { const w = sessionStorage.getItem("ritm-open-task"); if (w && D) { sessionStorage.removeItem("ritm-open-task"); const x = find(w); if (x) openTask(x); } } catch (_) {}

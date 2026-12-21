@@ -29,6 +29,9 @@ function elStub() {
 
 const setTimeoutReal = setTimeout, clearTimeoutReal = clearTimeout;
 const store = new Map(), els = new Map(), listeners = {};
+const headScripts = [];
+let fetchImpl = async () => { throw new TypeError("no net"); };
+const fetchLog = [];
 const world = {
   location: { pathname: "/me/abc", hash: "", search: "", origin: "http://x", href: "http://x/me/abc" },
   history: { state: null, pushState() {}, replaceState() {}, back() {}, go() {} },
@@ -41,7 +44,7 @@ const world = {
   clearTimeout: (...a) => clearTimeoutReal(...a),
   addEventListener: (t, f) => ((listeners[t] ||= []).push(f)),
   getComputedStyle: () => ({ getPropertyValue: () => "" }),
-  fetch: async () => { throw new TypeError("no net"); },
+  fetch: (...a) => fetchImpl(...a),
   scrollTo() {}, scrollY: 0, scrollX: 0, innerHeight: 800, innerWidth: 1200,
   visualViewport: { height: 800, offsetTop: 0, _ls: {},
     addEventListener(t, f) { (this._ls[t] ||= []).push(f); },
@@ -55,13 +58,14 @@ globalThis.self = globalThis;
 globalThis.document = {
   title: "", visibilityState: "visible", activeElement: { tagName: "BODY" },
   documentElement: { style: { setProperty(k, v) { this[k] = v; }, removeProperty(k) { delete this[k]; } }, dataset: {} },
-  head: { appendChild() {} },
+  head: { appendChild(e) { headScripts.push(e.src || e.href || ""); } },
   body: { innerHTML: "", style: { setProperty() {}, removeProperty() {} }, classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, appendChild() {} },
-  createElement: () => elStub(),
+  createElement: tag => { const e = elStub(); if (tag === "script") setTimeoutReal(() => { if (e.onload) e.onload(); }, 5); return e; },
   querySelector: s => { if (!els.has(s)) els.set(s, elStub()); return els.get(s); },
   getElementById: () => null,
   querySelectorAll: () => [],
   addEventListener: (t, f) => ((listeners["doc:" + t] ||= []).push(f)),
+  contains: () => true,
 };
 
 eval(CORE + "\n;\n" + SRC + `
@@ -72,6 +76,7 @@ eval(CORE + "\n;\n" + SRC + `
   setD(d){ D = d; }, setT(t){ T = t; },
   get VIEW(){ return VIEW; }, setVIEW(v){ VIEW = v; },
   get TP(){ return TP; }, get RES(){ return SRRES; }, get FIX(){ return SR.fixed; },
+  loadTeam, load, get T(){ return T; },
   sheet(){ return document.querySelector("#sheet").innerHTML; } };`);
 await new Promise(r => setTimeoutReal(r, 60));
 const page = globalThis.__page;
@@ -104,10 +109,11 @@ const E4 = ev({ _i: -1, key: "ed.1", kind: "edit", label: "ادیت", owner: "ا
 const E5 = ev({ _i: 0, pid: "_in", project: "دفتر", month: "", key: "in.9", kind: "internal", label: "خرید باطری", desc: "قلمی و نیم‌قلمی", who: ["سارا"] });
 const E6 = ev({ _i: 9, key: "mt.1", kind: "meeting", label: "جلسه تحلیل", owner: "مدیر" });
 const E7 = ev({ _i: 3, key: "rv.1", kind: "edit", label: "بررسی ۱۷ کلیپ", owner: "ادیتور" });
-page.setD({ support: true, member: { id: "m1", name: "سارا محمدی", roles: ["پشتیبان"] },
+const DSEED = { support: true, member: { id: "m1", name: "سارا محمدی", roles: ["پشتیبان"] },
   kinds: { publish: "انتشار", recording: "جلسه ضبط", edit: "ادیت", meeting: "جلسه", internal: "کار داخلی" },
-  today: TODAY, today_label: "دوشنبه ۳۰ آذر", events: [], projects: [], reports: [] });
-page.setT({ me: "m1", today: TODAY, today_label: "دوشنبه ۳۰ آذر",
+  today: TODAY, today_label: "دوشنبه ۳۰ آذر", events: [], projects: [], reports: [] };
+page.setD(DSEED);
+const TSEED = { me: "m1", today: TODAY, today_label: "دوشنبه ۳۰ آذر",
   members: [
     { id: "m1", name: "سارا محمدی", roles: ["پشتیبان"], events: [E1, E2, E3, E4, E5, E7] },
     { id: "m2", name: "علی رضایی", roles: ["ادیتور"], events: [E3, E6] },
@@ -115,7 +121,8 @@ page.setT({ me: "m1", today: TODAY, today_label: "دوشنبه ۳۰ آذر",
   ],
   internal: [E5],
   projects: [{ id: "p1", name: "ویلای شمال" }, { id: "p2", name: "کافه ری‌برند" }],
-  people: [], days, office: {}, in_name: "کارهای داخلی" });
+  people: [], days, office: {}, in_name: "کارهای داخلی" };
+page.setT(TSEED);
 const IX = page.srIndex();
 const top = q => { const r = page.srSearch(q, IX).sort((a, b) => b.score - a.score); return r[0]; };
 const ids = q => page.srSearch(q, IX).map(o => o.id);
@@ -200,6 +207,30 @@ page.VV.height = 740; page.VV.fire("resize"); // a hiding URL bar is not a keybo
 ok("vv: small shrinks ignored", page.sheetVar("--vvy") === "0px", page.sheetVar("--vvy"));
 page.VV.height = 800; page.VV.fire("resize");
 ok("vv: keyboard away, sheet home", page.sheetVar("--vvy") === "0px", page.sheetVar("--vvy"));
+
+// ------------------------------------------------ boot: data first, one flight, instant box
+ok("boot: no chat scripts race the first paint", !headScripts.some(x => x && x.endsWith(".js")), headScripts.join(","));
+fetchImpl = async url => { fetchLog.push(url);
+  const j = String(url).endsWith("/team") ? TSEED : DSEED;
+  return { ok: true, json: async () => JSON.parse(JSON.stringify(j)) }; };
+page.setD(DSEED); page.setT(null); page.setVIEW("me");
+await Promise.all([page.loadTeam(true), page.loadTeam(true), page.openSupSearch()]);
+ok("single flight: three callers, one /team", fetchLog.filter(u => String(u).endsWith("/team")).length === 1, fetchLog.join(","));
+page.setT(null); fetchLog.length = 0;
+{
+  const p = page.openSupSearch(); // not awaited: the box must be up before the team lands
+  ok("search opens instantly, skeleton first", page.sheet().includes('id="srQ"') && els.get("#srR").innerHTML.includes("در راه‌ست"),
+    page.sheet().slice(0, 120) + " / " + els.get("#srR").innerHTML.slice(0, 80));
+  await p;
+  const painted = els.get("#srR").innerHTML;
+  ok("team fills the open box", page.T && painted.includes("srow"), painted.slice(0, 120));
+}
+headScripts.length = 0; fetchLog.length = 0; page.setT(null);
+await page.load(true);
+await new Promise(r => setTimeoutReal(r, 30)); // voice onload chains chat
+ok("data lands before chat flies", fetchLog.length && !String(fetchLog[0]).includes("voice.js")
+  && headScripts.some(x => x.includes("voice.js")) && headScripts.some(x => x.includes("chat.js")),
+  fetchLog.join(",") + " / " + headScripts.join(","));
 
 console.log(`\nmesrch: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
