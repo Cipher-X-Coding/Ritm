@@ -14,6 +14,7 @@
 <script>(function(){var l=document.createElement("link");l.rel="manifest";l.href=location.pathname.replace(/\/+$/,"")+"/manifest.webmanifest";document.head.appendChild(l)})()</script>
 <title>تقویم محتوایی</title>
 <script>try{var t=localStorage.getItem("ritm.theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preload" href="/static/fonts/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/tokens.css?v=3">
 <style>
 @font-face{font-family:"Vazirmatn";src:url("/static/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
@@ -915,7 +916,7 @@ if (navigator.onLine === false) {   // don't wait for the failure: show the snap
   if (c0) { D = c0.d; OFFLINE = c0.at; render(); }
 }
 load().then(() => {
-  pushInit();
+  pushInit(); chatLazy();
   const q = new URLSearchParams(location.search), o = q.get("open");
   if (o) { history.replaceState(null, "", location.pathname); openItem(o); }
 });
@@ -957,14 +958,13 @@ function chatStart() {
   RitmChat.init({base: `/api/c/${TOKEN}/chat`, sw: "/c/sw.js", swScope: "/c/", arm: () => OV.arm(), disarm: () => OV.disarm(),
     onUnread: c => { n.textContent = c ? fa(c > 99 ? "99+" : c) : ""; fab.setAttribute("aria-label", c ? `پیام‌ها، ${fa(c)} پیام تازه` : "پیام‌ها"); if (c > (chatStart._p || 0)) { n.classList.remove("pop"); void n.offsetWidth; n.classList.add("pop"); } chatStart._p = c; }});
 }
-/* chat arrives after the first paint: ~150KB off the critical path */
+/* chat arrives after the first data: ~150KB that never races the calendar or the font */
 function chatLazy() {
   if (window.RitmChat || chatLazy.on) return; chatLazy.on = 1;
   const js = (s, ok) => { const e = document.createElement("script"); e.src = s; e.onload = ok;
     e.onerror = () => { chatLazy.on = 0; addEventListener("online", chatLazy, {once: true}) }; document.head.appendChild(e) };
   js("/static/chat.js?v=38", chatStart);
 }
-chatLazy();
 
 /* the rows' own menu: right-click on desktop, long-press on the phone; swipe right opens the row */
 (function () {

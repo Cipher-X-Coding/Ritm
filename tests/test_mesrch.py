@@ -150,6 +150,26 @@ ok("S11. height capped to the visible area, vh fallback kept",
    "max-height:88vh" in CSS.replace(" ", "")
    and "min(88dvh,calc(var(--vvh,100dvh)-16px))" in CSS.replace(" ", ""))
 
+# ---------------------------------------------------------------- S12. slow-net boot order
+ME_C = (ROOT / "static" / "c.html").read_text(encoding="utf8")
+LT = fn("loadTeam")
+ok("S12. one /team flight, shared", "TFLY" in LT and 'api("/team").then' in LT and "await TFLY" in LT)
+ok("S12. support prefetches /team next to the fresh load, not after",
+   "if (D && D.support && !RO) loadTeam(true);" in SRC)
+ok("S12. the box opens before the team lands",
+   OP.find("openSheet(`") < OP.find("await loadTeam(true)"))
+ok("S12. skeleton now, retry on failure",
+   "در راه‌ست" in OP and 'data-act="sr-retry"' in OP and 'act === "sr-retry"' in SRC)
+ok("S12. me chat waits for the first data",
+   "chatLazy();" in fn("load") and "\nchatLazy();\n" not in SRC)
+ok("S12. c chat waits for the first data",
+   "pushInit(); chatLazy();" in ME_C and "\nchatLazy();\n" not in ME_C)
+ok("S12. the face flies first class",
+   'fetchpriority="high"' in SRC and 'decoding="async"' in SRC)
+APP = (ROOT / "app.py").read_text(encoding="utf-8")
+ok("S12. /api/me preloads the avatar while the page parses",
+   'rel=preload; as=image' in APP and "chat/av/" in APP)
+
 # ---------------------------------------------------------------- S-live. behavior
 r = subprocess.run(["node", str(ROOT / "tests" / "client" / "mesrch.mjs")],
                    capture_output=True, text=True, cwd=ROOT)
