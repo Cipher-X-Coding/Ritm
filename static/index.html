@@ -1393,6 +1393,10 @@ const wdi=d=>(d+2)%7;                       // 0 = Saturday … 6 = Friday
 const MONTHS=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
 const WEEK=["شنبه","یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه"];
 const faNum=s=>String(s).replace(/\d/g,c=>"۰۱۲۳۴۵۶۷۸۹"[c]);
+const taskTime=t=>t?`، ساعت ${faNum(t)}`:"";
+const timeCmp=(a,b)=>String(a.time||"").localeCompare(String(b.time||""));
+const byDateTime=(a,b)=>(a.d-b.d)||timeCmp(a,b);
+const byDateTimeDesc=(a,b)=>(b.d-a.d)||timeCmp(b,a);
 const enNum=s=>String(s).replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c));
 const parseJ=s=>{const m=enNum(s||"").match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/);return m?j2d(+m[1],+m[2],+m[3]):null};
 const isoJ=d=>{const[y,m,dd]=d2j(d);return `${y}.${String(m).padStart(2,"0")}.${String(dd).padStart(2,"0")}`};
@@ -1665,7 +1669,7 @@ function recClash(d,ctx){
 }
 
 /* ---- the truth: problems, waiting, actions ---- */
-function overdueEvents(pid){const s=since();return AGENDA.events.filter(e=>(KIND[e.kind]||e.kind==="custom")&&!e.done&&e.d<TODAY&&e.d>=s&&e.d>=TODAY-14&&(!pid||e.pid===pid)).sort((a,b)=>a.d-b.d)}
+function overdueEvents(pid){const s=since();return AGENDA.events.filter(e=>(KIND[e.kind]||e.kind==="custom")&&!e.done&&e.d<TODAY&&e.d>=s&&e.d>=TODAY-14&&(!pid||e.pid===pid)).sort(byDateTime)}
 function dismissed(k){const v=(SETTINGS.dismissed||{})[k];return !!v&&(v==="always"||parseJ(v)>TODAY)}
 const cfKey=c=>`cf:${c.date}:${c.kind}`;
 function upcomingConflicts(pid){return AGENDA.conflicts.filter(c=>c.d>=TODAY&&c.d<=TODAY+10&&!dismissed(cfKey(c))&&(!pid||c.items.some(i=>i.pid===pid)))}
@@ -1740,14 +1744,14 @@ function orphanEvents(pid,days=14){const have=new Set((SETTINGS.team||[]).flatMa
 function focusOf(p){
   if(p.mode==="custom"){
     const evs=AGENDA.events.filter(e=>e.pid===p.id&&e.kind==="custom"),open=evs.filter(e=>!e.done),late=open.filter(e=>e.d<TODAY);
-    const next=open.filter(e=>e.d>=TODAY).sort((a,b)=>a.d-b.d)[0];
+    const next=open.filter(e=>e.d>=TODAY).sort(byDateTime)[0];
     return late.length?{tone:"bad",t:`${faNum(late.length)} کار سفارشی عقب‌افتاده`,s:"برای پیگیری، بخش‌های پروژه را باز کنین",go:`#/p/${p.id}/sections`}
-      :next?{tone:"calm",t:"بعدی در بخش سفارشی",s:`${esc(faNum(shortT(next.title)))} · ${wname(next.d)} ${nice(next.d)}`,go:`#/p/${p.id}/sections`}
+      :next?{tone:"calm",t:"بعدی در بخش سفارشی",s:`${esc(faNum(shortT(next.title)))} · ${wname(next.d)} ${nice(next.d)}${taskTime(next.time)}`,go:`#/p/${p.id}/sections`}
       :{tone:"ok",t:"کاری عقب نیفتاده",s:`${faNum((p.sections||[]).length)} بخش نام‌دار، جدا از برنامه ماهانه`,go:`#/p/${p.id}/sections`};
   }
   const live=p.months.filter(m=>parseJ(m.summary.last_publish.date)>=TODAY);
   const roots=[];live.forEach(m=>filmRoots(contentsOf(p,m)).forEach(r=>roots.push({...r,m})));
-  roots.sort((a,b)=>b.n-a.n||a.e.d-b.e.d);
+  roots.sort((a,b)=>b.n-a.n||byDateTime(a.e,b.e));
   if(roots.length){const r=roots[0],more=roots.length-1;
     return {tone:"bad",t:`${rootName(r)} از ${rel(r.e.d)} عقب افتاده`,s:(r.n>1?`${faNum(r.n)} محتوا پشتش منتظرند`:esc(r.e.owner||""))+(more?`؛ و ${faNum(more)} کار عقب‌افتاده دیگه`:""),go:`#/p/${p.id}/${r.m.month}`}}
   const w=live.flatMap(m=>(m.waiting||[]).map(x=>({...x,m})));
@@ -1765,7 +1769,7 @@ function focusHTML(p,small){const f=focusOf(p);
   return `<div class="focus ${f.tone}${small?" sm":""}" ${f.go&&!small?`onclick="go('${f.go}')" role="link"`:""}><i></i><div><b>${f.t}</b>${f.s?`<span>${f.s}</span>`:""}</div>${f.go&&!small?`<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>`:""}</div>`}
 function nextHTML(p){
   const e=nextStep(p);if(!e)return "";
-  return `<div class="nx"><small>بعدی</small><b>${KIND[e.kind].t}</b>، ${wname(e.d)} ${nice(e.d)} <span class="hint">(${rel(e.d)})</span></div>`;
+  return `<div class="nx"><small>بعدی</small><b>${KIND[e.kind].t}</b>، ${wname(e.d)} ${nice(e.d)}${taskTime(e.time)} <span class="hint">(${rel(e.d)})</span></div>`;
 }
 
 /* ---- decisions: everything that needs the manager, one list, two buttons each ---- */
@@ -1861,7 +1865,7 @@ function overdueSheet(pid){
       <div class="box">${g.items.map(e=>`<div class="odr" data-k="${e.pid}|${e.month}|${e.key}">
         <button class="chk" aria-label="انجام شد" onclick="odTick(this)">${CHECK}</button>
         <button class="odt" onclick="taskSheet('${e.pid}','${e.month}','${e.key}')"><b>${esc(faNum(shortT(e.title)))}</b>
-          <span>${rel(e.d)}، ${esc(who(e))}${e.delay?`، <em class="dl">عقب اعلام شد</em>`:""}</span></button></div>`).join("")}</div></div>`).join("")}
+          <span>${rel(e.d)}${taskTime(e.time)}، ${esc(who(e))}${e.delay?`، <em class="dl">عقب اعلام شد</em>`:""}</span></button></div>`).join("")}</div></div>`).join("")}
     <div class="foot">${groups.length>1?`<button class="pill big ghost" onclick="odBatch('',this)">همه ${faNum(list.length)} کار انجام شده بود</button>`:""}
       <button class="pill big ghost" onclick="freshStart(this)">شروع تازه از امروز</button></div>
     <div class="hint" style="text-align:center;margin-top:8px">«شروع تازه» چیزی رو انجام‌شده ثبت نمی‌کنه؛ فقط روزهای قبل از امروز دیگه عقب‌افتاده حساب نمی‌شوند.</div>`);
@@ -1907,7 +1911,7 @@ function renderToday(){
   const dc=conflictsOn(SEL);
   const banner=dc.length&&SEL!==TODAY?`<div class="alert red" style="margin-bottom:14px"><div class="ic">!</div><div class="tx"><b>${esc(dc[0].text)}</b></div>
     <button class="pill" onclick="conflictSheet('${dc[0].date}','${dc[0].kind}')">حل تداخل</button></div>`:"";
-  const sort=a=>[...a].sort((x,y)=>prio(x)-prio(y)||x.project.localeCompare(y.project,"fa"));
+  const sort=a=>[...a].sort((x,y)=>prio(x)-prio(y)||(x.d-y.d)||timeCmp(x,y)||x.project.localeCompare(y.project,"fa"));
   const have=teamRoles(), teamEvs=evs.filter(e=>isTeamEv(e,have)), mineOpen=open.filter(e=>!isTeamEv(e,have)), mineDone=done.filter(e=>!isTeamEv(e,have));
   const body=!evs.length?`<div class="calm"><div class="big">${ic("sprout",40)}</div><b>کاری برای این روز ثبت نشده</b>روز خوبی برای فکر کردن به ایده‌های تازه</div>`:
     `${banner}${allDone?`<div class="alldone"><div class="check sm">${CHECK}</div><b>${SEL===TODAY?"امروز تموم شد.":"همه کارهای این روز انجام شد."}</b><span>${faNum(evs.length)} کار تیک خورد.</span></div>`:
@@ -2411,7 +2415,7 @@ function mountPulse(animate,el){
   beats.forEach(e=>{const x=X(e.d+.5),h=e.kind==="recording"?50:34;
     path+=` L${(x+w*1.7).toFixed(1)} ${base} L${(x+w).toFixed(1)} ${base+5} L${(x+w*.25).toFixed(1)} ${base-h} L${(x-w*.45).toFixed(1)} ${base+9} L${(x-w*1.2).toFixed(1)} ${base}`;
     const st=e.done||e.d<s?"done":e.d<TODAY?"late":e.kind==="recording"?"rec":"next";
-    caps.push(`<circle class="pc ${st}" cx="${(x+w*.25).toFixed(1)}" cy="${base-h}" r="${e.kind==="recording"?5:4.2}" data-x="${x.toFixed(1)}" onclick="taskSheet('${e.pid}','${e.month}','${e.key}')"><title>${esc((KIND[e.kind]?KIND[e.kind].t:"")+(e.code?" "+cnum(e.code):"")+"، "+wname(e.d)+" "+nice(e.d))}</title></circle>`)});
+    caps.push(`<circle class="pc ${st}" cx="${(x+w*.25).toFixed(1)}" cy="${base-h}" r="${e.kind==="recording"?5:4.2}" data-x="${x.toFixed(1)}" onclick="taskSheet('${e.pid}','${e.month}','${e.key}')"><title>${esc((KIND[e.kind]?KIND[e.kind].t:"")+(e.code?" "+cnum(e.code):"")+"، "+wname(e.d)+" "+nice(e.d)+taskTime(e.time))}</title></circle>`)});
   path+=` L${pad} ${base}`;
   const tIn=TODAY>=d0&&TODAY<d1,tx=Math.max(pad,Math.min(W-pad,X(TODAY+.5))),cut=TODAY<d0?W:TODAY>=d1?0:tx;
   host.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="ریتم انتشار ماه ${faNum(m.month)}">
@@ -2436,7 +2440,7 @@ function miniRing(f){const C=2*Math.PI*7;return `<svg class="ir" viewBox="0 0 18
 function islandData(){
   const evs=eventsOn(TODAY),tot=evs.length,done=evs.filter(e=>e.done).length;
   const cf=upcomingConflicts().filter(c=>c.d<=TODAY+7),od=overdueEvents();
-  const rec=AGENDA.events.filter(e=>e.kind==="recording"&&!e.done&&e.d>=TODAY).sort((a,b)=>a.d-b.d)[0];
+  const rec=AGENDA.events.filter(e=>e.kind==="recording"&&!e.done&&e.d>=TODAY).sort(byDateTime)[0];
   return {tot,done,cf,od,rec};
 }
 function islandCompact(D){
@@ -2453,7 +2457,7 @@ function islandExpanded(D){
   let h=`<div class="is-x"><div class="is-h">${miniRing(D.tot?D.done/D.tot:0)}<div><b>${D.tot?(D.done===D.tot?"امروز تموم شد ✓":`${faNum(D.done)} از ${faNum(D.tot)} کار امروز`):"امروز کاری ثبت نشده"}</b><small>${D.tot&&D.done<D.tot?`${faNum(D.tot-D.done)} کار مونده`:greeting()}</small></div></div>`;
   if(D.cf.length) h+=row("red","!",esc(D.cf[0].text),`${wname(D.cf[0].d)} ${nice(D.cf[0].d)}، ${rel(D.cf[0].d)}`,`conflictSheet('${D.cf[0].date}','${D.cf[0].kind}')`);
   if(D.od.length) h+=row("orange",ic("clock",16),`${faNum(D.od.length)} کار از روزهای قبل تیک نخورده`,"مرور و تیک گروهی",`overdueSheet()`);
-  if(D.rec) h+=row("blue",icon("recording",16),`ضبط بعدی، ${esc(D.rec.project)}`,`${wname(D.rec.d)} ${nice(D.rec.d)}، ${rel(D.rec.d)}`,`taskSheet('${D.rec.pid}','${D.rec.month}','${D.rec.key}')`);
+  if(D.rec) h+=row("blue",icon("recording",16),`ضبط بعدی، ${esc(D.rec.project)}`,`${wname(D.rec.d)} ${nice(D.rec.d)}${taskTime(D.rec.time)}، ${rel(D.rec.d)}`,`taskSheet('${D.rec.pid}','${D.rec.month}','${D.rec.key}')`);
   if(ROUTE.v!=="today") h+=row("",ic("sun",18),"برو به امروز","برنامه و کارهای امروز",`go('#/today')`);
   return h+`</div>`;
 }
@@ -2491,7 +2495,7 @@ function contentState(c){const li=c.stages.findIndex(x=>x.late);return c.cur<0?"
 function filmRoots(cs){
   const by=new Map();
   cs.forEach(c=>c.stages.forEach((x,j)=>{if(!x.late)return;const k=x.e.key,o=by.get(k)||{e:x.e,j,n:0,code:c.code};o.n++;by.set(k,o)}));
-  return [...by.values()].sort((a,b)=>b.n-a.n||a.e.d-b.e.d);
+  return [...by.values()].sort((a,b)=>b.n-a.n||byDateTime(a.e,b.e));
 }
 function rootName(r){const R=r.e.key.match(/^r(\d)/),n=R?" "+faNum(R[1]):"";
   return r.j===0?`سناریوی ضبط${n}`:r.j===1?`جلسه ضبط${n}`:`${STAGES[r.j]} محتوای ${cnum(r.code)}`}
@@ -2512,12 +2516,12 @@ function frCard(c){
       <div class="fr-pips">${c.stages.map((x,j)=>`<i class="${x.done?"d":x.late?"l":j===c.cur?"c":""}"></i>`).join("")}</div>
       ${c.cur<0?`<div class="fr-ok">✓</div>`:""}
       <div class="fr-t ${c.title?"":"empty"}">${c.title?esc(c.title):"بدون عنوان"}</div></div>
-    <div class="fr-d">${wname(c.pub.d)} ${nice(c.pub.d)}</div></div>`;
+    <div class="fr-d">${wname(c.pub.d)} ${nice(c.pub.d)}${taskTime(c.pub.time)}</div></div>`;
 }
 function fcapHTML(p,m,c){
-  return `<div class="fc-h"><b>محتوای ${cnum(c.code)}</b><span class="tag">${esc(c.ctype)}</span><span class="hint">انتشار ${wname(c.pub.d)} ${nice(c.pub.d)}، ${rel(c.pub.d)}</span></div>
+  return `<div class="fc-h"><b>محتوای ${cnum(c.code)}</b><span class="tag">${esc(c.ctype)}</span><span class="hint">انتشار ${wname(c.pub.d)} ${nice(c.pub.d)}${taskTime(c.pub.time)}، ${rel(c.pub.d)}</span></div>
     <div class="cc-t fc-t ${c.title?"":"empty"}" id="fcT" title="برای نوشتن عنوان بزنین">${c.title?esc(c.title):"عنوان یا ایده…"}</div>
-    <div class="fc-st">${c.stages.map((x,j)=>`<span class="${x.done?"d":x.late?"l":j===c.cur?"c":""}">${x.done?"✓ ":""}${x.t}${x.e&&!x.done?` <small>${nice(x.e.d)}</small>`:""}</span>`).join("<i>‹</i>")}</div>
+    <div class="fc-st">${c.stages.map((x,j)=>`<span class="${x.done?"d":x.late?"l":j===c.cur?"c":""}">${x.done?"✓ ":""}${x.t}${x.e&&!x.done?` <small>${nice(x.e.d)}${taskTime(x.e.time)}</small>`:""}</span>`).join("<i>‹</i>")}</div>
     ${(m.waiting||[]).filter(w=>w.code===c.code).map(w=>`<div class="fc-w ${w.late?"late":w.soon?"soon":""}"><span>${w.t==="scn"?"سناریو":"ویدیو"} منتظر نظر کارفرما · <b>${w.late?"مهلتش گذشته":esc(w.txt)}</b></span>
       <button class="pill ghost" onclick="phoneOk('${p.id}','${m.month}','${c.code}','${w.t}',this)">تأیید تلفنی</button></div>`).join("")}
     <div class="fc-s"><span>${ccStatus(c)}</span><button class="link" onclick="contentSheet('${p.id}','${m.month}','${c.code}')">تیک‌ها و جابه‌جایی…</button></div>`;
@@ -2850,7 +2854,7 @@ const mcatOf=e=>e.kind==="publish"||e.kind==="trial"||e.kind==="recording"||e.ki
 function mcatRow(e){
   const s=since(), late=!e.done&&e.d>=s&&e.d<TODAY;
   const r=e.done?"":(late?`<b class="bad">${rel(e.d)}</b>`:rel(e.d));
-  let title, sub=`${wname(e.d)} ${nice(e.d)}${r?`، ${r}`:""}`;
+  let title, sub=`${wname(e.d)} ${nice(e.d)}${taskTime(e.time)}${r?`، ${r}`:""}`;
   if(e.kind==="publish"||e.kind==="trial"){
     title=e.code?`${e.kind==="publish"?"انتشار":"تریال"} محتوای ${cnum(e.code)}${e.ctitle?` — «${esc(e.ctitle)}»`:""}`:esc(faNum(shortT(e.title)));
   }else if(e.kind==="recording"){
@@ -2864,7 +2868,7 @@ function mcatRow(e){
     title=esc(title);
     if(e.who&&e.who.length) sub+=`، ${e.who.map(esc).join("، ")}`}
   if(e.delay) sub+=`، <em class="mv">${ic("clock",13)} عقب اعلام شد</em>`;
-  return evRow(e,{title,sub,id:"mr-"+esc(e.key)});
+  return evRow(e,{title,sub,id:"mr-"+esc(e.key),noTime:true});
 }
 /* folded groups, remembered while the app runs */
 const FOLDED=new Set();
@@ -2875,9 +2879,9 @@ function catHTML(p,m){
   return MCAT.map(c=>{
     const all=evs.filter(e=>mcatOf(e)===c.id);
     if(!all.length) return "";
-    const done=all.filter(e=>e.done).sort((a,b)=>b.d-a.d);
-    const late=all.filter(e=>!e.done&&e.d>=s&&e.d<TODAY).sort((a,b)=>a.d-b.d);
-    const rest=all.filter(e=>!e.done&&!(e.d>=s&&e.d<TODAY)).sort((a,b)=>a.d-b.d);
+    const done=all.filter(e=>e.done).sort(byDateTimeDesc);
+    const late=all.filter(e=>!e.done&&e.d>=s&&e.d<TODAY).sort(byDateTime);
+    const rest=all.filter(e=>!e.done&&!(e.d>=s&&e.d<TODAY)).sort(byDateTime);
     const fk=`${p.id}|${m.month}|${c.id}`, fold=FOLDED.has(fk), pct=x=>all.length?Math.round(100*x/all.length):0;
     return `<div class="cat${fold?" fold":""}" data-fk="${fk}">`
       +`<button type="button" class="section-t" onclick="foldCat('${p.id}','${m.month}','${c.id}',this)" aria-expanded="${!fold}"><span>${c.t}</span>`
@@ -2912,10 +2916,10 @@ function nxLabel(e){
 }
 function mnextHTML(p,m){
   const s=since(), open=AGENDA.events.filter(e=>e.pid===p.id&&e.month===m.month&&e.key&&KIND[e.kind]&&!e.done);
-  const up=open.filter(e=>e.d>=TODAY).sort((a,b)=>a.d-b.d);
+  const up=open.filter(e=>e.d>=TODAY).sort(byDateTime);
   const nx=up.find(e=>["recording","meeting","planning","calendar","report"].includes(e.kind))||up[0];
   if(nx) return `<div class="mnext" onclick="jumpRow('${esc(nx.key)}')" role="link" aria-label="قدم بعدی"><span class="dot"></span><span>بعدی: <b>${esc(nxLabel(nx))}</b> · ${rel(nx.d)}</span></div>`;
-  const late=open.filter(e=>e.d>=s&&e.d<TODAY).sort((a,b)=>a.d-b.d);
+  const late=open.filter(e=>e.d>=s&&e.d<TODAY).sort(byDateTime);
   if(late.length) return `<div class="mnext late" onclick="jumpRow('${esc(late[0].key)}')" role="link" aria-label="کارهای عقب‌افتاده"><span class="dot"></span><span><b>${faNum(late.length)} کار عقب‌افتاده</b> — ببینیم</span></div>`;
   return "";
 }
@@ -2977,10 +2981,10 @@ function customSectionHTML(p,s){
   const groups=cats.map(c=>({c,items:evs.filter(e=>e.category===c.id)})).filter(g=>g.items.length);
   const known=new Set(groups.map(g=>g.c.id)),rest=evs.filter(e=>!known.has(e.category));
   if(rest.length)groups.push({c:{id:"other",name:"سایر کارها"},items:rest});
-  const rows=g=>g.items.slice().sort((a,b)=>(a.done-b.done)||(a.d-b.d)).map(e=>evRow(e,{
+  const rows=g=>g.items.slice().sort((a,b)=>(a.done-b.done)||byDateTime(a,b)).map(e=>evRow(e,{
     title:esc(faNum(shortT(e.title))),
-    sub:`${wname(e.d)} ${nice(e.d)}، ${esc(e.owner||"—")}${e.desc?` <span class="custom-task-note">${esc(faNum(e.desc))}</span>`:""}`,
-    id:"cs-"+esc(e.key)
+    sub:`${wname(e.d)} ${nice(e.d)}${taskTime(e.time)}، ${esc(e.owner||"—")}${e.desc?` <span class="custom-task-note">${esc(faNum(e.desc))}</span>`:""}`,
+    id:"cs-"+esc(e.key),noTime:true
   })).join("");
   return `<section class="custom-sec" data-section="${esc(s.id)}">
     <div class="custom-sec-h"><h3>${esc(s.name)}<small>${faNum(open)} کار باز از ${faNum(evs.length)}</small></h3>
@@ -3048,8 +3052,8 @@ function customTaskForm(pid,sid,tid){
   if(!s)return;
   const cats=s.categories||[],general=cats.find(c=>c.id==="general")||cats[0]||{id:"general",name:"عمومی"};
   const categoryId=value=>{const c=cats.find(x=>x.id===value||x.name===value);return(c||general).id};
-  const f=t?{title:t.title,who:Array.isArray(t.who)?[...t.who]:t.who?[t.who]:[],date:t.date,desc:t.desc||"",category:categoryId(t.category)}
-    :{title:"",who:[],date:jstr(TODAY),desc:"",category:general.id};
+  const f=t?{title:t.title,who:Array.isArray(t.who)?[...t.who]:t.who?[t.who]:[],date:t.date,time:t.time||"",desc:t.desc||"",category:categoryId(t.category)}
+    :{title:"",who:[],date:jstr(TODAY),time:"",desc:"",category:general.id};
   let day=parseJ(f.date)||TODAY;
   const people=[...(SETTINGS.team||[]).map(m=>[m.id,m.name]),["mgr","خودم (مدیر)"]];
   openSheet(`<h2>${t?"ویرایش وظیفه":"وظیفه تازه"}</h2><div class="sub">${esc(p.name)} · ${esc(s.name)}. مسئول و مدیر و کارفرمای همین پروژه می‌بینند.</div>
@@ -3057,6 +3061,7 @@ function customTaskForm(pid,sid,tid){
     <div class="field"><label>مسئول</label><div class="rchips" id="ctWho">${people.map(([id,n])=>`<button type="button" class="rchip ${f.who.includes(id)?"on":""}" data-v="${esc(id)}">${esc(n)}</button>`).join("")}</div></div>
     <div class="field"><label>تاریخ</label><div class="dchips" id="ctDay">${[0,1,2].map(o=>`<button type="button" class="dchip ${TODAY+o===day?"on":""}" data-d="${TODAY+o}"><small>${o===0?"امروز":o===1?"فردا":"پس‌فردا"}</small>${wname(TODAY+o)} ${nice(TODAY+o)}</button>`).join("")}
       <button type="button" class="dchip ${![TODAY,TODAY+1,TODAY+2].includes(day)?"on":""}" id="ctOther"><small>تقویم</small><span id="ctOtherL">${day===TODAY||day===TODAY+1||day===TODAY+2?"روز دیگه…":wname(day)+" "+nice(day)}</span></button></div><div id="ctCal" style="display:none;margin-top:10px"></div></div>
+    <div class="field"><label>ساعت (اختیاری)</label><input class="txt" type="time" id="ctTime" value="${esc(f.time)}" style="width:160px" aria-label="ساعت وظیفه"></div>
     <div class="field"><label>دسته‌بندی</label><select class="txt" id="ctCategory" style="width:100%">${cats.map(c=>`<option value="${esc(c.id)}" ${f.category===c.id?"selected":""}>${esc(c.name)}${["general","followup","decision"].includes(c.id)?" (آماده)":""}</option>`).join("")}</select>
       <input class="txt" id="ctNewCat" maxlength="60" placeholder="یا نام یک دسته تازه بنویسین (اختیاری)"></div>
     <div class="field"><label>توضیح</label><textarea class="txta" id="ctDesc" maxlength="1000" rows="3" placeholder="جزئیات، لینک یا راهنمای انجام">${esc(f.desc)}</textarea></div>
@@ -3075,7 +3080,7 @@ function customTaskForm(pid,sid,tid){
     if(!newCategory&& !$("#ctCategory").value){fail("یک دسته انتخاب کنین یا دسته تازه بسازین.");return}
     b.disabled=true;
     try{
-      await api(`/api/projects/${pid}/sections/${sid}/tasks`,{method:"POST",body:JSON.stringify({...(t?{id:t.id}:{}),title,who,date:jstr(day),desc:$("#ctDesc").value.trim(),category:$("#ctCategory").value,new_category:newCategory})});
+      await api(`/api/projects/${pid}/sections/${sid}/tasks`,{method:"POST",body:JSON.stringify({...(t?{id:t.id}:{}),title,who,date:jstr(day),time:$("#ctTime").value,desc:$("#ctDesc").value.trim(),category:$("#ctCategory").value,new_category:newCategory})});
       await refresh();closeSheet();toast(t?"وظیفه ذخیره شد":"وظیفه ثبت شد")
     }catch(e){fail(e.message);b.disabled=false}
   };
@@ -3085,7 +3090,7 @@ function customTaskSheet(pid,sid,tid){
   if(!s||!e)return renderSectionsPage(p);
   openSheet(`<h2>${esc(faNum(shortT(e.title)))}</h2><div class="sub">${esc(p.name)} · ${esc(s.name)}</div>
     <div class="box"><table class="kv" style="margin:0"><tr><td>دسته</td><td>${esc(e.category_name||"عمومی")}</td></tr>
-      <tr><td>تاریخ</td><td>${wname(e.d)} ${niceY(e.d)}، ${rel(e.d)}</td></tr><tr><td>مسئول</td><td>${esc(e.owner||"—")}</td></tr>
+      <tr><td>تاریخ</td><td>${wname(e.d)} ${niceY(e.d)}، ${rel(e.d)}${taskTime(e.time)}</td></tr><tr><td>مسئول</td><td>${esc(e.owner||"—")}</td></tr>
       ${e.desc?`<tr><td>توضیح</td><td class="custom-task-note">${esc(faNum(e.desc))}</td></tr>`:""}
       ${e.done?`<tr><td>وضعیت</td><td>✓ ${esc(e.done_by||"انجام شد")}</td></tr>`:""}</table></div>
     <div class="err" id="err"></div><div class="foot"><button class="pill big ${e.done?"ghost":""}" id="csDone">${e.done?"انجام نشده":"انجام شد ✓"}</button><div class="grow"></div>
@@ -3121,7 +3126,7 @@ function pillInner(e){
   if(e.code) return faNum(+e.code.slice(-2));
   return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${KIND[e.kind].i}</svg>`;
 }
-function pillTip(e){return `${KIND[e.kind]?KIND[e.kind].t:shortT(e.title)}${e.code?` ${cnum(e.code)}`:""}${e.ctitle?` — «${e.ctitle}»`:""}، ${wname(e.d)} ${nice(e.d)}${e.done?"، انجام شد":""}`}
+function pillTip(e){return `${KIND[e.kind]?KIND[e.kind].t:shortT(e.title)}${e.code?` ${cnum(e.code)}`:""}${e.ctitle?` — «${e.ctitle}»`:""}، ${wname(e.d)} ${nice(e.d)}${taskTime(e.time)}${e.done?"، انجام شد":""}`}
 const RV_HINT=()=>PHONE()||COARSE()?"کار رو نگه دارین تا بلند بشه، بعد بکشین؛ بقیه برنامه همون لحظه جا باز می‌کنه. یک ضربه = جزئیات.":"هر کار رو بگیرین و بکشین؛ بقیه برنامه همون لحظه جا باز می‌کنه. یک تقه = جزئیات.";
 function renderRiver(p,m){
   const host=$("#river"); if(!host) return;
@@ -3298,16 +3303,16 @@ function contentsOf(p,m){
   return out.sort((a,b)=>a.i-b.i);
 }
 function ccStatus(c){
-  if(c.cur<0) return `<span class="ok">منتشر شد ✓</span>، ${nice(c.pub.d)}`;
+  if(c.cur<0) return `<span class="ok">منتشر شد ✓</span>، ${nice(c.pub.d)}${taskTime(c.pub.time)}`;
   const st=c.stages[c.cur], li=c.stages.findIndex(x=>x.late), late=c.stages[li];
-  if(late) return li<=1?`<span class="wt">منتظر ${late.t}</span>، ${late.t} از ${rel(late.e.d)} عقب افتاده`:`<span class="bad">${late.t} عقب افتاده، ${rel(late.e.d)}</span>`;
-  return `بعدی: <b>${st.t}</b>، ${wname(st.e.d)} ${nice(st.e.d)}`;
+  if(late) return li<=1?`<span class="wt">منتظر ${late.t}</span>، ${late.t} از ${rel(late.e.d)}${taskTime(late.e.time)} عقب افتاده`:`<span class="bad">${late.t} عقب افتاده، ${rel(late.e.d)}${taskTime(late.e.time)}</span>`;
+  return `بعدی: <b>${st.t}</b>، ${wname(st.e.d)} ${nice(st.e.d)}${taskTime(st.e.time)}`;
 }
 function ccCard(p,m,c){
   return `<div class="cc ${c.late?"late":""} ${c.cur<0?"fin":""}" data-code="${c.code}" onclick="contentSheet('${p.id}','${m.month}','${c.code}')">
-    <div class="cc-h"><b>${faNum(c.code)}</b><span class="tag">${c.ctype}</span><span class="grow"></span><small>${wname(c.pub.d)} ${nice(c.pub.d)}</small></div>
+    <div class="cc-h"><b>${faNum(c.code)}</b><span class="tag">${c.ctype}</span><span class="grow"></span><small>${wname(c.pub.d)} ${nice(c.pub.d)}${taskTime(c.pub.time)}</small></div>
     <div class="cc-t ${c.title?"":"empty"}" onclick="event.stopPropagation();editTitle(this,'${p.id}','${m.month}','${c.code}')">${c.title?esc(c.title):"عنوان یا ایده…"}</div>
-    <div class="cc-tr">${c.stages.map((x,j)=>`<i class="${x.done?"d":x.late?"l":j===c.cur?"c":""}" title="${x.t}${x.e?`، ${nice(x.e.d)}`:""}"></i>`).join("")}</div>
+    <div class="cc-tr">${c.stages.map((x,j)=>`<i class="${x.done?"d":x.late?"l":j===c.cur?"c":""}" title="${x.t}${x.e?`، ${nice(x.e.d)}${taskTime(x.e.time)}`:""}"></i>`).join("")}</div>
     <div class="cc-s">${ccStatus(c)}</div></div>`;
 }
 function renderContents(p,m){
@@ -3364,12 +3369,12 @@ function contentSheet(pid,month,code){
 }
 function cjNow(){const p=PROJECTS.find(x=>x.id===CJ.pid),m=p&&p.months.find(x=>x.month===CJ.month);return {p,m,c:m&&contentsOf(p,m).find(x=>x.code===CJ.code)}}
 function cjHero(c){
-  const pub=`انتشار ${wname(c.pub.d)} ${nice(c.pub.d)}، ${rel(c.pub.d)}`;
-  if(c.cur<0) return {k:"ok",b:"منتشر شد ✓",s:`${wname(c.pub.d)} ${nice(c.pub.d)}`};
+  const pub=`انتشار ${wname(c.pub.d)} ${nice(c.pub.d)}${taskTime(c.pub.time)}، ${rel(c.pub.d)}`;
+  if(c.cur<0) return {k:"ok",b:"منتشر شد ✓",s:`${wname(c.pub.d)} ${nice(c.pub.d)}${taskTime(c.pub.time)}`};
   const li=c.stages.findIndex(x=>x.late);
   if(li>=0){const L=c.stages[li];return li<=1?{k:"wait",b:`منتظر ${L.t}، از ${rel(L.e.d)}`,s:pub}:{k:"bad",b:`${L.t} عقب افتاده، از ${rel(L.e.d)}`,s:pub}}
   const st=c.stages[c.cur];
-  return {k:"go",b:st.e.d===TODAY?`امروز نوبت ${st.t} هست`:`بعدی ${st.t}، ${rel(st.e.d)}`,s:c.cur===4?`${wname(c.pub.d)} ${nice(c.pub.d)}`:pub};
+  return {k:"go",b:st.e.d===TODAY?`امروز نوبت ${st.t} هست`:`بعدی ${st.t}، ${rel(st.e.d)}`,s:c.cur===4?`${wname(c.pub.d)} ${nice(c.pub.d)}${taskTime(c.pub.time)}`:pub};
 }
 function cjPeople(e){
   const w=(e.who||[]).filter(Boolean);
@@ -3386,8 +3391,8 @@ function cjPaint(){
   h+=`<div class="cj-hero ${H.k}"><b>${H.b}</b><span>${H.s}</span></div>`;
   h+=`<div class="cj-tr" role="list"><span class="cj-rail"><span style="width:${lastDone<=0?0:100*lastDone/(n-1)}%"></span></span>
     ${st.map((x,j)=>{const k=x.done?"d":x.late?"l":j===c.cur?"c":"";const to=x.e&&moving[x.e.key];
-      return `<button class="cj-n ${k}${CJ.open===j?" on":""}" data-a="node" data-j="${j}" role="listitem" aria-label="${x.t}${x.e?`، ${wname(x.e.d)} ${nice(x.e.d)}`:""}">
-        <i>${x.done?CHECK:""}</i><b>${x.t}</b><small>${x.e?(to&&to!==x.e.d?`<em>${nice(to)}</em>`:nice(x.e.d)):"—"}</small></button>`}).join("")}</div>`;
+      return `<button class="cj-n ${k}${CJ.open===j?" on":""}" data-a="node" data-j="${j}" role="listitem" aria-label="${x.t}${x.e?`، ${wname(x.e.d)} ${nice(x.e.d)}${taskTime(x.e.time)}`:""}">
+        <i>${x.done?CHECK:""}</i><b>${x.t}</b><small>${x.e?(to&&to!==x.e.d?`<em>${nice(to)}</em>`:nice(x.e.d)+taskTime(x.e.time)):"—"}</small></button>`}).join("")}</div>`;
   h+=`<div class="cj-list">${st.map((x,j)=>cjRow(c,x,j,moving)).join("")}</div>`;
   h+=`<div class="cj-k">روی روزِ هر مرحله بزنین تا جابه‌جا بشه؛ روی اسمش، جزئیات و روند کار.</div>`;
   box.innerHTML=h;
@@ -3401,7 +3406,7 @@ function cjRow(c,x,j,moving){
   let h=`<div class="cj-r ${k}${open?" open":""}${CJ.flash.has(e.key)?" flash":""}" id="cjr${j}">
     <button class="chk ${e.done||auto?"on":""}${auto?" auto":""}" data-a="done" data-j="${j}" title="${auto?"پیش از شروع پیگیری":e.done?"انجام شده؛ برای برگرداندن بزنین":"انجام شد"}" aria-label="${x.t}: ${e.done?"انجام شده":"انجام شد"}">${CHECK}</button>
     <button class="cj-m" data-a="task" data-j="${j}"><b>${x.t}${e.shifted?`<em class="mv">جابه‌جا شده</em>`:""}</b><span class="cj-w">${when}</span>${cjPeople(e)}</button>
-    <button class="cj-d${to&&to!==e.d?" to":""}" data-a="day" data-j="${j}" aria-expanded="${open}"><small>${wname(to&&to!==e.d?to:e.d)}</small><b>${nice(to&&to!==e.d?to:e.d)}</b><u></u></button></div>`;
+    <button class="cj-d${to&&to!==e.d?" to":""}" data-a="day" data-j="${j}" aria-expanded="${open}"><small>${wname(to&&to!==e.d?to:e.d)}</small><b>${nice(to&&to!==e.d?to:e.d)}${taskTime(e.time)}</b><u></u></button></div>`;
   if(open) h+=cjMover(e,x.t);
   return h;
 }
@@ -3532,7 +3537,7 @@ function srIndex(){
   AGENDA.events.filter(e=>e.kind==="publish").forEach(e=>{
     const n=cnum(e.code),past=e.d<TODAY,pub=e.done||e.d<since();
     add({id:`c:${e.pid}:${e.month}:${e.code}`,sec:"content",t:e.ctitle?`«${e.ctitle}»`:`محتوای ${n}، ${e.project}`,
-      sub:`${e.ctitle?`محتوای ${n}، ${e.project}، `:""}ماه ${faNum(e.month)}، ${e.ctype}، انتشار ${wname(e.d)} ${nice(e.d)}`,
+      sub:`${e.ctitle?`محتوای ${n}، ${e.project}، `:""}ماه ${faNum(e.month)}، ${e.ctype}، انتشار ${wname(e.d)} ${nice(e.d)}${taskTime(e.time)}`,
       ic:"content",icc:"c",code:e.code,kw:`محتوا content ${e.code} ${e.ctitle?"":"بدون عنوان"}`,d:e.d,tag:pub&&past?["منتشر شد","ok"]:e.d===TODAY?["امروز",""]:null,
       base:e.ctitle?1.2:.6,run:()=>contentSheet(e.pid,e.month,e.code)});
   });
@@ -3542,7 +3547,7 @@ function srIndex(){
   AGENDA.events.filter(e=>kt(e.kind)&&e.kind!=="publish"&&(keyK.includes(e.kind)?e.d>=TODAY-21&&e.d<=TODAY+60:e.d>=TODAY-10&&e.d<=TODAY+14)).forEach(e=>{
     const late=!e.done&&e.d<TODAY&&e.d>=since();
     const notes=(e.notes||[]).map(n=>n.text).join(" ")+" "+((e.delay&&e.delay.reason)||"");
-    add({id:`e:${e.pid}:${e.month}:${e.key}`,sec:"task",t:`${faNum(shortT(e.title))}، ${e.project}`,sub:`${wname(e.d)} ${nice(e.d)}، ${rel(e.d)}، ${who(e)}`,
+    add({id:`e:${e.pid}:${e.month}:${e.key}`,sec:"task",t:`${faNum(shortT(e.title))}، ${e.project}`,sub:`${wname(e.d)} ${nice(e.d)}${taskTime(e.time)}، ${rel(e.d)}، ${who(e)}`,
       ic:e.kind,icc:`k-${e.kind}`,kw:`${kt(e.kind)} ${e.owner} ${who(e)} ${e.ctitle||""} ${e.code||""}`,deep:notes,d:e.d,
       tag:e.done?["انجام شد","ok"]:late?["عقب","bad"]:e.delay?["عقب اعلام شد","bad"]:null,base:keyK.includes(e.kind)?1:.5,done:e.done,
       run:()=>taskSheet(e.pid,e.month,e.key)});
@@ -3788,8 +3793,8 @@ async function renderMine(){
   MINE={_id:boss.id};
   const seen=new Set(),rows=[];
   pe.forEach(p=>{const k=p.pid+"|"+p.month+"|"+p.key;if(seen.has(k))return;seen.add(k);const a=findEv(p.pid,p.month,p.key);if(a)rows.push({a,p})});
-  const open=rows.filter(r=>!r.a.done),done=rows.filter(r=>r.a.done).sort((x,y)=>y.a.d-x.a.d).slice(0,40);
-  const late=open.filter(r=>r.a.d<TODAY).sort((x,y)=>x.a.d-y.a.d),tdy=open.filter(r=>r.a.d===TODAY),later=open.filter(r=>r.a.d>TODAY).sort((x,y)=>x.a.d-y.a.d);
+  const open=rows.filter(r=>!r.a.done),done=rows.filter(r=>r.a.done).sort((x,y)=>byDateTimeDesc(x.a,y.a)).slice(0,40);
+  const late=open.filter(r=>r.a.d<TODAY).sort((x,y)=>byDateTime(x.a,y.a)),tdy=open.filter(r=>r.a.d===TODAY).sort((x,y)=>byDateTime(x.a,y.a)),later=open.filter(r=>r.a.d>TODAY).sort((x,y)=>byDateTime(x.a,y.a));
   const row=r=>evRow({...r.a,unread:r.p.unread||0},{title:esc(faNum(r.p.label)),sub:`${esc(r.p.project)}، ${esc(r.p.rel)}`});
   const grp=(t,l,c)=>l.length?`<div class="section-t"${c?` style="color:var(--${c})"`:""}>${t} <span class="n">${faNum(l.length)}</span></div><div class="tasks">${l.map(row).join("")}</div>`:"";
   $("#headline").textContent="کارهای من";$("#subline").textContent=`${boss.name} · ${open.length?faNum(open.length)+" کار باز":"کاری باز نیست"}`;
@@ -4132,7 +4137,7 @@ function evRow(e,o={}){
   return `<div class="ev ${e.done?"done":""} ${key?"":"minor"}" data-k="${esc(e.pid+"|"+e.month+"|"+e.key)}"${o.id?` id="${o.id}"`:""} onclick="taskSheet(${a})">
     <button class="chk ${e.done?"on":""}" title="${e.done?"انجام شده":"انجام شد"}" onclick="event.stopPropagation();toggleDone(this,${a})">${CHECK}</button>
     <span class="kic">${key?icon(e.kind,15):custom?icon("custom",15):"<i></i>"}</span>
-    <div class="t"><b><u class="st">${title}</u>${e.unread?`<i class="nb" title="در روند این کار نوشته‌اند">${faNum(e.unread)}</i>`:""}</b><span>${sub}${e.shifted?`، <em class="mv">جابه‌جا شده</em>`:""}</span></div>
+    <div class="t"><b><u class="st">${title}</u>${e.unread?`<i class="nb" title="در روند این کار نوشته‌اند">${faNum(e.unread)}</i>`:""}</b><span>${sub}${o.noTime?"":taskTime(e.time)}${e.shifted?`، <em class="mv">جابه‌جا شده</em>`:""}</span></div>
     ${o.noAction?"":evAction(e)}
     ${e.done?"":custom?`<span class="qa"><button class="qbtn" onclick="event.stopPropagation();taskSheet(${a})">ویرایش…</button></span>`:`<span class="qa"><button class="qbtn" onclick="event.stopPropagation();quickTomorrow(${a},this)">فردا</button><button class="qbtn" onclick="event.stopPropagation();taskSheet(${a})">جابه‌جا…</button></span>`}
   </div>`;
@@ -4454,19 +4459,19 @@ async function weekSend(b){b.disabled=true;b.textContent="در حال فرستا
 const IN_PID="_in", IN_NAME="کارهای داخلی مجموعه", IN_REP={w:"هر هفته",m:"هر ماه"};
 const jstr=d=>{const[y,m,dd]=d2j(d);return `${y}.${String(m).padStart(2,"0")}.${String(dd).padStart(2,"0")}`};
 const inEvents=()=>AGENDA.events.filter(e=>e.pid===IN_PID);
-const inBody=e=>({id:e.key,title:e.title,who:[...(e.who_ids||[]),...((e.owner||"").split("، ").includes("مدیر")?["mgr"]:[])],date:e.date,rep:e.rep||"",link:e.link||"",desc:e.desc||""});
+const inBody=e=>({id:e.key,title:e.title,who:[...(e.who_ids||[]),...((e.owner||"").split("، ").includes("مدیر")?["mgr"]:[])],date:e.date,time:e.time||"",rep:e.rep||"",link:e.link||"",desc:e.desc||""});
 function inCardHTML(i){
   const o=inEvents().filter(e=>!e.done), late=o.filter(e=>e.d<TODAY).length, tdy=o.filter(e=>e.d===TODAY).length;
-  const nx=o.filter(e=>e.d>=TODAY).sort((a,b)=>a.d-b.d)[0];
+  const nx=o.filter(e=>e.d>=TODAY).sort(byDateTime)[0];
   const cls=late?"red":tdy?"blue":"quiet", label=late?`${faNum(late)} کار عقب‌افتاده`:tdy?`${faNum(tdy)} کار امروز`:o.length?"روبه‌راه":"خالی";
   return `<article class="card h-${cls}" style="animation-delay:${i*40}ms" onclick="inListSheet()">
     <div class="top"><h3>${IN_NAME}</h3><span class="status ${cls}"><i></i>${label}</span></div>
     <div class="meta">${o.length?`${faNum(o.length)} کار باز، `:""}کارهای دفتر و کارهای جانبی پروژه‌ها</div>
-    ${nx?`<div class="nx"><small>بعدی</small><b>${esc(faNum(shortT(nx.title)))}</b>، ${esc(nx.owner||"")} · ${wname(nx.d)} ${nice(nx.d)} <span class="hint">(${rel(nx.d)})</span></div>`:""}
+    ${nx?`<div class="nx"><small>بعدی</small><b>${esc(faNum(shortT(nx.title)))}</b>، ${esc(nx.owner||"")} · ${wname(nx.d)} ${nice(nx.d)}${taskTime(nx.time)} <span class="hint">(${rel(nx.d)})</span></div>`:""}
     <div class="act" onclick="event.stopPropagation()"><button class="pill" onclick="inForm()">+ کار تازه</button></div></article>`;
 }
 function inListSheet(){
-  const ev=inEvents(), open=ev.filter(e=>!e.done).sort((a,b)=>a.d-b.d), done=ev.filter(e=>e.done&&e.d>=TODAY-7).sort((a,b)=>b.d-a.d);
+  const ev=inEvents(), open=ev.filter(e=>!e.done).sort(byDateTime), done=ev.filter(e=>e.done&&e.d>=TODAY-7).sort(byDateTimeDesc);
   const late=open.filter(e=>e.d<TODAY), tdy=open.filter(e=>e.d===TODAY), later=open.filter(e=>e.d>TODAY);
   const grp=(t,l,c)=>l.length?`<div class="section-t"${c?` style="color:var(--${c})"`:""}>${t} <span class="n">${faNum(l.length)}</span></div><div class="tasks">${l.map(e=>evRow(e)).join("")}</div>`:"";
   openSheet(`<h2>${IN_NAME}</h2><div class="sub">کارهایی که به برنامه ماه ربطی ندارند: کارهای دفتر، یا کارهای جانبی یک پروژه. هر کس کارش رو در صفحه خودش و تلگرام می‌بینه؛ پشتیبان هم همه رو.</div>
@@ -4480,7 +4485,7 @@ function inTaskSheet(key){
   const chips=[-1,1,2,3,7].map(o=>{const d=e.d+o;return `<button class="dchip" data-d="${d}"><small>${o===7?"یک هفته بعد":faNum(Math.abs(o))+" روز "+(o>0?"بعد":"قبل")}</small>${wname(d)} ${nice(d)}</button>`}).join("");
   openSheet(`<h2>${esc(faNum(e.title))}</h2><div class="sub">${IN_NAME}، ${esc(e.project)}</div>
     <div class="box"><table class="kv" style="margin:0">
-      <tr><td>تاریخ</td><td>${wname(e.d)} ${niceY(e.d)}، ${rel(e.d)}${e.rep?` · ↻ ${IN_REP[e.rep]}`:""}</td></tr>
+      <tr><td>تاریخ</td><td>${wname(e.d)} ${niceY(e.d)}، ${rel(e.d)}${taskTime(e.time)}${e.rep?` · ↻ ${IN_REP[e.rep]}`:""}</td></tr>
       <tr><td>برای</td><td>${esc(e.owner||"—")}</td></tr>
       ${e.desc?`<tr><td>توضیح</td><td style="white-space:pre-line">${esc(faNum(e.desc))}</td></tr>`:""}
       ${e.by||e.made_by?`<tr><td>ساخته‌شده توسط</td><td>${esc(e.by||e.made_by)}${e.made_at||e.at?`، ${esc(dayAt(e.made_at||e.at))}`:""}</td></tr>`:""}
@@ -4507,7 +4512,7 @@ function inTaskSheet(key){
 }
 function inForm(key){
   const e=key?findEv(IN_PID,IN_PID,key):null;
-  const f=e?inBody(e):{title:"",who:[],date:jstr(TODAY),rep:"",link:"",desc:""};
+  const f=e?inBody(e):{title:"",who:[],date:jstr(TODAY),time:"",rep:"",link:"",desc:""};
   let day=e?e.d:TODAY;
   const people=[...(SETTINGS.team||[]).map(m=>[m.id,m.name]),["mgr","خودم (مدیر)"]];
   const one=(id,list,cur)=>`<div class="rchips" id="${id}">${list.map(([v,l])=>`<button type="button" class="rchip ${v===cur?"on":""}" data-v="${esc(v)}">${esc(l)}</button>`).join("")}</div>`;
@@ -4519,6 +4524,7 @@ function inForm(key){
       ${(SETTINGS.team||[]).length?"":`<div class="hint" style="margin-top:6px">هنوز عضوی در تیم نیست؛ از «تیم» اضافه کنین</div>`}</div>
     <div class="field"><label>کِی؟</label><div class="dchips" id="ifDay">${dchip(0,"امروز")}${dchip(1,"فردا")}${dchip(2,"پس‌فردا")}
       <button class="dchip ${otherOn?"on":""}" id="ifOther"><small>تقویم</small><span id="ifOtherL">${otherOn?`${wname(day)} ${nice(day)}`:"روز دیگه…"}</span></button></div><div id="ifCal" style="display:none;margin-top:10px"></div></div>
+    <div class="field"><label>ساعت (اختیاری)</label><input class="txt" type="time" id="ifTime" value="${esc(f.time)}" style="width:160px" aria-label="ساعت کار"></div>
     <div class="field"><label>تکرار</label>${one("ifRep",[["","یک‌بار"],["w","هر هفته"],["m","هر ماه"]],f.rep)}</div>
     <div class="field"><label>مربوط به</label>${one("ifLink",[["","دفتر"],...PROJECTS.map(p=>[p.id,p.name])],f.link)}</div>
     <div class="field"><label>توضیح (اختیاری)</label><input class="txt" id="ifD" style="width:100%" maxlength="600" value="${esc(f.desc)}" placeholder="لینک، شماره تماس، جزئیات"></div>
@@ -4532,7 +4538,7 @@ function inForm(key){
   $("#ifDay").onclick=ev=>{const b=ev.target.closest(".dchip[data-d]");if(b){setDay(+b.dataset.d);$("#ifCal").style.display="none"}};
   $("#ifOther").onclick=()=>{const c=$("#ifCal");c.style.display=c.style.display==="none"?"block":"none";if(!c.innerHTML)datePicker("ifCal",day,d=>setDay(d),[])};
   $("#ifGo").onclick=async ev=>{const b=ev.target;
-    const body={...(e?{id:key}:{}),title:$("#ifT").value.trim(),who:[...document.querySelectorAll("#ifWho .rchip.on")].map(x=>x.dataset.v),date:jstr(day),
+    const body={...(e?{id:key}:{}),title:$("#ifT").value.trim(),who:[...document.querySelectorAll("#ifWho .rchip.on")].map(x=>x.dataset.v),date:jstr(day),time:$("#ifTime").value,
       rep:($("#ifRep .rchip.on")||{dataset:{v:""}}).dataset.v,link:($("#ifLink .rchip.on")||{dataset:{v:""}}).dataset.v,desc:$("#ifD").value.trim()};
     const x=$("#err");if(!body.title){x.textContent="چه کاری؟ یک خط بنویسین.";x.style.display="block";return $("#ifT").focus()}
     if(!body.who.length){x.textContent="برای چه کسی؟ دست‌کم یک نفر رو انتخاب کنین.";x.style.display="block";return}
@@ -4549,7 +4555,8 @@ function taskSheet(pid,month,key,preD){
     return `<button class="dchip" data-d="${d}" ${bad?"disabled title='جمعه جلسه برگزار نمی‌شه'":""}><small>${o===7?"یک هفته بعد":faNum(Math.abs(o))+" روز "+(o>0?"بعد":"قبل")}</small>${wname(d)} ${nice(d)}</button>`}).join("");
   openSheet(`<h2>${esc(faNum(shortT(e.title)))}</h2><div class="sub">${esc(p.name)}، ماه ${faNum(month)}</div>
     <div class="box"><table class="kv" style="margin:0">
-      <tr><td>تاریخ</td><td>${wname(e.d)} ${niceY(e.d)}، ${rel(e.d)}${e.shifted?` <em class="mv">جابه‌جا شده</em>`:""}</td></tr>
+      <tr><td>تاریخ</td><td>${wname(e.d)} ${niceY(e.d)}، ${rel(e.d)}${taskTime(e.time)}${e.shifted?` <em class="mv">جابه‌جا شده</em>`:""}</td></tr>
+      <tr><td>ساعت</td><td><input class="txt" type="time" id="taskTime" value="${esc(e.time||"")}" style="width:130px" aria-label="ساعت وظیفه"> <button type="button" class="link" id="timeGo">ثبت ساعت</button></td></tr>
       <tr><td>مسئول</td><td>${esc(e.owner)}${e.who&&e.who.length?`<div class="hint">${esc(e.who.join("، "))}</div>`:""}</td></tr>
       ${e.desc?`<tr><td>توضیحات</td><td style="white-space:pre-line">${esc(faNum(e.desc))}</td></tr>`:""}
     </table></div>${/\.scen\d/.test(key)?scnCard({...m,_pid:pid,_key:key}):/^r\d+\.rec$/.test(key)?shootCardMgr(pid,month,key):videoMgrSlot(pid,month,key)}${taskVoice(e)}${attachHTML(e)}
@@ -4580,6 +4587,7 @@ function taskSheet(pid,month,key,preD){
   document.querySelectorAll(".dchip[data-d]").forEach(b=>b.onclick=()=>preview(+b.dataset.d));
   videoMgrFill();
   $("#dOther").onclick=()=>{const c=$("#dCal");c.style.display=c.style.display==="none"?"block":"none";if(!c.innerHTML)datePicker("dCal",null,d=>preview(d),[e.d])};
+  $("#timeGo").onclick=async ev=>{const b=ev.target;if(b)b.disabled=true;try{await api(`/api/projects/${pid}/months/${month}/time`,{method:"POST",body:JSON.stringify({key,time:$("#taskTime").value})});await refresh();toast("ساعت ذخیره شد");taskSheet(pid,month,key)}catch(er){toastLong(er.message);if(b)b.disabled=false}};
   $("#doneBtn").onclick=async()=>{await toggleDone(null,pid,month,key);closeSheet();renderView();toast(e.done?"انجام شد ✓":"برگشت به انجام‌نشده")};
   $("#mvGo").onclick=ev=>applyShift(pid,month,{key,date:isoJ(target)},ev.target);
   const rs=$("#mvReset");if(rs)rs.onclick=ev=>applyShift(pid,month,{reset:key},ev.target);

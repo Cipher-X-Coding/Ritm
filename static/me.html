@@ -582,6 +582,7 @@ try { draft = localStorage.getItem("me-draft-" + TOKEN) || ""; } catch (_) {}
 const buzz = () => { try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} };
 
 function hhmm(iso) { return iso ? fa(iso.slice(11, 16)) : ""; }
+const taskTime = t => t ? `، ساعت ${fa(t)}` : "";
 /* «امروز ۱۴:۳۰» · «دیروز ۹:۱۰» · «۲۵ آذر، ۱۴:۳۰» */
 function whenFa(iso) {
   if (!iso) return "";
@@ -678,7 +679,7 @@ function row(e) {
     tag = `<span class="tag${f === e.contents.length ? " green" : ""}">عنوان ${fa(f)}/${fa(e.contents.length)}</span>`; }
   else if (e.video) tag = e.video.state === "approved" ? `<span class="tag green">ویدیو تأیید شد</span>` : e.video.state === "changes" ? `<span class="tag orange">اصلاحیه ویدیو</span>` : `<span class="tag">ویدیو رفت</span>`;
   else if (e.notes && e.notes.length) tag = `<span class="tag">${fa(e.notes_n || e.notes.length)}</span>`;
-  const meta = [pjName(e), e.ctitle ? "«" + e.ctitle + "»" : "", e.pid === IN && e.rep ? "↻ " + REP[e.rep] : "",
+  const meta = [pjName(e), e.ctitle ? "«" + e.ctitle + "»" : "", e.time ? "ساعت " + fa(e.time) : "", e.pid === IN && e.rep ? "↻ " + REP[e.rep] : "",
                 e.when !== "today" && !tag.includes(e.rel) ? e.rel : ""].filter(Boolean).join("، ");
   const kn = kindName(e), kdup = (e.label || "").includes(kn);   /* round 42: the chip doesn't repeat the title */
   return `<div class="row${e.done ? " done" : ""}${late ? " late" : ""}" data-k="${esc(ekey(e))}">
@@ -737,7 +738,7 @@ function flPass(e) {
   if (q && ![e.label, e.project, e.ctitle, e.title, kindName(e)].join(" ").includes(q)) return false;
   return true;
 }
-const sortEv = (a, b) => (a.done - b.done) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+const sortEv = (a, b) => (a.done - b.done) || (a.date < b.date ? -1 : a.date > b.date ? 1 : String(a.time || "").localeCompare(String(b.time || "")));
 
 /* round 42: every part opens on its own page (with a back button), the home stays a short list of doors */
 const PAGE = () => { const m = location.hash.match(/^#v=([^&]+)/); return m ? decodeURIComponent(m[1]) : ""; };
@@ -960,7 +961,7 @@ function pageHTML(p, X) {
     const ids = T.projects.map(x => x.id).concat(spEv(IN).length ? [IN] : []);
     return head("پروژه‌ها", `${fa(ids.length)} پروژه؛ روی هر کدوم بزن تا دسته‌هاش رو ببینی`)
       + (ids.length ? ids.map(pid => { const evs = spEv(pid), c = spCounts(evs);
-          const nx = evs.filter(e => !e.done).sort((a, b) => a.date.localeCompare(b.date))[0];
+          const nx = evs.filter(e => !e.done).sort(sortEv)[0];
           return pjCard({pid, name: spName(pid), done: c.done, total: c.n, late: c.late, next: !!nx, next_rel: nx ? nx.rel : ""}, `spj:${pid}`); }).join("")
         : `<div class="card calm">پروژه‌ای نیست</div>`);
   }
@@ -975,7 +976,7 @@ function pageHTML(p, X) {
   }
   if (p.startsWith("spc:")) {
     const [, pid, kind] = p.split(":"), own = tOwners();
-    const evs = spEv(pid).filter(e => spKind(e) === kind).sort((a, b) => (a.done - b.done) || a.date.localeCompare(b.date));
+    const evs = spEv(pid).filter(e => spKind(e) === kind).sort(sortEv);
     const c = spCounts(evs), col = kind === "_in" ? "#6b7280" : KCOL[kind] || "#6b7280";
     return head(esc(spKindName(kind)), `${esc(spName(pid))} · ${fa(c.open)} باز${c.late ? `، ${fa(c.late)} عقب` : ""}`, `<i class="m41-pdot" style="--c:${col}"></i>`)
       + (evs.length ? `<div class="card m41-list">${evs.map(e => trow(e, own)).join("")}</div>` : `<div class="card calm">کاری نیست</div>`);
@@ -1225,7 +1226,7 @@ if (window.visualViewport) { visualViewport.addEventListener("resize", vvFit); v
 
 function openTask(e, focus) {
   if (!e) return;
-  const when = `${fa(e.wd + " " + e.nice)}، ${e.rel}`;
+  const when = `${fa(e.wd + " " + e.nice)}، ${e.rel}${taskTime(e.time)}`;
   const category = e.kind === "custom" ? (e.category_name || kindName(e)) : kindName(e);
   let h = `<h4>${esc(e.label)}</h4>
     <div class="m41-tk"><div style="--c:${pjColor(e.pid)}"><small>پروژه</small><b><i></i>${esc(pjName(e))}</b></div>
@@ -1345,8 +1346,8 @@ function trow(e, own) {
   else if (e.when === "next") tag = `<span class="tag">${esc(e.rel)}</span>`;
   else if (e.notes && e.notes.length) tag = `<span class="tag">${fa(e.notes_n || e.notes.length)}</span>`;
   const who = own ? (own[ekey(e)] || []).join("، ") : "";
-  const meta = e.pid === IN ? [e.who && e.who.length ? e.who.join("، ") : "", e.project, e.rep ? "↻" : ""].filter(Boolean).join(" · ")
-    : [who, e.project, e.done && e.done_by ? "✓ " + e.done_by : ""].filter(Boolean).join("، ");
+  const meta = e.pid === IN ? [e.who && e.who.length ? e.who.join("، ") : "", e.project, e.time ? "ساعت " + fa(e.time) : "", e.rep ? "↻" : ""].filter(Boolean).join(" · ")
+    : [who, e.project, e.time ? "ساعت " + fa(e.time) : "", e.done && e.done_by ? "✓ " + e.done_by : ""].filter(Boolean).join("، ");
   return `<div class="row trow${e.done ? " done" : ""}${late ? " late" : ""}" data-k="${esc(ekey(e))}"${DND ? ' draggable="true"' : ""}>
     ${lock ? `<button class="chk lock" aria-label="${esc(tickHint(e))}" disabled>🔒</button>` : `<button class="chk" aria-label="${e.done ? "برگرداندن" : "انجام شد"}">${CHECK}</button>`}
     <button class="body"><div class="lbl">${e.pid === IN ? '<i class="indt"></i>' : ""}${bdi(e.label)}</div><div class="meta">${esc(meta)}</div></button>${tag}</div>`;
@@ -1370,7 +1371,7 @@ function tList() {                                              // whoever is pi
   const src = TP.who === "all" ? T.members.flatMap(m => m.events).concat(T.internal) : (tMem(TP.who) || {events: []}).events;
   const seen = new Set(), out = [];
   src.forEach(e => { const k = ekey(e); if (seen.has(k) || !tpPass(e)) return; seen.add(k); out.push(e); });
-  return out.sort((a, b) => a.date.localeCompare(b.date) || (a.done - b.done));
+  return out.sort((a, b) => a.date.localeCompare(b.date) || String(a.time || "").localeCompare(String(b.time || "")) || (a.done - b.done));
 }
 const tDayOf = d => T.days.find(x => x.d === d);
 const tDayFa = d => { const x = tDayOf(d); return x ? fa(x.wd + " " + x.nice) : fa(d); };
@@ -1532,12 +1533,13 @@ function supSheet(e) {
   const place = e.kind === "custom" ? "، " + (e.section_name || "بخش سفارشی") : e.pid !== IN ? "، ماه " + fa(e.month) : "";
   let h = `<h4>${e.pid === IN ? '<i class="indt"></i>' : ""}${bdi(e.label)}</h4><div class="p">${esc(who)} · ${esc(e.project)}${esc(place)}</div>
     <div class="tmeta"><span class="tag${e.when === "late" && !e.done ? " red" : ""}">${esc(fa(e.wd + " " + e.nice))}، ${esc(e.rel)}</span>
-    ${e.rep ? `<span class="tag">↻ ${REP[e.rep]}</span>` : ""}${e.done ? `<span class="tag green">✓ انجام شد${e.done_by ? "، " + esc(e.done_by) : ""}</span>` : ""}
+    ${e.time ? `<span class="tag">${ic("clock",13)} ${esc(fa(e.time))}</span>` : ""}${e.rep ? `<span class="tag">↻ ${REP[e.rep]}</span>` : ""}${e.done ? `<span class="tag green">✓ انجام شد${e.done_by ? "، " + esc(e.done_by) : ""}</span>` : ""}
     ${e.shifted ? `<span class="tag orange">جابه‌جا شده</span>` : ""}</div>`;
   if (e.ctitle) h += `<div class="idea"><small>ایده محتوا</small>«${esc(e.ctitle)}»</div>`;
   if (e.desc && (e.pid === IN || e.kind === "custom")) h += `<div class="idea"><small>توضیح</small>${linkify(e.desc)}</div>`;
   if (e.kind === "custom") h += `<div class="idea"><small>دسته</small>${esc(e.category_name || "عمومی")}</div>`;
   if (e.delay && !e.done) h += `<div class="idea" style="background:var(--orange-soft)"><small>${esc(e.delay.by || "")} گفته عقب می‌افتد</small>${e.delay.days ? fa(e.delay.days) + " روز، " : ""}${esc(e.delay.reason || "")}</div>`;
+  if (!RO) h += `<div class="lab">ساعت (اختیاری)</div><input class="tinp" type="time" id="supTime" value="${esc(e.time || "")}" aria-label="ساعت وظیفه"><button class="btn ghost" data-act="t-time" style="margin-top:8px">ثبت ساعت</button>`;
   h += threadHTML({...e, unread: 0}, "supNote");
   const can = e.mine !== false, noTick = `<div class="idea" style="margin:14px 0 0"><small>تیک</small>🔒 ${esc(tickHint(e))}</div>`;
   h += e.done
@@ -1605,13 +1607,14 @@ function moveSheet(e, preset) {
 }
 function taskForm(e, pre) {
   pre = pre || {};
-  const f = e ? {id: e.key, title: e.label, who: [...(e.who_ids || []), ...((e.owner || "").split("، ").includes("مدیر") ? ["mgr"] : [])], date: e.date, rep: e.rep || "", link: e.link || "", desc: e.desc || ""}
-              : {title: "", who: pre.who || [], date: pre.date && pre.date >= T.today ? pre.date : T.today, rep: "", link: TP.pj && TP.pj !== IN ? TP.pj : "", desc: ""};
+  const f = e ? {id: e.key, title: e.label, who: [...(e.who_ids || []), ...((e.owner || "").split("، ").includes("مدیر") ? ["mgr"] : [])], date: e.date, time: e.time || "", rep: e.rep || "", link: e.link || "", desc: e.desc || ""}
+              : {title: "", who: pre.who || [], date: pre.date && pre.date >= T.today ? pre.date : T.today, time: "", rep: "", link: TP.pj && TP.pj !== IN ? TP.pj : "", desc: ""};
   const chip = (grp, v, l, on) => `<button class="chip${on ? " on" : ""}" data-g="${grp}" data-v="${esc(v)}">${esc(l)}</button>`;
   openSheet(`<h4>${e ? "ویرایش کار" : "کار تازه"}</h4><div class="p">${esc(T.in_name)}</div>
     <div class="lab">چه کاری؟</div><input class="tinp" id="tfTitle" maxlength="160" value="${esc(f.title)}" placeholder="مثلاً «تمدید هاست سایت» یا «خرید هارد»" enterkeyhint="done">
     <div class="lab">برای چه کسی؟</div><div class="chips" id="tfWho">${T.people.map(p => chip("who", p.id, p.name, f.who.includes(p.id))).join("")}</div>
     <div class="lab">کِی؟</div>${dayPick("tfDay", f.date, f.date, {rel: false, past: !!e})}
+    <div class="lab">ساعت (اختیاری)</div><input class="tinp" type="time" id="tfTime" value="${esc(f.time)}" aria-label="ساعت کار">
     <div class="lab">تکرار</div><div class="chips" id="tfRep">${[["", "یک‌بار"], ["w", "هر هفته"], ["m", "هر ماه"]].map(([v, l]) => chip("rep", v, l, f.rep === v)).join("")}</div>
     <div class="lab">مربوط به</div><div class="chips" id="tfLink">${[["", T.office]].concat(T.projects.map(p => [p.id, p.name])).map(([v, l]) => chip("link", v, l, f.link === v)).join("")}</div>
     <div class="lab">توضیح (اختیاری)</div><textarea id="tfDesc" rows="2" placeholder="لینک، شماره تماس، جزئیات">${esc(f.desc)}</textarea>
@@ -1627,7 +1630,7 @@ function taskForm(e, pre) {
   hint();
   if (!e) setTimeout(() => $("#tfTitle").focus(), 380);
   $("#tfGo").onclick = async () => {
-    f.title = $("#tfTitle").value.trim(); f.desc = $("#tfDesc").value.trim();
+    f.title = $("#tfTitle").value.trim(); f.desc = $("#tfDesc").value.trim(); f.time = $("#tfTime").value;
     if (!f.title) { $("#tfTitle").focus(); return toast("چه کاری؟ یک خط بنویس"); }
     if (!f.who.length) return toast("برای چه کسی؟ یک نفر رو انتخاب کن");
     if (!f.date) return toast("روزش رو انتخاب کن");
@@ -1714,8 +1717,8 @@ function srIndex() {
     const who = (own[ekey(e)] || []).join("، ");
     add({id: `e:${ekey(e)}`, sec: pub ? "content" : "task", code: pub ? code : "",
       t: pub ? (e.ctitle ? `«${e.ctitle}»` : `محتوای ${fa(/^\d{4}$/.test(code) ? code : code.slice(-2) || "?")}`) : e.label,
-      sub: `${e.project}، ${e.wd} ${e.nice}${who ? `، ${who}` : ""}`,
-      kw: `${kindName(e)} ${e.owner || ""} ${who} ${e.code || ""} ${e.ctitle || ""} ${e.project}`,
+      sub: `${e.project}، ${e.wd} ${e.nice}${e.time ? `، ساعت ${fa(e.time)}` : ""}${who ? `، ${who}` : ""}`,
+      kw: `${kindName(e)} ${e.owner || ""} ${who} ${e.code || ""} ${e.ctitle || ""} ${e.project} ${e.time || ""}`,
       deep: notes, date: e.date, dn: srOff(e.date), done: e.done,
       tag: e.done ? ["انجام شد", "green"] : e.delay ? ["عقب اعلام شد", "orange"] : e.when === "late" ? [e.rel, "red"] : null,
       base: pub ? (e.ctitle ? 1.2 : .6) : .8, k: ekey(e)});
@@ -1907,6 +1910,7 @@ document.addEventListener("click", async ev => {
     else if (act === "t-done") { const e = se(), n = $("#supNote").value.trim(); closeSheet(); if (e) supTick(e, true, n); }
     else if (act === "t-undo") { const e = se(); closeSheet(); if (e) supTick(e, false); }
     else if (act === "t-move") { const e = se(); if (e) moveSheet(e); }
+    else if (act === "t-time") { const e = se(), input = $("#supTime"); if (!e || !input) return; ta.disabled = true; const ok = await supCall("/sup/time", {pid: e.pid, month: e.month, key: e.key, time: input.value}, "ساعت ذخیره شد"); if (ok) closeSheet(); else ta.disabled = false; }
     else if (act === "t-edit") { const e = se(); if (e) taskForm(e); }
     else if (act === "t-del") { const e = se(); if (!e) return;
       try { const r = await api("/sup/task", {delete: true, id: e.key}); T = r; closeSheet(); render();

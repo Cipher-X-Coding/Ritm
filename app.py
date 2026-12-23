@@ -360,6 +360,14 @@ def to_int(v, default=0):
     return int(s) if s.lstrip("-").isdigit() else default
 
 
+def _clean_time(value):
+    """Validate an optional task clock time at the API boundary."""
+    try:
+        return agenda.clean_time(value, strict=True)
+    except ValueError as exc:
+        raise PlanError(str(exc)) from exc
+
+
 def file_name(project, month):
     return f"ProjectPlan_{project['slug']}_M{month}.xlsx"
 
@@ -387,7 +395,7 @@ def generate(db, project, month, start, name, contents=None, edit="daily"):
         "created": datetime.now().isoformat(timespec="seconds"),
     }
     old = next((m for m in project["months"] if m["month"] == entry["month"]), None)
-    for k in ("scenarios", "titles", "crew", "shot", "videos"):   # rebuilding a month must not throw away what people wrote or chose
+    for k in ("scenarios", "titles", "crew", "shot", "videos", "times"):   # rebuilding a month must not throw away what people wrote or chose
         if old and old.get(k):
             entry[k] = old[k]
     project["months"] = [m for m in project["months"] if m["month"] != entry["month"]]
@@ -1732,6 +1740,7 @@ def _custom_upsert(db, p, s, b, by="مدیر"):
     # fallback order is deliberate: requested category → existing category → general.
     s["categories"] = agenda.custom_categories(s)
     old_task = _custom_task(s, str(b["id"])) if b.get("id") else None
+    time_s = _clean_time(b.get("time")) if "time" in b else agenda.clean_time((old_task or {}).get("time"))
     fresh_names = _category_names(b.get("new_category"))
     if fresh_names:
         _add_categories(s, fresh_names)
@@ -1760,11 +1769,11 @@ def _custom_upsert(db, p, s, b, by="مدیر"):
         fresh = [i for i in who if i not in (t.get("who") or [])]
         if t.get("date") != date_s and (s.get("delays") or {}).get(t["id"]):
             s["delays"][t["id"]]["resolved"] = True
-        t.update(title=title, who=who, date=date_s, desc=desc, category=category, link=p["id"])
+        t.update(title=title, who=who, date=date_s, desc=desc, category=category, link=p["id"], time=time_s)
     else:
         t = {
             "id": "ct" + uuid.uuid4().hex[:9], "title": title, "who": who, "date": date_s,
-            "desc": desc, "category": category, "link": p["id"], "by": by,
+            "desc": desc, "category": category, "link": p["id"], "by": by, "time": time_s,
             "at": datetime.now().isoformat(timespec="seconds"),
         }
         s.setdefault("tasks", []).append(t)
@@ -2148,18 +2157,20 @@ def _in_upsert(db, b, by):
     if link and not _proj(db, link):
         link = ""
     desc = str(b.get("desc") or "").strip()[:600]
+    old_task = _in_task(db, str(b["id"])) if b.get("id") else None
+    time_s = _clean_time(b.get("time")) if "time" in b else agenda.clean_time((old_task or {}).get("time"))
     if b.get("id"):
-        t = _in_task(db, str(b["id"]))
+        t = old_task
         fresh = [i for i in who if i not in (t.get("who") or [])]
         if t["date"] != date_s and (st.get("delays") or {}).get(t["id"]):
             st["delays"][t["id"]]["resolved"] = True
-        t.update(title=title, who=who, date=date_s, rep=rep, link=link, desc=desc)
+        t.update(title=title, who=who, date=date_s, rep=rep, link=link, desc=desc, time=time_s)
         if not rep:
             t.pop("next", None)
     else:
         _in_clean(st)
         t = {"id": "i" + uuid.uuid4().hex[:9], "title": title, "who": who, "date": date_s, "rep": rep, "link": link,
-             "desc": desc, "by": by, "at": datetime.now().isoformat(timespec="seconds")}
+             "desc": desc, "by": by, "at": datetime.now().isoformat(timespec="seconds"), "time": time_s}
         st["tasks"].append(t)
         fresh = who
     return t, [i for i in fresh if i != "mgr"]
@@ -2186,7 +2197,7 @@ def _in_restore(db, snap):
     t = (snap or {}).get("task") or {}
     if not t.get("id") or not t.get("title") or not t.get("date") or any(x["id"] == t["id"] for x in st["tasks"]):
         raise PlanError("برگرداندن ممکن نشد.")
-    st["tasks"].append({k: t[k] for k in ("id", "title", "who", "date", "rep", "link", "desc", "by", "at", "next", "prev") if k in t})
+    st["tasks"].append({k: t[k] for k in ("id", "title", "who", "date", "rep", "link", "desc", "by", "at", "next", "prev", "time") if k in t})
     for k in ("done", "done_by", "notes", "delays"):
         if k in snap:
             st.setdefault(k, {})[t["id"]] = snap[k]
@@ -2718,7 +2729,7 @@ def auto_send_due():
 
 
 def client_change_news(now=None, settle=600):
-    """After approval, the client hears about a moved date in their group — once, after the edits settle."""
+    """After approval, the client hears about date/time changes in their group — once, after edits settle."""
     now = now or datetime.now()
     db = load()
     cn = db["settings"].get("client_notify") or {}
@@ -3893,7 +3904,7 @@ def _me_event_out(db, mem, e, today):
     d = parse_jdate(e["date"])
     o = {**{k: e.get(k) for k in ("pid", "project", "month", "key", "kind", "title", "owner", "code", "ctype", "ctitle",
                                   "done", "done_by", "done_at", "notes", "notes_n", "delay", "detail", "codes", "rep", "desc", "group",
-                                  "category", "category_name", "section", "section_name", "made_by", "made_at")},
+                                  "category", "category_name", "section", "section_name", "made_by", "made_at", "time")},
          "unread": agenda.unread_for(e.get("notes") or [], (mem.get("seen") or {}).get(_mem_seen_key(e["pid"], e["month"], e["key"])),
                                      (mem["id"], mem["name"])),
          "fresh": _fresh_for(mem, e),
@@ -4289,7 +4300,7 @@ def _lite(e, today, ts, req=None):
     d = parse_jdate(e["date"])
     o = {**{k: e.get(k) for k in ("pid", "project", "month", "key", "kind", "title", "owner", "code", "ctitle", "done", "done_by",
                                   "done_at", "notes", "notes_n", "delay", "rep", "link", "who", "who_ids", "desc", "group",
-                                  "category", "category_name", "section", "section_name", "made_by", "made_at", "shifted")},
+                                  "category", "category_name", "section", "section_name", "made_by", "made_at", "shifted", "time")},
          "date": e["date"], "label": _me_label(e), "wd": engine.wd(d), "nice": agenda.nice(d), "rel": _rel_fa(d, today),
          "when": "late" if e["date"] < ts else "today" if e["date"] == ts else "next"}
     o["mine"] = bool(req is not None and _mine(req, e))
@@ -4807,11 +4818,11 @@ CLIENT_KINDS = ("recording", "publish", "report", "meeting")
 
 
 def _client_snap(db, p, m):
-    """What the client sees, frozen: key -> date (+ title/number for contents)."""
+    """What the client sees, frozen: key -> date/time (+ title/number for contents)."""
     out = {}
     for e in agenda.month_events(db, p, m):
         if e["kind"] in CLIENT_KINDS and e.get("key"):
-            x = {"d": e["date"], "k": e["kind"]}
+            x = {"d": e["date"], "k": e["kind"], "time": agenda.clean_time(e.get("time"))}
             if e["kind"] == "publish":
                 x.update(n=engine.cnum(e["code"]), t=e.get("ctitle") or "")
             out[e["key"]] = x
@@ -4827,7 +4838,7 @@ def _session_label(kind, key, keys):
 
 
 def _client_changes(db, p, m, evs=None):
-    """What moved after the client approved: dates, titles, contents added or dropped. Newest plan vs the baseline."""
+    """What moved after the client approved: dates, times, titles, contents added or dropped. Newest plan vs the baseline."""
     snap = (m.get("approval") or {}).get("snap")
     if not snap:
         return []
@@ -4851,6 +4862,12 @@ def _client_changes(db, p, m, evs=None):
             out.append({"id": f"{k}|{e['date']}", "key": k, "type": "date", "kind": old["k"], "code": e.get("code", ""),
                         "date": e["date"], "from": old["d"], "to": e["date"], "from_nice": nice(old["d"]), "to_nice": nice(e["date"]),
                         "text": f"{name} از {nice(old['d'])} به {nice(e['date'])} رفت"})
+        old_time = agenda.clean_time(old.get("time"))
+        new_time = agenda.clean_time(e.get("time"))
+        if old_time != new_time:
+            out.append({"id": f"{k}|time|{old_time}|{new_time}", "key": k, "type": "time", "kind": old["k"],
+                        "code": e.get("code", ""), "date": e["date"], "from": old_time, "to": new_time,
+                        "text": f"ساعت {name} از {old_time or 'بدون ساعت'} به {new_time or 'بدون ساعت'} تغییر کرد"})
         if old["k"] == "publish" and old.get("t") and (e.get("ctitle") or "") != old["t"]:
             nt = e.get("ctitle") or ""
             out.append({"id": f"{k}|t|{nt[:40]}", "key": k, "type": "title", "kind": "publish", "code": e.get("code", ""),
@@ -4894,7 +4911,7 @@ def _client_sections(db, p):
         done, done_by = s.get("done") or {}, s.get("done_by") or {}
         tasks = []
         today = agenda.today()
-        for t in sorted(s.get("tasks") or [], key=lambda x: (x.get("date") or "", x.get("title") or "")):
+        for t in sorted(s.get("tasks") or [], key=lambda x: (x.get("date") or "", agenda.clean_time(x.get("time")), x.get("title") or "")):
             raw_who = t.get("who") or []
             if isinstance(raw_who, str):
                 raw_who = [raw_who]
@@ -4912,7 +4929,7 @@ def _client_sections(db, p):
                 d = None
             category, category_name = agenda.custom_category(s, t)
             tasks.append({
-                "id": tid, "title": t.get("title") or "", "date": task_date,
+                "id": tid, "title": t.get("title") or "", "date": task_date, "time": agenda.clean_time(t.get("time")),
                 "wd": engine.wd(d) if d else "", "nice": agenda.nice(d) if d else "",
                 "past": bool(d and d < today), "today": bool(d == today),
                 "desc": t.get("desc") or "", "category": category, "category_name": category_name,
@@ -4937,7 +4954,8 @@ def _client_payload(db, p):
         recs = [e for e in evs if e["kind"] == "recording"]
         for e in evs:
             d = parse_jdate(e["date"])
-            when = {"date": e["date"], "wd": engine.wd(d), "nice": agenda.nice(d), "past": d < today, "today": d == today}
+            when = {"date": e["date"], "time": e.get("time") or "", "wd": engine.wd(d), "nice": agenda.nice(d),
+                    "past": d < today, "today": d == today}
             att = (m.get("attach") or {}).get(e["key"]) or {}
             link = att.get("url") or (f"/api/c/{p['client_token']}/file/{m['month']}/{e['key']}" if att.get("file") else "")
             if e["kind"] == "publish":
@@ -6131,22 +6149,28 @@ def _studio_payload(db, p, m, key, mem=None):
     today = agenda.today()
     d = parse_jdate(e["date"])
     sc = m.get("scenarios") or {}
-    pubd = {x["code"]: x["date"] for x in agenda.month_events(db, p, m) if x["kind"] == "publish"}
+    pub_events = {x["code"]: x for x in agenda.month_events(db, p, m) if x["kind"] == "publish"}
+    pubd = {code: e["date"] for code, e in pub_events.items()}
     contents = []
     for c in _scenario_contents(db, p, m, key):
         pd = parse_jdate(pubd[c["code"]]) if c["code"] in pubd else None
-        contents.append({**c, "scn": _scn_view(sc.get(c["code"])), "pub_nice": f"{engine.wd(pd)} {agenda.nice(pd)}" if pd else ""})
+        pub_time = agenda.clean_time((pub_events.get(c["code"]) or {}).get("time"))
+        contents.append({**c, "pub_time": pub_time, "scn": _scn_view(sc.get(c["code"])),
+                         "pub_nice": f"{engine.wd(pd)} {agenda.nice(pd)}" if pd else ""})
     rmt = re.match(r"r(\d+)\.", key)
     rec = int(rmt.group(1)) if rmt else 1
     sess = (m.get("summary") or {}).get("recording_sessions") or []
-    rec_date = ""
+    rec_date, rec_time = "", ""
     if rec - 1 < len(sess):
         rd = parse_jdate(sess[rec - 1]["date"])
         rec_date = f"{engine.wd(rd)} {agenda.nice(rd)}"
+        rec_event = next((x for x in agenda.month_events(db, p, m)
+                          if x["kind"] == "recording" and x["key"] == f"r{rec}.rec"), None)
+        rec_time = agenda.clean_time((rec_event or {}).get("time"))
     return {"project": p["name"], "pid": p["id"], "month": m["month"], "key": key,
             "label": f"سناریوی {'ضبط اول' if rec == 1 else 'ضبط دوم'} · ماه {int(m['month'])}",
-            "date": e["date"], "nice": f"{engine.wd(d)} {agenda.nice(d)}", "rel": _rel_fa(d, today), "done": bool(e["done"]),
-            "rec_date": rec_date, "writer": mem["name"] if mem else "مدیر", "client_link": bool(p.get("client_token")),
+            "date": e["date"], "time": e.get("time") or "", "nice": f"{engine.wd(d)} {agenda.nice(d)}", "rel": _rel_fa(d, today), "done": bool(e["done"]),
+            "rec_date": rec_date, "rec_time": rec_time, "writer": mem["name"] if mem else "مدیر", "client_link": bool(p.get("client_token")),
             "contents": contents}
 
 
@@ -6539,7 +6563,7 @@ def _shoot_payload(db, p, m, key, mem=None):
     rec = int(key[1:key.index(".")])
     return {"project": p["name"], "pid": p["id"], "month": m["month"], "key": key,
             "label": f"{'ضبط اول' if rec == 1 else 'ضبط دوم'} · ماه {int(m['month'])}",
-            "date": e["date"], "nice": f"{engine.wd(d)} {agenda.nice(d)}", "rel": _rel_fa(d, agenda.today()),
+            "date": e["date"], "time": e.get("time") or "", "nice": f"{engine.wd(d)} {agenda.nice(d)}", "rel": _rel_fa(d, agenda.today()),
             "note": e.get("desc") or "", "crew": e.get("who") or [], "me": mem["name"] if mem else "مدیر",
             "done": bool(e["done"]), "items": items, "at": datetime.now().isoformat(timespec="seconds")}
 
@@ -8548,6 +8572,87 @@ def _event_of(db, p, m, key):
         return next((e for e in agenda.custom_events(db)
                      if e["pid"] == p["id"] and e["month"] == month and e["key"] == key), None)
     return next((e for e in agenda.month_events(db, p, m) if e["key"] == key), None)
+
+
+def _set_event_time(db, p, m, key, value):
+    """Set one task's optional clock time without changing its plan or date."""
+    key = str(key or "")
+    e = _event_of(db, p, m, key)
+    if not e:
+        raise PlanError("این کار دیگه در برنامه نیست.")
+    if e["kind"] == "internal":
+        task = _in_task(db, key)
+        if value:
+            task["time"] = value
+        else:
+            task.pop("time", None)
+    elif e["kind"] == "custom":
+        section = _custom_section(p, e["section"])
+        task = _custom_task(section, key)
+        if value:
+            task["time"] = value
+        else:
+            task.pop("time", None)
+    else:
+        # Generated month tasks are deterministic; their time is an override,
+        # not a change to the Excel plan or to the reflow/shift rules.
+        times = m.get("times")
+        if not isinstance(times, dict):
+            times = {}
+            m["times"] = times
+        if value:
+            times[key] = value
+        else:
+            times.pop(key, None)
+            if not times:
+                m.pop("times", None)
+    return e
+
+
+@app.post("/api/projects/<pid>/months/<month>/time")
+def mgr_task_time(pid, month):
+    b = request.get_json(force=True) or {}
+    if "time" not in b:
+        raise PlanError("ساعت ارسال نشده است.")
+    key = str(b.get("key") or "")
+    value = _clean_time(b.get("time"))
+    with _lock:
+        db = load()
+        p = _pfind(db, pid)
+        m = _month(p, month)
+        _set_event_time(db, p, m, key, value)
+        save(db)
+    return jsonify({"ok": True, "key": key, "time": value})
+
+
+@app.post("/api/me/<token>/sup/time")
+def sup_task_time(token):
+    """Support/PM can set a clock time from the same task sheet as a move."""
+    b = request.get_json(force=True) or {}
+    if "time" not in b:
+        raise PlanError("ساعت ارسال نشده است.")
+    db = load()
+    mem = _sup_member(db, token)
+    pid, month, key = b.get("pid"), b.get("month"), str(b.get("key") or "")
+    p, m, e = _any_event(db, pid, month, key)
+    old = agenda.clean_time(e.get("time"))
+    value = _clean_time(b.get("time"))
+    pushes = []
+    with _lock:
+        db = load()
+        p = _pj(db, pid)
+        m = _month(p, month)
+        e = _event_of(db, p, m, key)
+        if not e:
+            raise PlanError("این کار دیگه در برنامه نیست.")
+        _set_event_time(db, p, m, key, value)
+        if old != value:
+            text = f"ساعت {old or 'بدون ساعت'} ← {value or 'بدون ساعت'}"
+            _sup_log(db, mem, "edit", _me_label(e), e["project"], text, e)
+            pushes = _sup_tell(db, mem, [(e, "edit", text)])
+        save(db)
+    push_people(pushes)
+    return jsonify(_team_payload(mem["id"]))
 
 
 def team_callback(cfg, cb, parts, chat, msg):

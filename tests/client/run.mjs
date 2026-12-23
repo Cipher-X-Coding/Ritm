@@ -90,7 +90,7 @@ async function boot(SRC, world) {
   for (const k of ["window", "location", "navigator", "document", "localStorage", "matchMedia",
       "scrollY", "scrollTo", "addEventListener", "history", "fetch"])
     Object.defineProperty(globalThis, k, { value: world[k], writable: true, configurable: true });
-  eval(CORE + SRC + `;globalThis.__page = { load, render, api, loadCache, openContent, uqueue,
+  eval(CORE + SRC + `;globalThis.__page = { load, render, api, loadCache, openContent, uqueue, byWhen,
     get D(){ return D; }, get OFFLINE(){ return OFFLINE; }, get PG(){ return PG_MONTH; } };`);
   await globalThis.__page.load();
   return globalThis.__page;
@@ -304,6 +304,38 @@ async function suiteCustom(SRC) {
   }
 }
 
+// ---------------------------------------------------------------- optional clock times
+async function suiteHours(SRC, PAYLOAD) {
+  const w = makeWorld(PAYLOAD, { mutate: p => { firstX(p).x.time = "08:05"; } });
+  const pg = await boot(SRC, w);
+  const { m, x } = firstX(w.payload);
+  pg.openContent(m, x.code);
+  ok("H1. client content sheet shows optional clock time", w.sheet.innerHTML.includes("ساعت ۰۸:۰۵"), w.sheet.innerHTML.slice(0, 240));
+
+  const ordered = [
+    {date: "1405.10.02", time: "10:00"},
+    {date: "1405.10.02", time: "06:00"},
+    {date: "1405.10.02", time: "08:05"},
+  ].sort(pg.byWhen).map(x => x.time).join(",");
+  ok("H2. client sorts same-day items by clock", ordered === "06:00,08:05,10:00", ordered);
+
+  const base = {date: "1405.10.02", wd: "چهارشنبه", nice: "۲ دی", past: false, today: true,
+    desc: "", category: "general", category_name: "عمومی", owner: "علی", done: false, done_by: "", done_at: ""};
+  const customPayload = {
+    project: "پروژهٔ ساعت", brand: {name: "", color: "#0b7a52", contact: "", logo: false},
+    months: [], custom: true, push: {key: "", ask: ""},
+    sections: [{id: "one", name: "بخش ساعت", categories: [{id: "general", name: "عمومی"}], tasks: [
+      {...base, id: "late", title: "دیر", time: "07:05"},
+      {...base, id: "early", title: "زود", time: "06:00"},
+    ]}],
+  };
+  const cw = makeWorld(customPayload);
+  await boot(SRC, cw);
+  const html = cw.app.innerHTML;
+  ok("H3. custom rows show clock times", html.includes("۰۷:۰۵") && html.includes("۰۶:۰۰"), html.slice(0, 300));
+  ok("H4. custom sections order same-day tasks by clock", html.indexOf("زود") >= 0 && html.indexOf("زود") < html.indexOf("دیر"), html.slice(0, 500));
+}
+
 // ---------------------------------------------------------------- suite SW
 function suiteSW(SRC_SW) {
   const listeners = {};
@@ -398,6 +430,7 @@ async function main() {
     console.log("— suites:");
     await suitesABCD(SRC, PAYLOAD);
     await suiteCustom(SRC);
+    await suiteHours(SRC, PAYLOAD);
     await suiteSW(SRC_SW);
   } catch (e) {
     fail++;
