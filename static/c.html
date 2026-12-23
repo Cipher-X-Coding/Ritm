@@ -154,6 +154,15 @@ textarea:focus,input.txt:focus{border-color:var(--accent);box-shadow:0 0 0 4px c
 .chg li small{color:var(--muted);font-size:12px}
 .was{color:var(--orange);font-size:12.5px;font-weight:600}
 .row.moved{background:var(--orange-soft)}
+/* named sections: read-only client view, deliberately no task or section actions */
+.custom-sections{display:grid;gap:16px;margin-top:18px}
+.client-section-head{display:flex;align-items:flex-start;gap:12px;padding:16px 18px 12px}
+.client-section-head>div{flex:1;min-width:0}.client-section-head b{display:block;font-size:19px;line-height:1.45;overflow-wrap:anywhere}
+.client-section-head span{color:var(--muted);font-size:13px}.client-section-head>.st{flex:none}
+.client-cat{padding:9px 18px 4px;background:var(--bg);color:var(--ink-2);font-size:13px;font-weight:700;border-top:1px solid var(--line-2)}
+.client-cat:first-child{border-top:0}
+.client-desc{padding:0 16px 12px;color:var(--ink-2);font-size:14px;line-height:1.8;white-space:pre-line;overflow-wrap:anywhere}
+.client-empty{padding:18px;color:var(--muted);font-size:14px}
 .sc{display:inline-block;font-size:12px;font-weight:650;margin-top:3px;padding:1px 9px;border-radius:999px;background:color-mix(in srgb,var(--accent) 11%,transparent);color:var(--accent)}
 .sc.approved{background:var(--green-soft);color:var(--green)} .sc.changes{background:var(--orange-soft);color:var(--orange)}
 .qd{margin-top:24px;padding:20px 20px 18px}
@@ -644,10 +653,42 @@ const rowsCard = (pairs, empty, byMon) => {
 };
 const secT = (t, n) => `<h2>${t}${n != null ? ` <span class="h2n">${fa(n)}</span>` : ""}</h2>`;
 
+/* custom work is read-only here: no approval, edit, delete, tick or comment action */
+function customTaskHTML(t) {
+  const st = t.done ? `<span class="st pub">انجام شد ✓</span>` : t.today ? `<span class="st today">امروز</span>` : "";
+  const day = t.nice ? dayOf(t) : "—", weekday = t.wd || (t.nice ? fa(t.nice) : "");
+  return `<div class="row${t.past && !t.done ? " past" : ""}"><div class="when"><b>${esc(day)}</b><small>${esc(weekday)}</small></div>
+    <div class="body"><div class="ttl">${esc(fa(t.title || ""))}</div><div class="meta">${esc(fa(t.category_name || "عمومی"))}${t.owner ? ` · ${esc(fa(t.owner))}` : ""}</div></div>${st}</div>
+    ${t.desc ? `<div class="client-desc">${esc(fa(t.desc))}</div>` : ""}${t.done && t.done_by ? `<div class="client-desc">✓ ${esc(fa(t.done_by))}</div>` : ""}`;
+}
+function customSectionsHTML() {
+  const sections = D.sections || [];
+  if (!sections.length) return `<div class="card cempty">هنوز بخش سفارشی‌ای ساخته نشده.</div>`;
+  return `<div class="custom-sections">${sections.map(s => {
+    const tasks = s.tasks || [], open = tasks.filter(t => !t.done).length;
+    const cats = s.categories || [], groups = cats.map(c => ({c, items: tasks.filter(t => t.category === c.id)})).filter(g => g.items.length);
+    const known = new Set(groups.map(g => g.c.id)), rest = tasks.filter(t => !known.has(t.category));
+    if (rest.length) groups.push({c: {id: "other", name: "سایر کارها"}, items: rest});
+    return `<section class="card fade"><div class="client-section-head"><div><b>${esc(s.name)}</b><span>${fa(open)} کار باز از ${fa(tasks.length)}</span></div>${open ? "" : `<span class="st pub">همه انجام شد ✓</span>`}</div>
+      ${tasks.length ? groups.map(g => `<div class="client-cat">${esc(g.c.name)} <span>· ${fa(g.items.length)}</span></div>${g.items.map(customTaskHTML).join("")}`).join("") : `<div class="client-empty">هنوز وظیفه‌ای در این بخش نیست.</div>`}</section>`;
+  }).join("")}</div>`;
+}
+function customHeroHTML() {
+  const sections = D.sections || [], tasks = sections.flatMap(s => s.tasks || []), open = tasks.filter(t => !t.done).length;
+  return `<section class="c-hero fade"><div class="c-cov"></div><div class="c-in"><div class="c-av">${esc(((D.project || "ر").trim()[0] || "ر"))}</div>
+    <div class="c-nm"><div class="hi">پروژه سفارشی</div><h1 title="${esc(D.project)}">${bdi(D.project)}</h1></div></div>
+    <div class="c-sub">${fa(sections.length)} بخش نام‌دار، ${fa(open)} کار باز؛ جدا از برنامه ماهانه</div></section>`;
+}
+
 function pageHTML(p, live) {
   const head = (t, sub) => `<div class="cph"><button class="cback" data-act="pg-back" aria-label="برگشت">›<span>برگشت</span></button></div>
     <div class="cpt"><h1>${t}</h1>${sub ? `<p>${sub}</p>` : ""}</div>`;
   const months = D.months;                                   // old → new, right to left
+  if (p === "sections") {
+    const tasks = (D.sections || []).flatMap(s => s.tasks || []), open = tasks.filter(t => !t.done).length;
+    return head("بخش‌های سفارشی", `${fa((D.sections || []).length)} بخش، ${fa(open)} کار باز`)
+      + ((D.sections || []).length ? customSectionsHTML() : `<div class="card cempty">هنوز بخش سفارشی‌ای ساخته نشده.</div>`);
+  }
   if (p === "contents") {
     const cur = MON(PG_MONTH) || live[0] || months[0];
     const tabs = months.length > 1 ? `<div class="ctabs">${months.map(m => `<button class="${m.month === cur.month ? "on" : ""}" data-act="pg-month" data-month="${esc(m.month)}">${esc(fa(m.label))}${!m.over && m === live[0] ? `<i class="now"></i>` : ""}</button>`).join("")}</div>` : "";
@@ -701,9 +742,21 @@ function heroHTML(f, total, pub) {
 }
 
 function render() {
-  if (!D.months.length) { $("#app").innerHTML = `<div class="err"><div><b>هنوز برنامه‌ای نیست</b>به‌زودی این‌جا قرار می‌گیره</div></div>`; return; }
-  const b = D.brand;
+  const b = D.brand || {name: "", color: ""};
   document.documentElement.style.setProperty("--accent", b.color || "#0b7a52");
+  const customOnly = !D.months.length && D.custom === true;
+  if (customOnly) {
+    const brand = b.logo ? `<img src="${API}/logo" alt="">` : `<span class="dot">${esc((b.name || "ر").trim()[0])}</span>`;
+    if (PAGE() === "sections") {
+      $("#app").innerHTML = `${offlineBanner()}${pageHTML("sections", [])}`;
+    } else {
+      $("#app").innerHTML = `${offlineBanner()}<div class="brand">${brand}<span>${esc(b.name || "تقویم محتوایی")}</span></div>${customHeroHTML()}${customSectionsHTML()}
+        <div class="foot">${contactHTML(b.contact)}این صفحه همیشه به‌روزه؛ بخش‌ها و وظایف همین‌جا دیده می‌شوند.</div>`;
+    }
+    document.title = "تقویم " + D.project;
+    return;
+  }
+  if (!D.months.length) { $("#app").innerHTML = `<div class="err"><div><b>هنوز برنامه‌ای نیست</b>به‌زودی این‌جا قرار می‌گیره</div></div>`; return; }
   const live = D.months.filter(m => !m.over);
   const f = live[0] || D.months[D.months.length - 1];
   const pg = PAGE();
@@ -727,6 +780,7 @@ function render() {
     + doorHTML("contents", ic("video",22), "c1", "محتواها", `${fa(pub)} از ${fa(total)} منتشر شد${nextPub ? `؛ بعدی ${esc(nextPub.x.wd)} ${esc(fa(nextPub.x.nice))}` : ""}`, fa(total))
     + doorHTML("rec", ic("clapper",22), "c2", "ضبط و سناریوها", scWait ? `${fa(scWait)} سناریو منتظر نظر شماست` : nextRec ? `ضبط بعدی ${esc(nextRec.x.wd)} ${esc(fa(nextRec.x.nice))}` : "جلسه‌های ضبط و سناریوی هر محتوا", scWait ? fa(scWait) : "")
     + doorHTML("meet", ic("chart",22), "c3", "جلسات و گزارش‌ها", nextMeet ? `${bdi(nextMeet.x.label)}، ${esc(nextMeet.x.wd)} ${esc(fa(nextMeet.x.nice))}` : "جلسه‌های تحلیل و گزارش‌های عملکرد", "")
+    + ((D.sections || []).length ? doorHTML("sections", ic("archive",22), "c4", "بخش‌های سفارشی", `${fa((D.sections || []).flatMap(s => s.tasks || []).filter(t => !t.done).length)} کار باز در بخش‌های نام‌دار`, "") : "")
     + `</div>`;
   const ios = /iPhone|iPad/.test(navigator.userAgent), standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   h += `<div class="foot">${contactHTML(b.contact)}این صفحه همیشه به‌روزه و همه ماه‌ها همین‌جاست؛ هر وقت خواستین دوباره باز کنین.

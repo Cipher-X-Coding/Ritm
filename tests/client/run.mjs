@@ -255,6 +255,55 @@ async function suitesABCD(SRC, PAYLOAD) {
   }
 }
 
+// ---------------------------------------------------------------- custom sections (read-only, including empty projects)
+async function suiteCustom(SRC) {
+  const payload = (sections, custom = true) => ({
+    project: "پروژهٔ سفارشی", brand: {name: "", color: "#0b7a52", contact: "", logo: false},
+    months: [], sections, custom, push: {key: "", ask: ""},
+  });
+  const section = (id, tasks = []) => ({id, name: id === "empty" ? "بخش خالی" : "بخش کار",
+    categories: [{id: "general", name: "عمومی"}], tasks});
+  const task = {id: "ct1", title: "وظیفه <خطر>", date: "1405.10.02", wd: "چهارشنبه", nice: "۲ دی",
+    past: false, today: true, desc: "توضیح <خطر>", category: "general", category_name: "عمومی",
+    owner: "علی", done: false, done_by: "", done_at: ""};
+  {
+    const w = makeWorld(payload([section("empty"), section("one", [task])]));
+    await boot(SRC, w);
+    ok("CU1. custom hero and both sections render", w.app.innerHTML.includes("پروژه سفارشی") && w.app.innerHTML.includes("بخش خالی") && w.app.innerHTML.includes("بخش کار"));
+    ok("CU2. empty section has its own calm state", w.app.innerHTML.includes("هنوز وظیفه‌ای در این بخش نیست."));
+    ok("CU3. title/date/assignee/description/category are visible", ["وظیفه", "چهارشنبه", "علی", "توضیح", "عمومی"].every(x => w.app.innerHTML.includes(x)));
+    ok("CU4. custom markup is escaped", !w.app.innerHTML.includes("<خطر>") && w.app.innerHTML.includes("&lt;خطر&gt;"));
+    ok("CU5. no client mutation actions in custom view", !w.app.innerHTML.includes('data-act="approve"') && !w.app.innerHTML.includes('data-act="delete"') && !w.app.innerHTML.includes('data-act="tick"'));
+  }
+  {
+    const w = makeWorld(payload([section("empty")]));
+    await boot(SRC, w);
+    ok("CU6. empty custom project is not the month empty state", w.app.innerHTML.includes("هنوز بخش سفارشی‌ای ساخته نشده") === false && w.app.innerHTML.includes("بخش خالی") && !w.app.innerHTML.includes("هنوز برنامه‌ای نیست"));
+  }
+  {
+    const w = makeWorld(payload([]));
+    await boot(SRC, w);
+    ok("CU7. custom project with no sections has an empty state", w.app.innerHTML.includes("هنوز بخش سفارشی‌ای ساخته نشده") && !w.app.innerHTML.includes("هنوز برنامه‌ای نیست"));
+  }
+  {
+    const ordinary = payload([section("one", [task])]); ordinary.custom = false;
+    const w = makeWorld(ordinary);
+    await boot(SRC, w);
+    ok("CU8. ordinary monthless project keeps old empty state", w.app.innerHTML.includes("هنوز برنامه‌ای نیست") && !w.app.innerHTML.includes("پروژه سفارشی"));
+  }
+  {
+    const w = makeWorld(payload([section("empty")])); w.location.hash = "#v=sections";
+    await boot(SRC, w);
+    ok("CU9. sections hash route works without months", w.app.innerHTML.includes("بخش‌های سفارشی") && w.app.innerHTML.includes("بخش خالی"));
+  }
+  {
+    const missingDate = {...task, nice: "", wd: ""};
+    const w = makeWorld(payload([section("one", [missingDate])]));
+    await boot(SRC, w);
+    ok("CU10. missing legacy date does not print undefined", !w.app.innerHTML.includes("undefined") && w.app.innerHTML.includes("—"));
+  }
+}
+
 // ---------------------------------------------------------------- suite SW
 function suiteSW(SRC_SW) {
   const listeners = {};
@@ -348,6 +397,7 @@ async function main() {
 
     console.log("— suites:");
     await suitesABCD(SRC, PAYLOAD);
+    await suiteCustom(SRC);
     await suiteSW(SRC_SW);
   } catch (e) {
     fail++;

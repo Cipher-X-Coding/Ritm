@@ -141,7 +141,8 @@ html[data-page="shoot"] .rd:not(.open){visibility:hidden}
 html[data-page="shoot"] .rd.open{visibility:visible}
 html[data-page="me"] .hero,html[data-page="c"] .c-hero,html[data-page="me"] .card,html[data-page="c"] .card{background:var(--surface)}
 html[data-page="shoot"] .hero,html[data-page="studio"] .hero{background:transparent;border:0;border-radius:0;padding:8px 2px 16px}
-html[data-page="index"] .card{padding:20px;gap:14px}
+html[data-page="index"] .card,html[data-page="index"] .hero{padding:20px}
+html[data-page="index"] .card{gap:14px}
 /* Long operational lists are rows, not a wall of floating cards. */
 html[data-page="studio"] .list,html[data-page="shoot"] .list,html[data-page="index"] .decs{gap:0}
 html[data-page="studio"] .list .it,html[data-page="shoot"] .list .card,html[data-page="index"] .dec{
@@ -274,7 +275,7 @@ html[data-page="studio"] .ed-scroll{min-width:0}
   .hero h1,html[data-page="c"] h1,html[data-page="shoot"] h1,html[data-page="studio"] h1{font-size:26px}
   .hero p{font-size:15px}
   .card{padding:16px}
-  html[data-page="index"] .card{padding:16px}
+  html[data-page="index"] .card,html[data-page="index"] .hero{padding:16px}
   .list{gap:10px}
   .dates,.pkgs,.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .sheet{padding:22px 18px;border-radius:var(--ds-radius-lg)}
@@ -314,7 +315,7 @@ html[data-page="studio"] .ed-scroll{min-width:0}
 }
 @media (min-width:901px){
   html[data-page="studio"] .wrap{grid-template-columns:320px minmax(0,1fr);gap:20px}
-  html[data-page="studio"] .ed{padding:24px 28px 0}
+  html[data-page="studio"] .ed{padding:24px 28px 16px}
   /* The desktop editor is a scrolling document, not a fixed viewport with a
      footer laid over its last field. */
   html[data-page="studio"] .ed-foot{position:static;margin:22px -28px 0;padding:14px 28px calc(var(--sab) + 14px);border-radius:0 0 var(--ds-radius-lg) var(--ds-radius-lg)}

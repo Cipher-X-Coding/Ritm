@@ -30,12 +30,19 @@ KINDS = {
     "trial":     ("تریال", "تریال", False),
     "call":      ("تماس و پیگیری", "تماس‌ها", False),
     "internal":  ("کار داخلی", "کارهای داخلی", False),
+    "custom":    ("کار سفارشی", "کارهای سفارشی", False),
 }
 # «کارهای داخلی مجموعه»: tasks that belong to no month plan (office errands, follow-ups, a project's side jobs).
 # They live in db["internal"] and travel as ordinary events with this pseudo project / month id.
 IN_PID = "_in"
 IN_NAME = "کارهای داخلی مجموعه"
 OFFICE = "دفتر"
+SECTION_PREFIX = "s_"
+
+
+def section_month(sid):
+    """A custom section travels through the existing task APIs as a month-shaped container."""
+    return SECTION_PREFIX + str(sid)
 TAG_KIND = {"ضبط": "recording", "جلسه": "meeting", "گزارش": "report", "برنامه‌ریزی": "planning",
             "ادیت": "edit", "رافکات": "roughcut", "سناریونویسی": "scenario", "تماس": "call"}
 _CODE = re.compile(r"محتوای (\d{4})")
@@ -210,6 +217,109 @@ def internal_events(db):
     return out
 
 
+def custom_categories(section):
+    """The category list used by both the agenda and the read-only client projection.
+
+    Older hand-written section data may not have a general category (or may have
+    categories without ids).  Keep those categories usable and give the client a
+    stable general category instead of dropping the task into an unnamed group.
+    """
+    values = section.get("categories") or []
+    if isinstance(values, str):
+        values = re.split(r"[،,\n]", values)
+    if not isinstance(values, list):
+        values = []
+    out, seen = [], set()
+    for i, value in enumerate(values):
+        if isinstance(value, dict):
+            cid, name = str(value.get("id") or ""), str(value.get("name") or "").strip()
+        else:
+            cid, name = "", str(value or "").strip()
+        if not name:
+            continue
+        if not cid:
+            cid = "general" if name.casefold() == "عمومی" else f"c{i + 1}"
+        if cid in seen:
+            continue
+        seen.add(cid)
+        out.append({"id": cid, "name": name})
+    if not any(c["id"] == "general" for c in out):
+        out.insert(0, {"id": "general", "name": "عمومی"})
+    return out
+
+
+def custom_category(section, task):
+    """Resolve a task's category, falling back to its existing/general category."""
+    cats = custom_categories(section)
+    by_id = {c["id"]: c for c in cats}
+    raw_value = task.get("category")
+    if isinstance(raw_value, dict):
+        raw_value = raw_value.get("id") or raw_value.get("name") or ""
+    raw = str(raw_value or "").strip()
+    cat = by_id.get(raw)
+    if cat is None and raw:
+        cat = next((c for c in cats if c["name"].casefold() == raw.casefold()), None)
+    cat = cat or by_id["general"]
+    return cat["id"], cat["name"]
+
+
+def custom_events(db):
+    """Named sections inside a project, independent of its generated months.
+
+    A section is stored on its project as ``sections: [{id, name, categories, tasks,
+    done, done_by, notes, delays}]``.  Each task has the same completion metadata as an
+    internal task, so the existing member/team tick and note flows can use it unchanged.
+    The pseudo-month id is only an API/router detail; it is never put in ``projects[].months``.
+    """
+    team = {t["id"]: t for t in db["settings"].get("team") or []}
+    out = []
+    for p in db.get("projects") or []:
+        for s in p.get("sections") or []:
+            sid = str(s.get("id") or "")
+            if not sid:
+                continue
+            month = section_month(sid)
+            done, done_by = s.get("done") or {}, s.get("done_by") or {}
+            for t in s.get("tasks") or []:
+                k = str(t.get("id") or "")
+                if not k or not t.get("date"):
+                    continue
+                raw_who = t.get("who") or []
+                if isinstance(raw_who, str):
+                    raw_who = [raw_who]
+                elif not isinstance(raw_who, (list, tuple)):
+                    raw_who = []
+                raw_who = [str(i) for i in raw_who]
+                ids = [i for i in raw_who if i in team]
+                names = [team[i]["name"] for i in ids]
+                if "mgr" in raw_who:
+                    names.append("مدیر")
+                cat, cat_name = custom_category(s, t)
+                ev = {
+                    "date": t["date"], "pid": p["id"], "project": p["name"], "month": month,
+                    "kind": "custom", "title": t["title"], "owner": "، ".join(names),
+                    "desc": t.get("desc") or "", "code": "", "ctype": "", "key": k,
+                    "done": k in done, "shifted": False, "who_ids": ids, "link": p["id"],
+                    "group": s.get("name") or "", "section": sid, "section_name": s.get("name") or "",
+                    "category": cat, "category_name": cat_name,
+                    "rep": "", "by": t.get("by") or "", "made_by": t.get("by") or "",
+                    "made_at": t.get("at") or "",
+                }
+                if names:
+                    ev["who"] = names
+                if ev["done"] and done_by.get(k):
+                    ev["done_by"] = done_by[k]
+                if ev["done"]:
+                    ev["done_at"] = str(done.get(k) or "")
+                if (s.get("notes") or {}).get(k):
+                    _thread(ev, s, k)
+                dl = (s.get("delays") or {}).get(k)
+                if dl and not dl.get("resolved") and not ev["done"]:
+                    ev["delay"] = {x: dl.get(x) for x in ("by", "days", "to", "reason", "at")}
+                out.append(ev)
+    return out
+
+
 def all_events(db):
     evs = []
     for p in db["projects"]:
@@ -219,6 +329,7 @@ def all_events(db):
             except engine.PlanError:
                 continue
     evs.extend(internal_events(db))
+    evs.extend(custom_events(db))
     evs.sort(key=lambda e: (e["date"], e["project"]))
     return evs
 
@@ -289,6 +400,7 @@ def day_digest(db, d=None, events=None):
     grp("meeting", lambda e: e["project"])
     grp("planning", lambda e: e["project"])
     grp("calendar", lambda e: e["project"])
+    grp("custom", lambda e: f"{e['title']} · {e['project']}")
     soon = [c for c in conflicts(db, events) if ds <= c["date"] <= fmt(d + timedelta(days=7))]
     for c in soon:
         lines.append(f"⚠️ {nice(parse_jdate(c['date']))}: {c['text']}")
@@ -305,9 +417,20 @@ def day_digest(db, d=None, events=None):
                 if not dl.get("resolved"):
                     lines.append(f"⏰ {dl.get('by', '')}: «{dl.get('title', k)}» ({p['name']}) "
                                  + (f"{dl['days']} روز عقب می‌افتد" if dl.get("days") else "عقب افتاده"))
+    # Named-section delays use the same manager digest, but name the section rather
+    # than exposing the pseudo-month router id.
+    for p in db["projects"]:
+        for s in p.get("sections") or []:
+            tasks = {str(t.get("id") or ""): t for t in s.get("tasks") or []}
+            for k, dl in (s.get("delays") or {}).items():
+                if dl.get("resolved"):
+                    continue
+                title = dl.get("title") or (tasks.get(str(k)) or {}).get("title") or k
+                lines.append(f"⏰ {dl.get('by', '')}: «{title}» ({p['name']} · {s.get('name') or 'بخش سفارشی'}) "
+                             + (f"{dl['days']} روز عقب می‌افتد" if dl.get("days") else "عقب افتاده"))
     # key tasks from earlier days that were never ticked (only since tracking started)
     since = db["settings"].get("tracking_since") or ds
-    od = [e for e in events if e["kind"] in KEY_KINDS and not e.get("done")
+    od = [e for e in events if (e["kind"] in KEY_KINDS or e["kind"] == "custom") and not e.get("done")
           and max(since, fmt(d - timedelta(days=14))) <= e["date"] < ds]
     if od:
         lines.append(f"⏳ {len(od)} کار از روزهای قبل هنوز تیک «انجام شد» نخورده")
@@ -316,7 +439,7 @@ def day_digest(db, d=None, events=None):
 
 ICON = {"recording": "🎬", "publish": "📤", "send": "📨", "report": "📊", "meeting": "🤝",
         "planning": "🗓", "calendar": "🖼", "design": "✏️", "scenario": "✍️", "roughcut": "🎞",
-        "edit": "✂️", "trial": "🔁", "call": "📞", "internal": "📌"}
+        "edit": "✂️", "trial": "🔁", "call": "📞", "internal": "📌", "custom": "🗂"}
 
 
 def roles_of(owner):
@@ -344,7 +467,7 @@ def is_mine(member, e):
     """A task is someone's when they have one of its roles and, if the month has a crew for that role, they are in it."""
     if not e.get("key"):
         return False
-    if e.get("kind") == "internal":                 # internal tasks are given to people, not roles
+    if e.get("kind") in ("internal", "custom"):     # named-section tasks are given to people, not roles
         return member.get("id") in (e.get("who_ids") or [])
     mine, crew = set(member.get("roles") or []), e.get("crew") or {}
     return any(r in mine and (r not in crew or member.get("id") in crew[r]) for r in roles_of(e.get("owner")))

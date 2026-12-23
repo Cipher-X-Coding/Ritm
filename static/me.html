@@ -1226,13 +1226,15 @@ if (window.visualViewport) { visualViewport.addEventListener("resize", vvFit); v
 function openTask(e, focus) {
   if (!e) return;
   const when = `${fa(e.wd + " " + e.nice)}، ${e.rel}`;
+  const category = e.kind === "custom" ? (e.category_name || kindName(e)) : kindName(e);
   let h = `<h4>${esc(e.label)}</h4>
     <div class="m41-tk"><div style="--c:${pjColor(e.pid)}"><small>پروژه</small><b><i></i>${esc(pjName(e))}</b></div>
-      <div style="--c:${KCOL[e.kind] || "#6b7280"}"><small>دسته</small><b><i></i>${esc(kindName(e))}</b></div>
+      <div style="--c:${KCOL[e.kind] || "#6b7280"}"><small>دسته</small><b><i></i>${esc(category)}</b></div>
       <div class="wide"><small>کِی</small><b>${esc(when)}${e.rep ? " · ↻ " + REP[e.rep] : ""}${e.done ? ` · ✓ ${esc(e.done_by || "انجام شد")}${e.done_at ? "، " + esc(dayAt(e.done_at)) : ""}` : ""}</b></div></div>
     ${e.made_by || e.made_at ? `<div class="m41-made"><b>${esc(e.made_by || "مدیر")}</b> این کار رو گذاشت${e.made_at ? `، ${esc(dayAt(e.made_at))}` : ""}</div>` : ""}`;
   if (e.fresh && !RO) h += `<div class="idea fresh"><small>تازه</small>${esc(e.fresh.by)} ${e.fresh.kind === "new" ? "این کار رو برات گذاشت" : "این کار رو جابه‌جا کرد"}${e.fresh.text ? "، " + esc(fa(e.fresh.text)) : ""}.</div>`;
-  if (e.desc && e.pid === IN) h += `<div class="idea"><small>توضیح</small>${linkify(e.desc)}</div>`;
+  if (e.desc && (e.pid === IN || e.kind === "custom")) h += `<div class="idea"><small>توضیح</small>${linkify(e.desc)}</div>`;
+  if (e.kind === "custom") h += `<div class="idea"><small>بخش</small>${esc(e.section_name || "بخش سفارشی")}</div>`;
   if (e.ctitle) h += `<div class="idea"><small>ایده محتوا</small>«${esc(e.ctitle)}»</div>`;
   if (e.delay && !e.done) h += `<div class="idea" style="background:var(--orange-soft)"><small>گزارش عقب‌افتادن</small>${e.delay.days ? fa(e.delay.days) + " روز عقب، " : ""}${esc(e.delay.reason || "")}</div>`;
   if (e.video) h += videoBox(e.video);
@@ -1527,12 +1529,14 @@ async function supTick(e, on, note) {
 function supSheet(e) {
   if (!e) return;
   const who = e.who && e.who.length ? e.who.join("، ") : e.owner || "";
-  let h = `<h4>${e.pid === IN ? '<i class="indt"></i>' : ""}${bdi(e.label)}</h4><div class="p">${esc(who)} · ${esc(e.project)}${e.pid !== IN ? "، ماه " + fa(e.month) : ""}</div>
+  const place = e.kind === "custom" ? "، " + (e.section_name || "بخش سفارشی") : e.pid !== IN ? "، ماه " + fa(e.month) : "";
+  let h = `<h4>${e.pid === IN ? '<i class="indt"></i>' : ""}${bdi(e.label)}</h4><div class="p">${esc(who)} · ${esc(e.project)}${esc(place)}</div>
     <div class="tmeta"><span class="tag${e.when === "late" && !e.done ? " red" : ""}">${esc(fa(e.wd + " " + e.nice))}، ${esc(e.rel)}</span>
     ${e.rep ? `<span class="tag">↻ ${REP[e.rep]}</span>` : ""}${e.done ? `<span class="tag green">✓ انجام شد${e.done_by ? "، " + esc(e.done_by) : ""}</span>` : ""}
     ${e.shifted ? `<span class="tag orange">جابه‌جا شده</span>` : ""}</div>`;
   if (e.ctitle) h += `<div class="idea"><small>ایده محتوا</small>«${esc(e.ctitle)}»</div>`;
-  if (e.desc && e.pid === IN) h += `<div class="idea"><small>توضیح</small>${linkify(e.desc)}</div>`;
+  if (e.desc && (e.pid === IN || e.kind === "custom")) h += `<div class="idea"><small>توضیح</small>${linkify(e.desc)}</div>`;
+  if (e.kind === "custom") h += `<div class="idea"><small>دسته</small>${esc(e.category_name || "عمومی")}</div>`;
   if (e.delay && !e.done) h += `<div class="idea" style="background:var(--orange-soft)"><small>${esc(e.delay.by || "")} گفته عقب می‌افتد</small>${e.delay.days ? fa(e.delay.days) + " روز، " : ""}${esc(e.delay.reason || "")}</div>`;
   h += threadHTML({...e, unread: 0}, "supNote");
   const can = e.mine !== false, noTick = `<div class="idea" style="margin:14px 0 0"><small>تیک</small>🔒 ${esc(tickHint(e))}</div>`;

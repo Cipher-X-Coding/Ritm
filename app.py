@@ -197,6 +197,142 @@ def find(db, pid):
     abort(404)
 
 
+CUSTOM_DEFAULT_CATEGORIES = (
+    ("general", "عمومی"),
+    ("followup", "نیازمند پیگیری"),
+    ("decision", "نیازمند تصمیم"),
+)
+
+
+def _is_custom_project(p):
+    return bool(p and p.get("mode") == "custom")
+
+
+def _custom_section(p, sid):
+    s = next((x for x in (p or {}).get("sections") or [] if str(x.get("id") or "") == str(sid)), None)
+    if not s:
+        raise PlanError("این بخش پیدا نشد.")
+    return s
+
+
+def _category_names(values):
+    if isinstance(values, str):
+        values = re.split(r"[،,\n]", values)
+    if not isinstance(values, list):
+        return []
+    out, seen = [], set()
+    for value in values:
+        if isinstance(value, dict):
+            value = value.get("name") or value.get("label") or ""
+        name = re.sub(r"\s+", " ", str(value or "")).strip()[:60]
+        key = name.casefold()
+        if name and key not in seen:
+            out.append(name)
+            seen.add(key)
+        if len(out) >= 30:
+            break
+    return out
+
+
+def _add_categories(section, values):
+    """Add user-named categories; existing names win, so a task never points at a duplicate."""
+    cats = section.get("categories")
+    if not isinstance(cats, list):
+        cats = []
+        section["categories"] = cats
+    known = {str(c.get("name") or "").casefold(): c for c in cats if isinstance(c, dict)}
+    for name in _category_names(values):
+        if name.casefold() in known:
+            continue
+        cat = {"id": "c" + uuid.uuid4().hex[:8], "name": name}
+        cats.append(cat)
+        known[name.casefold()] = cat
+    return cats
+
+
+def _apply_custom_category_changes(section, updates=None, deletes=None):
+    """Atomically rename/delete categories and keep every task on a valid category.
+
+    ``updates`` is a list of ``{id, name}`` objects (a mapping is accepted too);
+    ``deletes`` is a list of category ids.  Deleting a category moves its tasks to
+    the permanent general category rather than leaving dangling references.
+    """
+    section["categories"] = agenda.custom_categories(section)
+    cats = [dict(c) for c in section["categories"]]
+    old_names = {c["id"]: c["name"].casefold() for c in cats}
+    if deletes is None:
+        deletes = []
+    elif isinstance(deletes, str):
+        deletes = [deletes]
+    elif not isinstance(deletes, (list, tuple, set)):
+        deletes = [deletes]
+    deleted = {str(x) for x in deletes if str(x)}
+    if "general" in deleted:
+        raise PlanError("دستهٔ عمومی همیشه می‌ماند.")
+    known = {c["id"] for c in cats}
+    if not deleted <= known:
+        raise PlanError("یکی از دسته‌ها قبلاً حذف شده است.")
+    if updates is None:
+        updates = []
+    elif isinstance(updates, dict):
+        updates = [updates] if "id" in updates else [{"id": k, "name": v} for k, v in updates.items()]
+    elif not isinstance(updates, (list, tuple)):
+        updates = [updates]
+    final = [c for c in cats if c["id"] not in deleted]
+    renamed = set()
+    for update in updates or []:
+        if not isinstance(update, dict):
+            raise PlanError("تغییر دسته معتبر نیست.")
+        cid = str(update.get("id") or "")
+        cat = next((c for c in final if c["id"] == cid), None)
+        if cat is None:
+            raise PlanError("یکی از دسته‌ها پیدا نشد.")
+        names = _category_names(update.get("name"))
+        if len(names) != 1:
+            raise PlanError("برای هر دسته یک نام بنویسین.")
+        name = names[0]
+        if cid == "general" and name != "عمومی":
+            raise PlanError("نام دستهٔ عمومی ثابت است.")
+        if any(c["id"] != cid and c["name"].casefold() == name.casefold() for c in final):
+            raise PlanError("نام دسته تکراری است.")
+        cat["name"] = name
+        renamed.add(cid)
+    names = [c["name"].casefold() for c in final]
+    if len(names) != len(set(names)):
+        raise PlanError("نام دسته تکراری است.")
+    section["categories"] = agenda.custom_categories({"categories": final})
+    deleted_names = {c["name"].casefold() for c in cats if c["id"] in deleted}
+    for task in section.get("tasks") or []:
+        old_value = task.get("category")
+        if isinstance(old_value, dict):
+            old_value = old_value.get("id") or old_value.get("name") or ""
+        old = str(old_value or "").strip()
+        if old in deleted or old.casefold() in deleted_names:
+            task["category"] = "general"
+        else:
+            # A hand-written legacy task may store the category's old name rather
+            # than its stable id.  Keep it attached when that category is renamed.
+            for cid in renamed:
+                if old.casefold() == old_names.get(cid):
+                    task["category"] = cid
+                    break
+    return section
+
+
+def _new_custom_section(name, categories=None):
+    sid = "sec" + uuid.uuid4().hex[:8]
+    s = {
+        "id": sid, "month": agenda.section_month(sid),
+        "name": re.sub(r"\s+", " ", str(name or "")).strip()[:80],
+        "categories": [{"id": cid, "name": label} for cid, label in CUSTOM_DEFAULT_CATEGORIES],
+        "tasks": [], "done": {}, "done_by": {}, "notes": {}, "delays": {},
+        "created": datetime.now().isoformat(timespec="seconds"),
+    }
+    _add_categories(s, categories)
+    s["categories"] = agenda.custom_categories(s)
+    return s
+
+
 # ----------------------------------------------------------------- helpers
 _TR = {"ا": "a", "آ": "a", "ب": "b", "پ": "p", "ت": "t", "ث": "s", "ج": "j", "چ": "ch", "ح": "h", "خ": "kh",
        "د": "d", "ذ": "z", "ر": "r", "ز": "z", "ژ": "zh", "س": "s", "ش": "sh", "ص": "s", "ض": "z", "ط": "t",
@@ -310,6 +446,10 @@ def next_defaults(db, project):
 def project_view(db, p):
     v = dict(p)
     v["has_client_link"] = bool(v.pop("client_token", ""))
+    if "sections" in p:
+        # Give the manager the same stable category ids/labels as the agenda and
+        # client, including for older sections written without ids.
+        v["sections"] = [{**s, "categories": agenda.custom_categories(s)} for s in p.get("sections") or []]
     today = fmt(agenda.today())
     months = []
     for m in p["months"]:
@@ -336,8 +476,8 @@ def project_view(db, p):
                 m2["client_changes"] = [{"text": c["text"], "seen": c["id"] in seen} for c in _client_changes(db, p, m)]
         months.append(m2)
     v["months"] = months
-    v["package_label"] = engine.PACKAGES[p["package"]]["label"]
-    v["next"] = next_defaults(db, p)
+    v["package_label"] = "پروژه سفارشی" if _is_custom_project(p) else engine.PACKAGES[p["package"]]["label"]
+    v["next"] = None if _is_custom_project(p) else next_defaults(db, p)
     return v
 
 
@@ -1511,6 +1651,27 @@ def create_project():
         name = str(b.get("name", "")).strip()
         if not name:
             raise PlanError("نام پروژه رو وارد کنین.")
+        if b.get("mode") == "custom":
+            section_name = re.sub(r"\s+", " ", str(b.get("section_name") or "")).strip()[:80]
+            if not section_name:
+                raise PlanError("نام اولین بخش رو وارد کنین.")
+            slug = clean_slug(b.get("slug")) or make_slug(name)
+            used = {p["slug"] for p in db["projects"]}
+            base, k = slug, 2
+            while slug in used:
+                slug = f"{base}{k}"
+                k += 1
+            section = _new_custom_section(section_name, b.get("categories") or b.get("section_categories"))
+            project = {
+                "id": uuid.uuid4().hex[:10], "name": name, "slug": slug, "mode": "custom",
+                # Kept only so older project/card helpers have safe numeric defaults. No month or Excel is generated.
+                "package": "pro", "contents": 0, "reels_between": 3, "recordings": 1,
+                "lead_days": 0, "first_month": "01", "months": [], "sections": [section],
+                "created": datetime.now().isoformat(timespec="seconds"),
+            }
+            db["projects"].append(project)
+            save(db)
+            return jsonify({"project": project_view(db, project), "section": section})
         package = b.get("package")
         if package not in engine.PACKAGES:
             raise PlanError("پکیج رو انتخاب کنین.")
@@ -1529,7 +1690,7 @@ def create_project():
             "recordings": to_int(b.get("recordings"), 1),
             "lead_days": lead,
             "first_month": f"{to_int(b.get('month'), 1):02d}",
-            "months": [], "created": datetime.now().isoformat(timespec="seconds"),
+            "months": [], "sections": [], "created": datetime.now().isoformat(timespec="seconds"),
         }
         month = f"{to_int(b.get('month'), 1):02d}"
         entry = generate(db, project, month, start, name)
@@ -1541,6 +1702,209 @@ def create_project():
         return jsonify({"project": project_view(db, project), "month": entry})
 
 
+# ------------------------------------------------- named sections, independent of month plans
+def _custom_task(section, tid):
+    t = next((x for x in section.get("tasks") or [] if str(x.get("id") or "") == str(tid)), None)
+    if not t:
+        raise PlanError("این وظیفه دیگه وجود نداره.")
+    return t
+
+
+def _custom_upsert(db, p, s, b, by="مدیر"):
+    title = re.sub(r"\s+", " ", str(b.get("title") or "")).strip()[:160]
+    if not title:
+        raise PlanError("عنوان وظیفه رو وارد کنین.")
+    team = {t["id"] for t in db["settings"].get("team") or []}
+    raw_who = b.get("who") or []
+    if isinstance(raw_who, str):
+        raw_who = [raw_who]
+    elif not isinstance(raw_who, (list, tuple)):
+        raw_who = []
+    who = list(dict.fromkeys(str(x) for x in raw_who if str(x) in team or str(x) == "mgr"))[:50]
+    if not who:
+        raise PlanError("برای چه کسی؟ دست‌کم یک نفر رو انتخاب کنین.")
+    try:
+        date_s = fmt(parse_jdate(str(b.get("date") or "").translate(engine._FA_DIGITS).strip()))
+    except Exception:  # noqa: BLE001
+        raise PlanError("تاریخ درست نیست.")
+    desc = str(b.get("desc") or "").strip()[:1000]
+    # Normalize old/hand-written category data before resolving the request.  The
+    # fallback order is deliberate: requested category → existing category → general.
+    s["categories"] = agenda.custom_categories(s)
+    old_task = _custom_task(s, str(b["id"])) if b.get("id") else None
+    fresh_names = _category_names(b.get("new_category"))
+    if fresh_names:
+        _add_categories(s, fresh_names)
+        category = next(c["id"] for c in s["categories"] if c["name"].casefold() == fresh_names[0].casefold())
+    else:
+        cats = s["categories"]
+        by_id = {c["id"]: c for c in cats}
+        requested = b.get("category")
+        if isinstance(requested, dict):
+            requested = requested.get("id") or requested.get("name")
+        requested = str(requested or "").strip()
+        old_category = str((old_task or {}).get("category") or "").strip()
+
+        def category_id(value):
+            if not value:
+                return ""
+            if value in by_id:
+                return value
+            return next((c["id"] for c in cats if c["name"].casefold() == value.casefold()), "")
+
+        category = category_id(requested) or category_id(old_category) or "general"
+        if category not in by_id:
+            category = "general"
+    if old_task is not None:
+        t = old_task
+        fresh = [i for i in who if i not in (t.get("who") or [])]
+        if t.get("date") != date_s and (s.get("delays") or {}).get(t["id"]):
+            s["delays"][t["id"]]["resolved"] = True
+        t.update(title=title, who=who, date=date_s, desc=desc, category=category, link=p["id"])
+    else:
+        t = {
+            "id": "ct" + uuid.uuid4().hex[:9], "title": title, "who": who, "date": date_s,
+            "desc": desc, "category": category, "link": p["id"], "by": by,
+            "at": datetime.now().isoformat(timespec="seconds"),
+        }
+        s.setdefault("tasks", []).append(t)
+        fresh = who
+    return t, [i for i in fresh if i != "mgr"]
+
+
+def _custom_move(db, pid, sid, tid, to, who):
+    p, s = find(db, pid), _custom_section(find(db, pid), sid)
+    t = _custom_task(s, tid)
+    try:
+        date_s = fmt(parse_jdate(str(to).translate(engine._FA_DIGITS).strip()))
+    except Exception:  # noqa: BLE001
+        raise PlanError("تاریخ درست نیست.")
+    old = t.get("date") or ""
+    t["date"] = date_s
+    if (s.get("delays") or {}).get(t["id"]):
+        s["delays"][t["id"]]["resolved"] = True
+    if old != date_s:
+        d = parse_jdate(date_s)
+        _add_note(s, t["id"], who, f"جابه‌جا شد به {engine.wd(d)} {agenda.nice(d)}".translate(FA), "move")
+    return old, t
+
+
+@app.post("/api/projects/<pid>/sections")
+def custom_section_create(pid):
+    b = request.get_json(force=True) or {}
+    name = re.sub(r"\s+", " ", str(b.get("name") or "")).strip()[:80]
+    if not name:
+        raise PlanError("نام بخش رو وارد کنین.")
+    with _lock:
+        db = load()
+        p = find(db, pid)
+        s = _new_custom_section(name, b.get("categories"))
+        p.setdefault("sections", []).append(s)
+        save(db)
+        return jsonify({"ok": True, "section": s, "project": project_view(db, p)})
+
+
+@app.put("/api/projects/<pid>/sections/<sid>")
+def custom_section_edit(pid, sid):
+    b = request.get_json(force=True) or {}
+    with _lock:
+        db = load()
+        p = find(db, pid)
+        s = _custom_section(p, sid)
+        if "name" in b:
+            name = re.sub(r"\s+", " ", str(b.get("name") or "")).strip()[:80]
+            if not name:
+                raise PlanError("نام بخش نمی‌تونه خالی باشه.")
+            s["name"] = name
+        s["categories"] = agenda.custom_categories(s)
+        if b.get("categories") or b.get("new_category"):
+            _add_categories(s, b.get("categories") or b.get("new_category"))
+        if any(k in b for k in ("category_updates", "category_delete", "delete_categories")):
+            _apply_custom_category_changes(s, b.get("category_updates"), b.get("category_delete") or b.get("delete_categories"))
+        s["categories"] = agenda.custom_categories(s)
+        save(db)
+        return jsonify({"ok": True, "section": s, "project": project_view(db, p)})
+
+
+@app.post("/api/projects/<pid>/sections/<sid>/categories")
+def custom_category_create(pid, sid):
+    b = request.get_json(force=True) or {}
+    names = _category_names(b.get("name") or b.get("new_category") or b.get("categories"))
+    if not names:
+        raise PlanError("نام دسته رو وارد کنین.")
+    with _lock:
+        db = load()
+        p = find(db, pid)
+        s = _custom_section(p, sid)
+        s["categories"] = agenda.custom_categories(s)
+        _add_categories(s, names)
+        s["categories"] = agenda.custom_categories(s)
+        save(db)
+        return jsonify({"ok": True, "section": s, "project": project_view(db, p)})
+
+
+@app.put("/api/projects/<pid>/sections/<sid>/categories/<cid>")
+def custom_category_edit(pid, sid, cid):
+    b = request.get_json(force=True) or {}
+    with _lock:
+        db = load()
+        p = find(db, pid)
+        s = _custom_section(p, sid)
+        _apply_custom_category_changes(s, [{"id": cid, "name": b.get("name") or b.get("category_name")}])
+        save(db)
+        return jsonify({"ok": True, "section": s, "project": project_view(db, p)})
+
+
+@app.delete("/api/projects/<pid>/sections/<sid>/categories/<cid>")
+def custom_category_delete(pid, sid, cid):
+    with _lock:
+        db = load()
+        p = find(db, pid)
+        s = _custom_section(p, sid)
+        _apply_custom_category_changes(s, deletes=[cid])
+        save(db)
+        return jsonify({"ok": True, "section": s, "project": project_view(db, p)})
+
+
+@app.delete("/api/projects/<pid>/sections/<sid>")
+def custom_section_delete(pid, sid):
+    with _lock:
+        db = load()
+        p = find(db, pid)
+        s = _custom_section(p, sid)
+        p["sections"] = [x for x in p.get("sections") or [] if x is not s]
+        save(db)
+        return jsonify({"ok": True, "project": project_view(db, p)})
+
+
+@app.post("/api/projects/<pid>/sections/<sid>/tasks")
+def custom_task_save(pid, sid):
+    b = request.get_json(force=True) or {}
+    with _lock:
+        db = load()
+        p = find(db, pid)
+        s = _custom_section(p, sid)
+        t, fresh = _custom_upsert(db, p, s, b)
+        save(db)
+        project = project_view(db, p)
+    _in_tell_bg(db, t, fresh, "مدیر")
+    return jsonify({"ok": True, "task": t, "section": s, "project": project})
+
+
+@app.delete("/api/projects/<pid>/sections/<sid>/tasks/<tid>")
+def custom_task_delete(pid, sid, tid):
+    with _lock:
+        db = load()
+        p = find(db, pid)
+        s = _custom_section(p, sid)
+        t = _custom_task(s, tid)
+        s["tasks"] = [x for x in s.get("tasks") or [] if x is not t]
+        for key in ("done", "done_by", "notes", "delays"):
+            (s.get(key) or {}).pop(t["id"], None)
+        save(db)
+        return jsonify({"ok": True, "project": project_view(db, p)})
+
+
 @app.put("/api/projects/<pid>")
 def edit_project(pid):
     b = request.get_json(force=True)
@@ -1549,6 +1913,9 @@ def edit_project(pid):
         p = find(db, pid)
         if "name" in b and str(b["name"]).strip():
             p["name"] = str(b["name"]).strip()
+        if _is_custom_project(p):
+            save(db)
+            return jsonify(project_view(db, p))
         if b.get("package") in engine.PACKAGES:
             p["package"] = b["package"]
         for key in ("contents", "reels_between", "recordings"):
@@ -1583,6 +1950,8 @@ def create_month(pid):
     with _lock:
         db = load()
         p = find(db, pid)
+        if _is_custom_project(p):
+            raise PlanError("پروژه سفارشی برنامه ماهانه نداره؛ از بخش‌هایش استفاده کنین.")
         nd = next_defaults(db, p) or {}
         month = f"{to_int(b.get('month'), to_int(nd.get('month'), 1)):02d}"
         lead = month_lead(p, month)
@@ -1621,10 +1990,22 @@ def delete_month(pid, month):
 
 # ----------------------------------------------------------------- reality: done + moves
 def _month(p, month):
-    m = next((x for x in p["months"] if x["month"] == month), None)
-    if not m:
-        raise PlanError("این ماه پیدا نشد.")
-    return m
+    month = str(month or "")
+    m = next((x for x in (p or {}).get("months") or [] if x["month"] == month), None)
+    if m:
+        return m
+    s = next((x for x in (p or {}).get("sections") or []
+              if agenda.section_month(x.get("id")) == month or x.get("month") == month), None)
+    if s:
+        return s
+    raise PlanError("این ماه پیدا نشد.")
+
+
+def _is_custom_container(p, m):
+    """Whether a month-shaped API container is actually one of this project's sections."""
+    if not p or not m:
+        return False
+    return any(m is s for s in p.get("sections") or []) or str(m.get("month") or "").startswith(agenda.SECTION_PREFIX)
 
 
 @app.post("/api/projects/<pid>/months/<month>/done")
@@ -3511,7 +3892,8 @@ def _me_event_out(db, mem, e, today):
     ts = fmt(today)
     d = parse_jdate(e["date"])
     o = {**{k: e.get(k) for k in ("pid", "project", "month", "key", "kind", "title", "owner", "code", "ctype", "ctitle",
-                                  "done", "done_by", "done_at", "notes", "notes_n", "delay", "detail", "codes", "rep", "desc", "group", "made_by", "made_at")},
+                                  "done", "done_by", "done_at", "notes", "notes_n", "delay", "detail", "codes", "rep", "desc", "group",
+                                  "category", "category_name", "section", "section_name", "made_by", "made_at")},
          "unread": agenda.unread_for(e.get("notes") or [], (mem.get("seen") or {}).get(_mem_seen_key(e["pid"], e["month"], e["key"])),
                                      (mem["id"], mem["name"])),
          "fresh": _fresh_for(mem, e),
@@ -3607,7 +3989,10 @@ def _fresh_for(mem, e):
 
 def _me_event(db, mem, pid, month, key):
     p = _pj(db, pid)
-    m = next((x for x in (p or {"months": []})["months"] if x["month"] == month), None)
+    try:
+        m = _month(p, month) if p else None
+    except PlanError:
+        m = None
     e = _event_of(db, p, m, key) if m else None
     if not e or not _mine(mem, e):
         raise PlanError("این کار به شما مربوط نیست.")
@@ -3807,7 +4192,7 @@ def me_note(token):
         p, m, e = _me_event(db, mem, b.get("pid"), b.get("month"), str(b.get("key")))
         if not _add_note(m, e["key"], mem["name"], b.get("text"), "note", mem["id"]):
             raise PlanError("چیزی ننوشته‌اید.")
-        _mem_mark_seen(mem, p["id"], m["month"], e["key"])
+        _mem_mark_seen(mem, p["id"], e["month"], e["key"])
         save(db)
     return jsonify(_me_payload(load(), mem))
 
@@ -3823,7 +4208,7 @@ def me_seen(token):
             p, m, e = _any_event(db, b.get("pid"), b.get("month"), str(b.get("key")))
         except PlanError:
             return jsonify({"ok": False})
-        _mem_mark_seen(mem, p["id"], m["month"], e["key"])
+        _mem_mark_seen(mem, p["id"], e["month"], e["key"])
         save(db)
     return jsonify({"ok": True})
 
@@ -3861,13 +4246,16 @@ def me_late(token):
         _add_note(m, e["key"], mem["name"], reason, "late", mem["id"])
         if pid_is_in(e) and to:
             _in_move(db, e["key"], to, mem["name"])
+        elif e.get("kind") == "custom" and to:
+            _custom_move(db, e["pid"], e["section"], e["key"], to, mem["name"])
         save(db)
         st = db["settings"]
     when = (f"تا {_day_fa(to)}" if want else
             {0: "زمانش هنوز معلوم نیست", 1: "یک روز", 2: "دو روز", 3: "سه روز"}.get(days, f"{days} روز"))
+    late_body = (f"{e['project']} · بخش {e.get('section_name') or 'سفارشی'}\nدلیل: {reason}" if e.get("kind") == "custom"
+                 else T("mgr.me_late_body", project=e["project"], month=e["month"], reason=reason))
     threading.Thread(target=lambda: NOTIFIER.deliver(st, T("mgr.late_title", who=mem["name"], task=e["title"], when=when),
-                                                     T("mgr.me_late_body", project=e["project"], month=e["month"], reason=reason), NOTIFIER.url("")),
-                     daemon=True).start()
+                                                     late_body, NOTIFIER.url("")), daemon=True).start()
     return jsonify(_me_payload(load(), mem))
 
 
@@ -3900,7 +4288,8 @@ def _sup_member(db, token):
 def _lite(e, today, ts, req=None):
     d = parse_jdate(e["date"])
     o = {**{k: e.get(k) for k in ("pid", "project", "month", "key", "kind", "title", "owner", "code", "ctitle", "done", "done_by",
-                                  "done_at", "notes", "notes_n", "delay", "rep", "link", "who", "who_ids", "desc", "group", "made_by", "made_at", "shifted")},
+                                  "done_at", "notes", "notes_n", "delay", "rep", "link", "who", "who_ids", "desc", "group",
+                                  "category", "category_name", "section", "section_name", "made_by", "made_at", "shifted")},
          "date": e["date"], "label": _me_label(e), "wd": engine.wd(d), "nice": agenda.nice(d), "rel": _rel_fa(d, today),
          "when": "late" if e["date"] < ts else "today" if e["date"] == ts else "next"}
     o["mine"] = bool(req is not None and _mine(req, e))
@@ -3935,7 +4324,7 @@ def _team_payload(me=None):
     since = db["settings"].get("tracking_since") or ts
     mgr = [_lite(e, today, ts, req) for e in evs if e.get("key") and shown(e, since) and not any(_mine(m, e) for m in team)]
     members.append({"id": "mgr", "name": _mgr_name(db), "roles": [], "mgr": True, "events": mgr})
-    internal = [_lite(e, today, ts, req) for e in evs if e["kind"] == "internal"
+    internal = [_lite(e, today, ts, req) for e in evs if e["kind"] in ("internal", "custom")
                 and (not e["done"] or str(e.get("done_at", "")).startswith(gtoday))]
     days = []
     for i in range(-7, TEAM_AHEAD + 1):
@@ -3950,7 +4339,10 @@ def _team_payload(me=None):
 
 def _any_event(db, pid, month, key):
     p = _pj(db, pid)
-    m = next((x for x in (p or {"months": []})["months"] if x["month"] == month), None)
+    try:
+        m = _month(p, month) if p else None
+    except PlanError:
+        m = None
     e = _event_of(db, p, m, key) if m else None
     if not e:
         raise PlanError("این کار دیگه در برنامه نیست.")
@@ -4074,14 +4466,17 @@ def sup_shift(token):
         parse_jdate(date_s)
     except Exception:  # noqa: BLE001
         raise PlanError("تاریخ درست نیست.")
-    if pid == IN_PID:
+    if pid == IN_PID or e.get("kind") == "custom":
         if b.get("preview"):
             return jsonify({"changes": [{"key": key, "title": e["title"], "from": e["date"], "to": date_s}],
                             "publish_moved": 0, "new_conflicts": [], "solved_conflicts": []})
         with _lock:
             db = load()
             old = e["date"]
-            _in_move(db, key, date_s, mem["name"])
+            if pid == IN_PID:
+                _in_move(db, key, date_s, mem["name"])
+            else:
+                _custom_move(db, pid, e["section"], key, date_s, mem["name"])
             pushes = []
             if old != fmt(parse_jdate(date_s)):
                 _sup_log(db, mem, "move", _me_label(e), e["project"], _day_fa(date_s), e)
@@ -4490,6 +4885,45 @@ def _client_grid(items, today):
     return out
 
 
+def _client_sections(db, p):
+    """Read-only custom work for this project's client. Never expose internal notes or assignee ids."""
+    team = {t["id"]: t for t in db["settings"].get("team") or []}
+    out = []
+    for s in p.get("sections") or []:
+        categories = agenda.custom_categories(s)
+        done, done_by = s.get("done") or {}, s.get("done_by") or {}
+        tasks = []
+        today = agenda.today()
+        for t in sorted(s.get("tasks") or [], key=lambda x: (x.get("date") or "", x.get("title") or "")):
+            raw_who = t.get("who") or []
+            if isinstance(raw_who, str):
+                raw_who = [raw_who]
+            elif not isinstance(raw_who, (list, tuple)):
+                raw_who = []
+            raw_who = [str(i) for i in raw_who]
+            names = [team[i]["name"] for i in raw_who if i in team]
+            if "mgr" in raw_who:
+                names.append("مدیر")
+            tid = str(t.get("id") or "")
+            task_date = t.get("date") or ""
+            try:
+                d = parse_jdate(task_date) if task_date else None
+            except Exception:  # noqa: BLE001 — a bad legacy date must not hide the whole client page
+                d = None
+            category, category_name = agenda.custom_category(s, t)
+            tasks.append({
+                "id": tid, "title": t.get("title") or "", "date": task_date,
+                "wd": engine.wd(d) if d else "", "nice": agenda.nice(d) if d else "",
+                "past": bool(d and d < today), "today": bool(d == today),
+                "desc": t.get("desc") or "", "category": category, "category_name": category_name,
+                "owner": "، ".join(names), "done": tid in done,
+                "done_by": done_by.get(tid) or "", "done_at": str(done.get(tid) or ""),
+            })
+        out.append({"id": str(s.get("id") or ""), "name": s.get("name") or "",
+                    "categories": categories, "tasks": tasks})
+    return out
+
+
 def _client_payload(db, p):
     brand = db["settings"].get("brand") or {}
     today = agenda.today()
@@ -4560,6 +4994,7 @@ def _client_payload(db, p):
                        "published": sum(1 for c in contents if c["published"])})
     return {"project": re.sub(r"\s*\(.*?\)\s*", " ", p["name"]).strip(), "brand": {"name": brand.get("name") or "", "color": ("#0b7a52" if (brand.get("color") or "").lower() in ("", "#0071e3") else brand["color"]),
             "contact": brand.get("contact") or "", "logo": bool(brand.get("logo"))}, "months": months,
+            "sections": _client_sections(db, p), "custom": _is_custom_project(p),
             "push": {"key": push_public_key(), "ask": T("push.ask")}}
 
 
@@ -8010,9 +8445,20 @@ def tg_sync_buttons():
         for pid, month, *_ in rec["items"]:
             if (pid, month) in state:
                 continue
-            p = _proj(db, pid)
-            m = next((x for x in (p or {"months": []})["months"] if x["month"] == month), None)
-            state[(pid, month)] = {e["key"]: bool(e.get("done")) for e in agenda.month_events(db, p, m)} if m else {}
+            p = _pj(db, pid)
+            try:
+                m = _month(p, month) if p else None
+            except PlanError:
+                m = None
+            if not m:
+                state[(pid, month)] = {}
+            elif p.get("id") == IN_PID:
+                state[(pid, month)] = {e["key"]: bool(e.get("done")) for e in agenda.internal_events(db)}
+            elif _is_custom_container(p, m):
+                state[(pid, month)] = {e["key"]: bool(e.get("done")) for e in agenda.custom_events(db)
+                                       if e["pid"] == pid and e["month"] == month}
+            else:
+                state[(pid, month)] = {e["key"]: bool(e.get("done")) for e in agenda.month_events(db, p, m)}
     edits = []
     with _tg_lock:
         live = INBOX_STATE.get("team_msgs") or {}
@@ -8097,6 +8543,10 @@ def team_tick(now=None):
 def _event_of(db, p, m, key):
     if p and p.get("id") == IN_PID:
         return next((e for e in agenda.internal_events(db) if e["key"] == key), None)
+    if _is_custom_container(p, m):
+        month = agenda.section_month(m.get("id"))
+        return next((e for e in agenda.custom_events(db)
+                     if e["pid"] == p["id"] and e["month"] == month and e["key"] == key), None)
     return next((e for e in agenda.month_events(db, p, m) if e["key"] == key), None)
 
 
@@ -8111,7 +8561,10 @@ def team_callback(cfg, cb, parts, chat, msg):
     who = mem["name"] if mem else "مدیر"
     _, pid, month, key, act = parts
     p = _pj(db, pid)
-    m = next((x for x in (p or {"months": []})["months"] if x["month"] == month), None)
+    try:
+        m = _month(p, month) if p else None
+    except PlanError:
+        m = None
     e = _event_of(db, p, m, key) if m else None
     if not e:
         tg.answer_callback(cfg, cb["id"], T("pop.t_gone"))
@@ -8124,7 +8577,7 @@ def team_callback(cfg, cb, parts, chat, msg):
         with _lock:
             db = load()
             p = _pj(db, pid)
-            m = next(x for x in p["months"] if x["month"] == month)
+            m = _month(p, month)
             _set_done(m, [key], act == "d", who)
             save(db)
         tg.answer_callback(cfg, cb["id"], T("pop.t_done") if act == "d" else T("pop.t_undone"))
@@ -8158,19 +8611,23 @@ def team_callback(cfg, cb, parts, chat, msg):
         with _lock:
             db = load()
             p = _pj(db, pid)
-            m = next(x for x in p["months"] if x["month"] == month)
+            m = _month(p, month)
             m.setdefault("delays", {})[key] = {"by": who, "at": datetime.now().isoformat(timespec="seconds"),
                                               "days": days, "from": e["date"], "to": to, "title": e["title"],
                                               "resolved": False}
             if pid == IN_PID and to:
                 _in_move(db, key, to, who)
+            elif e.get("kind") == "custom" and to:
+                _custom_move(db, pid, e["section"], key, to, who)
             save(db)
         tg.answer_callback(cfg, cb["id"], T("pop.t_late"))
         when = {0: "زمانش هنوز معلوم نیست", 1: "یک روز", 2: "دو روز", 3: "سه روز"}.get(days, f"{days} روز")
         tg.edit_markup(cfg, chat["id"], msg.get("message_id"), tg.buttons([[(T("late.done_btn", when=when), "noop")]]))
-        tg.send_text(cfg, chat["id"], None, T("late.moved") if pid == IN_PID and to else T("late.told"))
+        tg.send_text(cfg, chat["id"], None, T("late.moved") if to and (pid == IN_PID or e.get("kind") == "custom") else T("late.told"))
+        late_body = (f"{e['project']} · بخش {e.get('section_name') or 'سفارشی'}. در «امروز» با یک کلیک برنامه رو جابه‌جا کنین."
+                     if e.get("kind") == "custom" else T("mgr.late_body", project=e["project"], month=month))
         NOTIFIER.deliver(load()["settings"], T("mgr.late_title", who=who, task=e["title"], when=when),
-                         T("mgr.late_body", project=e["project"], month=month), NOTIFIER.url(""))
+                         late_body, NOTIFIER.url(""))
         return
 
 

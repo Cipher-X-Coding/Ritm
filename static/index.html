@@ -1310,6 +1310,22 @@ body{background:transparent}
 body{font-variant-numeric:tabular-nums}
 .icsvg{flex:none;vertical-align:-3px}
 button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* named sections: independent of the generated month plan */
+.custom-sec{background:var(--surface);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.custom-sec-h{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.custom-sec-h h3{font-size:20px;line-height:1.35;margin:0;flex:1;min-width:0;overflow-wrap:anywhere}
+.custom-sec-h small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.custom-cats{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.custom-cat{display:inline-flex;align-items:center;min-height:30px;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);font-size:12px;font-weight:650}
+.custom-cat-edit{display:grid;gap:8px}.custom-cat-edit-row{display:flex;align-items:center;gap:8px}.custom-cat-edit-row .txt{flex:1;min-width:0}.custom-cat-edit-row .icon-btn{flex:none}
+.custom-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.custom-tools .pill{min-height:44px}
+.custom-task-note{white-space:pre-line;overflow-wrap:anywhere;color:var(--ink-2)}
+.np-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}
+.np-mode button{min-height:68px;padding:10px 12px;border-radius:16px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink-2);text-align:start}
+.np-mode button b{display:block;font-size:15px}.np-mode button small{display:block;font-size:12px;margin-top:3px}
+.np-mode button.on{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent)}
+@media(max-width:480px){.np-mode{grid-template-columns:1fr}.custom-sec{padding:14px}}
 </style>
 <link rel="stylesheet" href="/static/design.css?v=1">
 </head>
@@ -1498,9 +1514,10 @@ const KIND={
   planning:{t:"برنامه‌ریزی ماه جدید",i:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'},
   calendar:{t:"تقویم محتوایی کارفرما",i:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>'},
 };
+const CUSTOM_KIND={custom:{t:"کار سفارشی",i:'<path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'}};
 const KEY_ORDER=["recording","meeting","publish","send","report","planning","calendar"];
 const OTHER={scenario:"سناریونویسی",design:"طراحی فایل سناریو",roughcut:"رافکات",edit:"ادیت",trial:"تریال",call:"تماس و پیگیری"};
-const icon=(k,s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${KIND[k].i}</svg>`;
+const icon=(k,s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${(KIND[k]||CUSTOM_KIND[k]||{}).i||""}</svg>`;
 const CHEV_BACK=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
 const MENU_DOTS=`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>`;
 function cIdx(c){return String(+String(enNum(c||"")).slice(-2)||0)}   // «0703» = content 3 of month 7
@@ -1547,6 +1564,7 @@ function parseRoute(){
   const h=decodeURIComponent(location.hash||"");let m;
   if((m=h.match(/^#\/p\/([^/]+)\/(\d+)$/))) return {v:"month",pid:m[1],month:m[2]};
   if((m=h.match(/^#\/p\/([^/]+)$/))) return {v:"project",pid:m[1]};
+  if((m=h.match(/^#\/p\/([^/]+)\/sections$/))) return {v:"sections",pid:m[1]};
   if(h==="#/projects"||h==="#projects") return {v:"projects"};
   if(h==="#/team") return {v:"team"};
   if(h==="#/mine") return {v:"mine"};
@@ -1582,6 +1600,7 @@ function goDay(d){
 }
 function _goDay(d){const o=SEL;SEL=d;if(ROUTE.v!=="today")go("#/today");else{renderToday();daySwap(Math.sign(d-o),false)}window.scrollTo({top:0,behavior:RM()?"auto":"smooth"})}
 function openProject(pid){const p=PROJECTS.find(x=>x.id===pid),m=p&&curMonth(p);
+  if(p&&p.mode==="custom") return go(`#/p/${pid}/sections`);
   if(!m){if(p)nokMonthSheet(p);return}
   go(`#/p/${pid}/${m.month}`)}
 /* a monthless project is a dead end you can only leave: delete it (undoable) and start over */
@@ -1620,6 +1639,7 @@ function onHash(){
 function renderView(){
   ROUTE=parseRoute();
   if(ROUTE.v==="project"){const pp=PROJECTS.find(x=>x.id===ROUTE.pid),cm=pp&&curMonth(pp);
+    if(pp&&pp.mode==="custom") return go(`#/p/${pp.id}/sections`,{replace:true});
     if(cm) return go(`#/p/${pp.id}/${cm.month}`,{replace:true});
     go("#/projects",{replace:true});if(pp)setTimeout(()=>nokMonthSheet(pp),60);return}
   VIEW=ROUTE.v==="today"?"today":ROUTE.v==="team"?"team":ROUTE.v==="mine"?"mine":"projects";
@@ -1631,6 +1651,7 @@ function renderView(){
   if(typeof syncTabs==="function") syncTabs();
   const p=ROUTE.pid&&PROJECTS.find(x=>x.id===ROUTE.pid);
   if(ROUTE.v==="month"){const m=p&&p.months.find(x=>x.month===ROUTE.month);if(m)return renderMonthPage(p,m);if(p)return go(`#/p/${p.id}`,{replace:true});return go("#/projects",{replace:true})}
+  if(ROUTE.v==="sections"){if(p)return renderSectionsPage(p);return go("#/projects",{replace:true})}
   if(ROUTE.v==="projects") return renderProjects();
   if(ROUTE.v==="team") return renderTeam();
   if(ROUTE.v==="mine") return renderMine();
@@ -1644,7 +1665,7 @@ function recClash(d,ctx){
 }
 
 /* ---- the truth: problems, waiting, actions ---- */
-function overdueEvents(pid){const s=since();return AGENDA.events.filter(e=>KIND[e.kind]&&!e.done&&e.d<TODAY&&e.d>=s&&e.d>=TODAY-14&&(!pid||e.pid===pid)).sort((a,b)=>a.d-b.d)}
+function overdueEvents(pid){const s=since();return AGENDA.events.filter(e=>(KIND[e.kind]||e.kind==="custom")&&!e.done&&e.d<TODAY&&e.d>=s&&e.d>=TODAY-14&&(!pid||e.pid===pid)).sort((a,b)=>a.d-b.d)}
 function dismissed(k){const v=(SETTINGS.dismissed||{})[k];return !!v&&(v==="always"||parseJ(v)>TODAY)}
 const cfKey=c=>`cf:${c.date}:${c.kind}`;
 function upcomingConflicts(pid){return AGENDA.conflicts.filter(c=>c.d>=TODAY&&c.d<=TODAY+10&&!dismissed(cfKey(c))&&(!pid||c.items.some(i=>i.pid===pid)))}
@@ -1657,6 +1678,7 @@ function approvalsOf(p){
   return out;
 }
 function stateOf(p){
+  if(p.mode==="custom") return {k:"wait",plan:null,ns:0,label:"پروژه سفارشی"};
   const last=p.months[p.months.length-1]; if(!last||!p.next) return {k:"wait",plan:null};
   const plan=parseJ(last.summary.planning.date), ns=parseJ(p.next.start);
   if(TODAY>=ns) return {k:"late",plan,ns,label:`ماه ${faNum(p.next.month)} باید شروع شده باشه`};
@@ -1664,6 +1686,10 @@ function stateOf(p){
   return {k:"wait",plan,ns,label:`برنامه‌ریزی ${rel(plan)}`};
 }
 function health(p){
+  if(p.mode==="custom"){
+    const open=AGENDA.events.filter(e=>e.pid===p.id&&e.kind==="custom"&&!e.done),late=open.filter(e=>e.d<TODAY).length;
+    return late?{lvl:0,cls:"red",label:`${faNum(late)} کار عقب‌افتاده`}:{lvl:2,cls:"quiet",label:`${faNum((p.sections||[]).length)} بخش، ${faNum(open.length)} کار باز`};
+  }
   const st=stateOf(p), od=overdueEvents(p.id), cf=upcomingConflicts(p.id), ap=approvalsOf(p);
   if(cf.length) return {lvl:0,cls:"red",label:`تداخل ${rel(cf[0].d)}`};
   if(ap.some(x=>x.k==="chg")) return {lvl:0,cls:"red",label:"کارفرما تغییر خواسته"};
@@ -1710,8 +1736,15 @@ function progressHTML(p,m){
 }
 /* «گلوگاه»: what stands in this project's way right now, in one sentence — late work first, then the client, then nobody-owns-it */
 function orphanEvents(pid,days=14){const have=new Set((SETTINGS.team||[]).flatMap(m=>m.roles||[]));if(!have.size)return [];(SETTINGS.my_roles||[]).forEach(r=>have.add(r));
-  return AGENDA.events.filter(e=>(!pid||e.pid===pid)&&e.key&&!e.done&&e.d>=TODAY&&e.d<TODAY+days&&!ownerRoles(e).some(r=>have.has(r)))}
+  return AGENDA.events.filter(e=>(!pid||e.pid===pid)&&e.kind!=="custom"&&e.key&&!e.done&&e.d>=TODAY&&e.d<TODAY+days&&!ownerRoles(e).some(r=>have.has(r)))}
 function focusOf(p){
+  if(p.mode==="custom"){
+    const evs=AGENDA.events.filter(e=>e.pid===p.id&&e.kind==="custom"),open=evs.filter(e=>!e.done),late=open.filter(e=>e.d<TODAY);
+    const next=open.filter(e=>e.d>=TODAY).sort((a,b)=>a.d-b.d)[0];
+    return late.length?{tone:"bad",t:`${faNum(late.length)} کار سفارشی عقب‌افتاده`,s:"برای پیگیری، بخش‌های پروژه را باز کنین",go:`#/p/${p.id}/sections`}
+      :next?{tone:"calm",t:"بعدی در بخش سفارشی",s:`${esc(faNum(shortT(next.title)))} · ${wname(next.d)} ${nice(next.d)}`,go:`#/p/${p.id}/sections`}
+      :{tone:"ok",t:"کاری عقب نیفتاده",s:`${faNum((p.sections||[]).length)} بخش نام‌دار، جدا از برنامه ماهانه`,go:`#/p/${p.id}/sections`};
+  }
   const live=p.months.filter(m=>parseJ(m.summary.last_publish.date)>=TODAY);
   const roots=[];live.forEach(m=>filmRoots(contentsOf(p,m)).forEach(r=>roots.push({...r,m})));
   roots.sort((a,b)=>b.n-a.n||a.e.d-b.e.d);
@@ -1788,7 +1821,18 @@ async function dismiss(key,days,msg,btn){
 }
 async function decShift(pid,month,key,to,btn){
   const e=findEv(pid,month,key);if(!e)return;
-  const m=PROJECTS.find(x=>x.id===pid).months.find(x=>x.month===month), prev=(m.shifts||{})[key];
+  const p=PROJECTS.find(x=>x.id===pid);
+  if(e.kind==="custom"){
+    const s=customSectionById(p,e.section),raw=(s&&s.tasks||[]).find(x=>x.id===key);
+    if(!raw)return;
+    if(btn)btn.disabled=true;
+    try{
+      await api(`/api/projects/${pid}/sections/${s.id}/tasks`,{method:"POST",body:JSON.stringify({...raw,id:key,title:e.title,date:isoJ(to)})});
+      await refresh();toast(`${faNum(shortT(e.title))} ← ${wname(to)} ${nice(to)}`);
+    }catch(er){toast(er.message);if(btn)btn.disabled=false}
+    return;
+  }
+  const m=p.months.find(x=>x.month===month), prev=(m.shifts||{})[key];
   if(btn)btn.disabled=true;
   let w;try{w=await api(`/api/projects/${pid}/months/${month}/shift`,{method:"POST",body:JSON.stringify({key,date:isoJ(to),preview:true})})}
   catch(er){toast(er.message);if(btn)btn.disabled=false;return}
@@ -1877,10 +1921,11 @@ function renderToday(){
 /* Today, for the manager: his own work first. What belongs to someone in the team is one quiet line per person
    (ticks arrive live); tap to see their list. A role nobody in the team has — or one marked «با خودم» — is the manager's. */
 const teamRoles=()=>new Set((SETTINGS.team||[]).flatMap(m=>m.roles||[]));
-const isTeamEv=(e,have)=>e.pid==="_in"?(e.who_ids||[]).length>0:ownerRoles(e).some(r=>have.has(r));
+const isDirectEv=e=>e.pid==="_in"||e.kind==="custom";
+const isTeamEv=(e,have)=>isDirectEv(e)?(e.who_ids||[]).length>0:ownerRoles(e).some(r=>have.has(r));
 const TEAM_OPEN=new Set();
 function teamTodayHTML(evs,sort){
-  const rows=(SETTINGS.team||[]).map(m=>({m,l:evs.filter(e=>e.pid==="_in"?(e.who_ids||[]).includes(m.id):ownerRoles(e).some(r=>(m.roles||[]).includes(r)))})).filter(x=>x.l.length);
+  const rows=(SETTINGS.team||[]).map(m=>({m,l:evs.filter(e=>isDirectEv(e)?(e.who_ids||[]).includes(m.id):ownerRoles(e).some(r=>(m.roles||[]).includes(r)))})).filter(x=>x.l.length);
   const all=evs.length, dn=evs.filter(e=>e.done).length;
   return `<div class="section-t">تیم <span class="hint">${faNum(dn)} از ${faNum(all)} انجام شده</span></div><div class="tdy-team">${rows.map(({m,l})=>{const d=l.filter(e=>e.done).length,f=d/l.length;
     return `<details class="tdy-p"${TEAM_OPEN.has(m.id)?" open":""} ontoggle="this.open?TEAM_OPEN.add('${m.id}'):TEAM_OPEN.delete('${m.id}')"><summary><span class="tdy-av">${esc(m.name.trim()[0]||"؟")}</span>
@@ -2097,7 +2142,7 @@ new MutationObserver(()=>{const sh=$("#sheet");if($("#scrim").classList.contains
 if(window.visualViewport){const vv=visualViewport,upd=()=>document.documentElement.style.setProperty("--vvh",vv.height+"px");vv.addEventListener("resize",upd);upd()}
 
 /* bottom tab bar (phones) */
-function syncTabs(){document.querySelectorAll("#tabbar [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===VIEW||(b.dataset.v==="projects"&&["project","month"].includes(ROUTE.v))))}
+function syncTabs(){document.querySelectorAll("#tabbar [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===VIEW||(b.dataset.v==="projects"&&["project","month","sections"].includes(ROUTE.v))))}
 document.querySelectorAll("#tabbar [data-v]").forEach(b=>b.onclick=()=>{if(b.dataset.v==="today")goDay(TODAY);else setView(b.dataset.v)});
 
 /* connection to the office PC: friendly, self-healing */
@@ -2561,6 +2606,30 @@ function npPulse(f,pv){
     <div class="np-chips"><span>ضبط <b>${pv.rec.map(r=>`${wname(r.d)} ${nice(r.d)}`).join("، ")}</b></span><span>اولین انتشار <b>${wname(pv.first)} ${nice(pv.first)}</b></span>
       <span>آخرین <b>${nice(pv.last)}</b></span><span>ماه بعد <b>${nice(pv.nextStart)}</b></span>${clash?`<span class="bad">ضبط هم‌زمان با پروژه دیگه</span>`:""}</div>`;
 }
+function newCustomProject(){
+  openSheet(`<div class="np"><h2>پروژه سفارشی</h2><div class="sub">بدون پکیج، ماه و فایل Excel؛ یک بخش نام‌دار می‌سازیم و بعد وظایفش رو اضافه می‌کنین.</div>
+    <div class="np-mode" aria-label="نوع پروژه"><button type="button" data-np-mode="planned"><b>برنامه آماده و ماهانه</b><small>پکیج، محتوا و ماه ساخته می‌شه</small></button>
+      <button type="button" class="on" data-np-mode="custom"><b>پروژه سفارشی</b><small>بدون ماه؛ بخش نام‌دار و وظایف دلخواه</small></button></div>
+    <div class="field"><label>نام پروژه</label><input class="txt huge" id="cpName" maxlength="120" placeholder="اسم پروژه" autocomplete="off"></div>
+    <div class="field"><label>نام اولین بخش</label><input class="txt" id="cpSection" maxlength="80" placeholder="مثلاً پیگیری‌های پروژه"></div>
+    <div class="field"><label>دسته‌های دلخواه (اختیاری)</label><input class="txt" id="cpCats" maxlength="500" placeholder="مثلاً مشتری، قرارداد"><div class="hint">با «،» جدا کنین. سه دسته آماده هم به بخش اضافه می‌شه.</div></div>
+    <div class="err" id="err"></div>
+    <div class="foot"><button class="pill big" id="next">ساخت پروژه</button><div class="grow"></div><button class="pill big ghost" onclick="closeSheet()">انصراف</button></div></div>`);
+  $("[data-np-mode='planned']").onclick=()=>{closeSheet();newProject()};
+  setTimeout(()=>$("#cpName").focus(),RM()?0:350);
+  $("#next").onclick=async()=>{
+    const b=$("#next"),err=m=>{const x=$("#err");x.textContent=m;x.style.display="block"};
+    const name=$("#cpName").value.trim(),section=$("#cpSection").value.trim();
+    if(!name) return err("اسم پروژه رو بنویسین."),$("#cpName").focus();
+    if(!section) return err("نام اولین بخش رو بنویسین."),$("#cpSection").focus();
+    b.disabled=true;b.textContent="در حال ساخت…";
+    try{
+      const categories=$("#cpCats").value.split(/[،,\n]/).map(x=>x.trim()).filter(Boolean);
+      const r=await api("/api/projects",{method:"POST",body:JSON.stringify({mode:"custom",name,section_name:section,categories})});
+      await refresh();closeSheet();go(`#/p/${r.project.id}/sections`);toast("پروژه سفارشی ساخته شد")
+    }catch(e){err(e.message);b.disabled=false;b.textContent="ساخت پروژه"}
+  };
+}
 function newProject(){
   const f={name:"",month:1,slug:"",pkg:"pro",n:16,nb:3,recs:"1",mode:"start",date:null,lead:0};
   const startOf=()=>!f.date?null:(f.mode==="start"?f.date:f.date-(META.first_publish_day-1)-f.lead);
@@ -2575,6 +2644,8 @@ function newProject(){
     lead:()=>f.lead?`${faNum(f.lead)} روز آماده‌سازی`:"بدون آماده‌سازی"};
   const tok=k=>`<button type="button" class="tok ${k==="date"&&!f.date?"need":""}" data-t="${k}">${tokTxt[k]()}</button>`;
   openSheet(`<div class="np"><h2>پروژه تازه</h2><div class="sub" style="margin-bottom:0">جمله رو کامل کنین؛ هر کلمه‌ی آبی قابل تغییره</div>
+    <div class="np-mode" aria-label="نوع پروژه"><button type="button" class="on" data-np-mode="planned"><b>برنامه آماده و ماهانه</b><small>پکیج، محتوا و ماه ساخته می‌شه</small></button>
+      <button type="button" data-np-mode="custom"><b>پروژه سفارشی</b><small>بدون ماه؛ بخش نام‌دار و وظایف دلخواه</small></button></div>
     <div class="sent" id="sent">پروژه‌ی <span class="tok-m" id="tokM"></span><input class="tok-in" id="fName" placeholder="اسم پروژه" value="" autocomplete="off" aria-label="نام پروژه">،
       ماه ${tok("month")}، پکیج ${tok("pkg")} با ${tok("n")} و ${tok("recs")}؛ ${tok("mode")} ${tok("date")}، ${tok("lead")}.</div>
     <div class="tray" id="tray" style="height:0"><div class="tray-in" id="trayIn"></div></div>
@@ -2586,6 +2657,7 @@ function newProject(){
     <div class="err" id="err"></div>
     <div class="foot"><button class="pill big" id="next">ساخت برنامه</button><div class="grow"></div><button class="pill big ghost" onclick="closeSheet()">انصراف</button></div></div>`);
   const name=$("#fName"),M=$("#tokM");
+  $("[data-np-mode='custom']").onclick=()=>{closeSheet();newCustomProject()};
   const fit=()=>{M.textContent=name.value||name.placeholder;name.style.width=Math.min(M.offsetWidth+4,name.parentElement.clientWidth-8)+"px"};
   name.oninput=()=>{f.name=name.value;fit();$("#err").style.display="none"};
   name.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();if(!f.date)openTray("date");else $("#next").click()}};
@@ -2731,6 +2803,13 @@ setInterval(liveCheck,2000);
 addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")liveCheck()});
 addEventListener("focus",()=>liveCheck());
 
+function projectMeta(p){
+  if(p.mode==="custom"){
+    const open=AGENDA.events.filter(e=>e.pid===p.id&&e.kind==="custom"&&!e.done).length;
+    return `${faNum((p.sections||[]).length)} بخش نام‌دار، ${faNum(open)} کار باز`;
+  }
+  return `${esc(p.package_label)}، ${faNum(p.contents)} محتوا، ${faNum(p.recordings)} ضبط`;
+}
 function renderProjects(){
   const[ty,tm,td]=d2j(TODAY);$("#today").textContent=`${WEEK[wdi(TODAY)]} ${faNum(td)} ${MONTHS[tm-1]} ${faNum(ty)}`;
   const list=PROJECTS.map(p=>({p,h:health(p),s:stateOf(p)}));
@@ -2746,7 +2825,7 @@ function renderProjects(){
     const m=curMonth(p);
     return `<article class="card h-${h.cls}" style="animation-delay:${i*40}ms" onclick="openProject('${p.id}')">
       <div class="top"><h3 style="view-transition-name:${vtName(p.id)}">${esc(p.name)}</h3><span class="status ${h.cls}"><i></i>${esc(h.label)}</span></div>
-      <div class="meta">${esc(p.package_label)}، ${faNum(p.contents)} محتوا، ${faNum(p.recordings)} ضبط</div>
+      <div class="meta">${projectMeta(p)}</div>
       ${focusHTML(p,true)}
       ${progressHTML(p,m)}
       ${nextHTML(p)}
@@ -2877,6 +2956,7 @@ function renderMonthPage(p,m){
     ${mlineHTML(p,m)}
     ${mnextHTML(p,m)}
     ${mcrewHTML(p,m)}
+    <div class="custom-tools" style="margin:0 0 14px"><button class="pill ghost" onclick="go('#/p/${p.id}/sections')">بخش‌های سفارشی</button></div>
     ${catHTML(p,m)}
     ${explicit.length?`<div class="sec"><h3>تغییر نسبت به برنامه اولیه</h3><div class="box" style="padding:8px 16px">
       ${explicit.map(c=>`<div class="chg"><span>${esc(faNum(shortT(c.title)))} <small class="hint">${nice(parseJ(c.from))} ← ${nice(parseJ(c.to))}</small></span>
@@ -2886,6 +2966,135 @@ function renderMonthPage(p,m){
     </div></div>`:""}
 `;
   bindSwipe($("#content"));stickCats();
+}
+
+/* ===== named sections inside a project: never mixed into the generated month ===== */
+function customSectionById(p,sid){return (p.sections||[]).find(s=>s.id===sid)}
+function customEventsFor(pid,sid){return AGENDA.events.filter(e=>e.pid===pid&&e.kind==="custom"&&e.section===sid)}
+function customSectionHTML(p,s){
+  const evs=customEventsFor(p.id,s.id),open=evs.filter(e=>!e.done).length;
+  const cats=s.categories||[];
+  const groups=cats.map(c=>({c,items:evs.filter(e=>e.category===c.id)})).filter(g=>g.items.length);
+  const known=new Set(groups.map(g=>g.c.id)),rest=evs.filter(e=>!known.has(e.category));
+  if(rest.length)groups.push({c:{id:"other",name:"سایر کارها"},items:rest});
+  const rows=g=>g.items.slice().sort((a,b)=>(a.done-b.done)||(a.d-b.d)).map(e=>evRow(e,{
+    title:esc(faNum(shortT(e.title))),
+    sub:`${wname(e.d)} ${nice(e.d)}، ${esc(e.owner||"—")}${e.desc?` <span class="custom-task-note">${esc(faNum(e.desc))}</span>`:""}`,
+    id:"cs-"+esc(e.key)
+  })).join("");
+  return `<section class="custom-sec" data-section="${esc(s.id)}">
+    <div class="custom-sec-h"><h3>${esc(s.name)}<small>${faNum(open)} کار باز از ${faNum(evs.length)}</small></h3>
+      <button class="icon-btn" onclick="sectionForm('${p.id}','${s.id}')" aria-label="ویرایش بخش">${ic("edit",18)}</button></div>
+    <div class="custom-cats">${cats.map(c=>`<span class="custom-cat">${esc(c.name)}</span>`).join("")}</div>
+    ${groups.length?groups.map(g=>`<div class="section-t">${esc(g.c.name)} <span class="n">${faNum(g.items.length)}</span></div><div class="tasks">${rows(g)}</div>`).join("")
+      :`<div class="hint" style="padding:12px 4px">هنوز وظیفه‌ای در این بخش نیست.</div>`}
+    <div class="custom-tools"><button class="pill" onclick="customTaskForm('${p.id}','${s.id}')">+ وظیفه تازه</button>
+      <button class="pill ghost" onclick="sectionForm('${p.id}','${s.id}')">ویرایش بخش</button>
+      <button class="pill ghost" style="color:var(--red)" onclick="deleteCustomSection('${p.id}','${s.id}')">حذف بخش</button></div>
+  </section>`;
+}
+function renderSectionsPage(p){
+  const sections=p.sections||[];
+  document.title=`${p.name}، بخش‌های سفارشی`;
+  $("#today").innerHTML=crumbs([["#/projects","پروژه‌ها"]]);
+  $("#headline").innerHTML=`<span style="view-transition-name:${vtName(p.id)}">${esc(p.name)}</span>
+    <span class="menu" id="csm"><button class="icon-btn" onclick="this.parentElement.classList.toggle('open')" aria-label="بیشتر">${MENU_DOTS}</button><span class="pop">
+      <button onclick="openClientPage('${p.id}')">صفحه کارفرما</button>
+      ${p.mode!=="custom"&&p.months.length?`<button onclick="openProject('${p.id}')">ماه جاری</button>`:""}
+      <button onclick="editProject('${p.id}')">ویرایش پروژه</button><button class="danger" onclick="delProject('${p.id}')">حذف پروژه</button>
+    </span></span>`;
+  $("#subline").textContent=p.mode==="custom"?"پروژه سفارشی؛ بدون برنامه ماهانه":"بخش‌های نام‌دار، جدا از قالب آماده و ماه‌ها";
+  $("#content").innerHTML=`<div class="custom-tools" style="margin:0 0 16px"><button class="pill big" onclick="sectionForm('${p.id}')">+ بخش تازه</button></div>
+    ${sections.length?sections.map(s=>customSectionHTML(p,s)).join(""):`<div class="calm"><div class="big">${ic("archive",40)}</div><b>هنوز بخش سفارشی ندارین</b><span>یک نام بذارین، بعد وظایف و دسته‌ها رو اضافه کنین.</span></div>`}`;
+  bindSwipe($("#content"));
+}
+async function deleteCustomSection(pid,sid){
+  const p=PROJECTS.find(x=>x.id===pid),s=customSectionById(p,sid);if(!s)return;
+  const yes=await askSheet("حذف بخش؟",`«${esc(s.name)}» و ${faNum((s.tasks||[]).length)} وظیفه‌اش حذف می‌شوند.`,"حذف بخش",true);
+  if(!yes)return;
+  try{await api(`/api/projects/${pid}/sections/${sid}`,{method:"DELETE"});await refresh();toast("بخش حذف شد")}
+  catch(e){toastLong(e.message)}
+}
+function sectionForm(pid,sid){
+  const p=PROJECTS.find(x=>x.id===pid),s=sid?customSectionById(p,sid):null;
+  const categoryRows=s?(s.categories||[]).map(c=>`<div class="custom-cat-edit-row" data-cat-id="${esc(c.id)}">
+    <input class="txt" data-cat-name maxlength="60" value="${esc(c.name)}" aria-label="نام دسته" ${c.id==="general"?"readonly":""}>
+    <button type="button" class="icon-btn" data-cat-del="${esc(c.id)}" aria-label="حذف دسته" ${c.id==="general"?"disabled title=\"دستهٔ عمومی همیشه می‌ماند\"":""}>${ic("trash",16)}</button></div>`).join(""):"";
+  openSheet(`<h2>${s?"ویرایش بخش":"بخش تازه"}</h2><div class="sub">${esc(p.name)}؛ این بخش به برنامه ماهانه ربطی نداره.</div>
+    <div class="field"><label>نام بخش</label><input class="txt huge" id="csName" maxlength="80" value="${esc(s?s.name:"")}" placeholder="مثلاً پیگیری‌های پروژه"></div>
+    ${s?`<div class="field"><label>دسته‌ها</label><div class="custom-cat-edit" id="csCatsEdit">${categoryRows}</div><div class="hint">نام هر دسته را عوض کنین؛ حذف یک دسته، کارهایش را به «عمومی» می‌برد.</div></div>`:""}
+    <div class="field"><label>${s?"دسته دلخواه تازه (اختیاری)":"دسته‌های دلخواه (اختیاری)"}</label><input class="txt" id="csCats" maxlength="500" placeholder="مثلاً مشتری، قرارداد"><div class="hint">با «،» جدا کنین؛ دسته‌های آماده هم هستند.</div></div>
+    <div class="err" id="err"></div><div class="foot"><button class="pill big" id="csGo">${s?"ذخیره":"ساخت بخش"}</button><div class="grow"></div><button class="pill big ghost" onclick="closeSheet()">انصراف</button></div>`);
+  setTimeout(()=>$("#csName").focus(),RM()?0:350);
+  if(s) $("#csCatsEdit").onclick=e=>{const b=e.target.closest("[data-cat-del]");if(b&&!b.disabled)b.closest(".custom-cat-edit-row").remove()};
+  $("#csGo").onclick=async()=>{
+    const b=$("#csGo"),name=$("#csName").value.trim(),x=$("#err");
+    if(!name){x.textContent="نام بخش رو بنویسین.";x.style.display="block";$("#csName").focus();return}
+    const rows=s?[...document.querySelectorAll("#csCatsEdit [data-cat-id]")]:[];
+    if(rows.some(row=>!row.querySelector("[data-cat-name]").value.trim())){x.textContent="نام دسته نباید خالی باشه.";x.style.display="block";return}
+    const updates=rows.map(row=>({id:row.dataset.catId,name:row.querySelector("[data-cat-name]").value.trim()}));
+    const deleted=s?(s.categories||[]).map(c=>c.id).filter(id=>!rows.some(row=>row.dataset.catId===id)):[];
+    b.disabled=true;
+    try{
+      const categories=$("#csCats").value.split(/[،,\n]/).map(v=>v.trim()).filter(Boolean);
+      const body={name,categories,...(s?{category_updates:updates,category_delete:deleted}:{})};
+      await api(s?`/api/projects/${pid}/sections/${sid}`:`/api/projects/${pid}/sections`,{method:s?"PUT":"POST",body:JSON.stringify(body)});
+      await refresh();closeSheet();toast(s?"بخش ذخیره شد":"بخش ساخته شد")
+    }catch(e){x.textContent=e.message;x.style.display="block";b.disabled=false}
+  };
+}
+function customTaskForm(pid,sid,tid){
+  const p=PROJECTS.find(x=>x.id===pid),s=customSectionById(p,sid),t=tid?(s.tasks||[]).find(x=>x.id===tid):null;
+  if(!s)return;
+  const cats=s.categories||[],general=cats.find(c=>c.id==="general")||cats[0]||{id:"general",name:"عمومی"};
+  const categoryId=value=>{const c=cats.find(x=>x.id===value||x.name===value);return(c||general).id};
+  const f=t?{title:t.title,who:Array.isArray(t.who)?[...t.who]:t.who?[t.who]:[],date:t.date,desc:t.desc||"",category:categoryId(t.category)}
+    :{title:"",who:[],date:jstr(TODAY),desc:"",category:general.id};
+  let day=parseJ(f.date)||TODAY;
+  const people=[...(SETTINGS.team||[]).map(m=>[m.id,m.name]),["mgr","خودم (مدیر)"]];
+  openSheet(`<h2>${t?"ویرایش وظیفه":"وظیفه تازه"}</h2><div class="sub">${esc(p.name)} · ${esc(s.name)}. مسئول و مدیر و کارفرمای همین پروژه می‌بینند.</div>
+    <div class="field"><input class="txt huge" id="ctTitle" maxlength="160" value="${esc(f.title)}" placeholder="عنوان وظیفه"></div>
+    <div class="field"><label>مسئول</label><div class="rchips" id="ctWho">${people.map(([id,n])=>`<button type="button" class="rchip ${f.who.includes(id)?"on":""}" data-v="${esc(id)}">${esc(n)}</button>`).join("")}</div></div>
+    <div class="field"><label>تاریخ</label><div class="dchips" id="ctDay">${[0,1,2].map(o=>`<button type="button" class="dchip ${TODAY+o===day?"on":""}" data-d="${TODAY+o}"><small>${o===0?"امروز":o===1?"فردا":"پس‌فردا"}</small>${wname(TODAY+o)} ${nice(TODAY+o)}</button>`).join("")}
+      <button type="button" class="dchip ${![TODAY,TODAY+1,TODAY+2].includes(day)?"on":""}" id="ctOther"><small>تقویم</small><span id="ctOtherL">${day===TODAY||day===TODAY+1||day===TODAY+2?"روز دیگه…":wname(day)+" "+nice(day)}</span></button></div><div id="ctCal" style="display:none;margin-top:10px"></div></div>
+    <div class="field"><label>دسته‌بندی</label><select class="txt" id="ctCategory" style="width:100%">${cats.map(c=>`<option value="${esc(c.id)}" ${f.category===c.id?"selected":""}>${esc(c.name)}${["general","followup","decision"].includes(c.id)?" (آماده)":""}</option>`).join("")}</select>
+      <input class="txt" id="ctNewCat" maxlength="60" placeholder="یا نام یک دسته تازه بنویسین (اختیاری)"></div>
+    <div class="field"><label>توضیح</label><textarea class="txta" id="ctDesc" maxlength="1000" rows="3" placeholder="جزئیات، لینک یا راهنمای انجام">${esc(f.desc)}</textarea></div>
+    <div class="err" id="err"></div><div class="foot"><button class="pill big" id="ctGo">${t?"ذخیره":"ثبت وظیفه"}</button><div class="grow"></div><button class="pill big ghost" id="ctNo">انصراف</button></div>`);
+  $("#ctNo").onclick=()=>t?customTaskSheet(pid,sid,t.id):closeSheet();
+  $("#ctWho").onclick=e=>{const b=e.target.closest(".rchip");if(b)b.classList.toggle("on")};
+  const setDay=d=>{day=d;document.querySelectorAll("#ctDay [data-d]").forEach(x=>x.classList.toggle("on",+x.dataset.d===d));
+    const other=![TODAY,TODAY+1,TODAY+2].includes(d);$("#ctOther").classList.toggle("on",other);$("#ctOtherL").textContent=other?`${wname(d)} ${nice(d)}`:"روز دیگه…";$("#ctCal").style.display="none"};
+  $("#ctDay").onclick=e=>{const b=e.target.closest("[data-d]");if(b)setDay(+b.dataset.d)};
+  $("#ctOther").onclick=()=>{const c=$("#ctCal");c.style.display=c.style.display==="none"?"block":"none";if(!c.innerHTML)datePicker("ctCal",day,d=>setDay(d),[])};
+  $("#ctGo").onclick=async()=>{
+    const b=$("#ctGo"),x=$("#err"),title=$("#ctTitle").value.trim(),who=[...document.querySelectorAll("#ctWho .rchip.on")].map(v=>v.dataset.v),newCategory=$("#ctNewCat").value.trim();
+    const fail=m=>{x.textContent=m;x.style.display="block"};
+    if(!title){fail("عنوان وظیفه رو بنویسین.");$("#ctTitle").focus();return}
+    if(!who.length){fail("دست‌کم یک مسئول انتخاب کنین.");return}
+    if(!newCategory&& !$("#ctCategory").value){fail("یک دسته انتخاب کنین یا دسته تازه بسازین.");return}
+    b.disabled=true;
+    try{
+      await api(`/api/projects/${pid}/sections/${sid}/tasks`,{method:"POST",body:JSON.stringify({...(t?{id:t.id}:{}),title,who,date:jstr(day),desc:$("#ctDesc").value.trim(),category:$("#ctCategory").value,new_category:newCategory})});
+      await refresh();closeSheet();toast(t?"وظیفه ذخیره شد":"وظیفه ثبت شد")
+    }catch(e){fail(e.message);b.disabled=false}
+  };
+}
+function customTaskSheet(pid,sid,tid){
+  const p=PROJECTS.find(x=>x.id===pid),s=customSectionById(p,sid),month="s_"+sid,e=findEv(pid,month,tid);
+  if(!s||!e)return renderSectionsPage(p);
+  openSheet(`<h2>${esc(faNum(shortT(e.title)))}</h2><div class="sub">${esc(p.name)} · ${esc(s.name)}</div>
+    <div class="box"><table class="kv" style="margin:0"><tr><td>دسته</td><td>${esc(e.category_name||"عمومی")}</td></tr>
+      <tr><td>تاریخ</td><td>${wname(e.d)} ${niceY(e.d)}، ${rel(e.d)}</td></tr><tr><td>مسئول</td><td>${esc(e.owner||"—")}</td></tr>
+      ${e.desc?`<tr><td>توضیح</td><td class="custom-task-note">${esc(faNum(e.desc))}</td></tr>`:""}
+      ${e.done?`<tr><td>وضعیت</td><td>✓ ${esc(e.done_by||"انجام شد")}</td></tr>`:""}</table></div>
+    <div class="err" id="err"></div><div class="foot"><button class="pill big ${e.done?"ghost":""}" id="csDone">${e.done?"انجام نشده":"انجام شد ✓"}</button><div class="grow"></div>
+      <button class="pill ghost" id="csEdit">ویرایش</button><button class="pill ghost" style="color:var(--red)" id="csDel">حذف</button></div>`);
+  const fail=er=>{const x=$("#err");x.textContent=er.message;x.style.display="block"};
+  $("#csDone").onclick=async ev=>{ev.target.disabled=true;try{await api(`/api/projects/${pid}/months/${month}/done`,{method:"POST",body:JSON.stringify({keys:[tid],done:!e.done})});await refresh();closeSheet();toast(e.done?"برگشت به انجام‌نشده":"انجام شد ✓")}catch(er){ev.target.disabled=false;fail(er)}};
+  $("#csEdit").onclick=()=>{closeSheet();customTaskForm(pid,sid,tid)};
+  $("#csDel").onclick=async()=>{const yes=await askSheet("حذف وظیفه؟","این وظیفه از بخش و کارهای امروز حذف می‌شه.","حذف وظیفه",true);if(!yes)return;
+    try{await api(`/api/projects/${pid}/sections/${sid}/tasks/${tid}`,{method:"DELETE"});await refresh();closeSheet();toast("وظیفه حذف شد")}catch(er){fail(er)}};
 }
 /* sticky group headers slide under the nav bar, never behind it */
 function stickCats(){const b=document.querySelector(".bar"),t=((b&&b.offsetHeight)||56)+6;
@@ -3527,8 +3736,15 @@ function briefing(evs){
     .forEach(([k,l])=>{const c=evs.filter(e=>e.kind===k).length;if(c)parts.push(`${faNum(c)} ${l}`)});
   return parts.length?`امروز ${joinFa(parts)} داریم.`:evs.length?`امروز سبکه؛ فقط ${faNum(evs.length)} کار روزمره.`:"امروز کاری ثبت نشده.";
 }
-function delaysOf(pid){const out=[];PROJECTS.filter(p=>!pid||p.id===pid).forEach(p=>p.months.slice(-2).forEach(m=>
-  Object.entries(m.delays||{}).forEach(([key,dl])=>{if(!dl.resolved&&findEv(p.id,m.month,key))out.push({p,m,key,dl})})));return out}
+function delaysOf(pid){const out=[];PROJECTS.filter(p=>!pid||p.id===pid).forEach(p=>{
+  p.months.slice(-2).forEach(m=>Object.entries(m.delays||{}).forEach(([key,dl])=>{
+    if(!dl.resolved&&findEv(p.id,m.month,key))out.push({p,m,key,dl})
+  }));
+  (p.sections||[]).forEach(s=>Object.entries(s.delays||{}).forEach(([key,dl])=>{
+    const e=AGENDA.events.find(x=>x.pid===p.id&&x.kind==="custom"&&x.section===s.id&&x.key===key);
+    if(!dl.resolved&&e)out.push({p,m:{...s,month:e.month},key,dl})
+  }));
+});return out}
 async function resolveDelay(pid,month,key){
   try{await api(`/api/projects/${pid}/months/${month}/delays/${encodeURIComponent(key)}/resolve`,{method:"POST",body:"{}"});await refresh();toast("کنار گذاشته شد")}catch(e){toast(e.message)}
 }
@@ -3847,8 +4063,16 @@ function summaryTable(m){
 $("#btnNew").onclick=newProject;
 
 /* ============ project edit ============ */
+function editCustomProject(pid){
+  const p=PROJECTS.find(x=>x.id===pid);if(!p)return;
+  openSheet(`<h2>ویرایش پروژه سفارشی</h2><div class="sub">فقط نام پروژه عوض می‌شه؛ بخش‌ها و وظایف دست نمی‌خورند.</div>
+    <div class="field"><label>نام پروژه</label><input class="txt huge" id="ecName" maxlength="120" value="${esc(p.name)}"></div><div class="err" id="err"></div>
+    <div class="foot"><button class="pill big" id="ecGo">ذخیره</button><div class="grow"></div><button class="pill big ghost" onclick="openProject('${pid}')">انصراف</button></div>`);
+  $("#ecGo").onclick=async()=>{const b=$("#ecGo"),name=$("#ecName").value.trim();if(!name){$("#err").textContent="نام پروژه رو بنویسین.";$("#err").style.display="block";return}b.disabled=true;
+    try{await api(`/api/projects/${pid}`,{method:"PUT",body:JSON.stringify({name})});await refresh();openProject(pid);toast("ذخیره شد")}catch(e){$("#err").textContent=e.message;$("#err").style.display="block";b.disabled=false}};
+}
 function editProject(pid){
-  const p=PROJECTS.find(x=>x.id===pid);const f={pkg:p.package,n:p.contents,nb:p.reels_between,recs:String(p.recordings)};
+  const p=PROJECTS.find(x=>x.id===pid);if(p&&p.mode==="custom")return editCustomProject(pid);const f={pkg:p.package,n:p.contents,nb:p.reels_between,recs:String(p.recordings)};
   openSheet(`<h2>ویرایش پروژه</h2><div class="sub">روی ماه‌های بعدی اعمال می‌شه؛ فایل‌های ساخته‌شده دست نمی‌خورند.</div>
     <div class="field"><label>نام پروژه</label><input class="txt" id="eName" value="${esc(p.name)}"></div>
     <div class="pkgs">${Object.entries(META.packages).map(([k,v])=>`<button type="button" class="pkg ${f.pkg===k?"on":""}" data-k="${k}"><b>${v.label}</b><span>${faNum(v.standard)} محتوا</span></button>`).join("")}</div>
@@ -3902,15 +4126,15 @@ async function thrSeen(e){
 const noFriday=k=>/^r\d\.rec$|^meet\.\d+$/.test(k||"");
 /* ============ rows: one tap done, hover/swipe to move ============ */
 function evRow(e,o={}){
-  const key=!!KIND[e.kind], a=`'${e.pid}','${e.month}','${e.key}'`;
-  const title=o.title??(key?`${KIND[e.kind].t}، ${esc(e.project)}`:esc(faNum(shortT(e.title))));
-  const sub=o.sub??(key?evDetail(e):`${esc(e.project)}، ${esc(e.owner)}`);
+  const key=!!KIND[e.kind], custom=e.kind==="custom", a=`'${e.pid}','${e.month}','${e.key}'`;
+  const title=o.title??(custom?esc(faNum(shortT(e.title))):key?`${KIND[e.kind].t}، ${esc(e.project)}`:esc(faNum(shortT(e.title))));
+  const sub=o.sub??(custom?`${esc(e.section_name||"بخش سفارشی")}، ${esc(e.category_name||"عمومی")}، ${esc(e.owner||"—")}`:key?evDetail(e):`${esc(e.project)}، ${esc(e.owner)}`);
   return `<div class="ev ${e.done?"done":""} ${key?"":"minor"}" data-k="${esc(e.pid+"|"+e.month+"|"+e.key)}"${o.id?` id="${o.id}"`:""} onclick="taskSheet(${a})">
     <button class="chk ${e.done?"on":""}" title="${e.done?"انجام شده":"انجام شد"}" onclick="event.stopPropagation();toggleDone(this,${a})">${CHECK}</button>
-    <span class="kic">${key?icon(e.kind,15):"<i></i>"}</span>
+    <span class="kic">${key?icon(e.kind,15):custom?icon("custom",15):"<i></i>"}</span>
     <div class="t"><b><u class="st">${title}</u>${e.unread?`<i class="nb" title="در روند این کار نوشته‌اند">${faNum(e.unread)}</i>`:""}</b><span>${sub}${e.shifted?`، <em class="mv">جابه‌جا شده</em>`:""}</span></div>
     ${o.noAction?"":evAction(e)}
-    ${e.done?"":`<span class="qa"><button class="qbtn" onclick="event.stopPropagation();quickTomorrow(${a},this)">فردا</button><button class="qbtn" onclick="event.stopPropagation();taskSheet(${a})">جابه‌جا…</button></span>`}
+    ${e.done?"":custom?`<span class="qa"><button class="qbtn" onclick="event.stopPropagation();taskSheet(${a})">ویرایش…</button></span>`:`<span class="qa"><button class="qbtn" onclick="event.stopPropagation();quickTomorrow(${a},this)">فردا</button><button class="qbtn" onclick="event.stopPropagation();taskSheet(${a})">جابه‌جا…</button></span>`}
   </div>`;
 }
 const findEv=(pid,month,key)=>AGENDA.events.find(x=>x.pid===pid&&x.month===month&&x.key===key);
@@ -3961,6 +4185,7 @@ function bindSwipe(root){
     title:el=>{const k=keyOf(el),e=k&&findEv(k[0],k[1],k[2]);return e?shortT(e.title):"";},
     items:el=>{const k=keyOf(el),e=k&&findEv(k[0],k[1],k[2]);if(!e)return[];
       const tick=e.done?{id:"undo",ic:ic("undo",18,true),t:"برگرداندن"}:{id:"done",ic:ic("check",18),t:"انجام شد"};
+      if(e.kind==="custom") return [tick,{id:"move",ic:ic("edit",18),t:"ویرایش…"}];
       if(k[0]===IN_PID) return [tick,{id:"move",ic:ic("clock",18),t:"جابه‌جا…"}];
       const out=[tick,{id:"tom",ic:ic("calendar",18),t:"فردا"},{id:"move",ic:ic("clock",18),t:"جابه‌جا…"}];
       if((e.kind==="publish"||e.kind==="trial")&&e.code)out.push({id:"journey",ic:ic("fileText",18),t:"مسیر محتوا"});
@@ -3977,6 +4202,7 @@ function shiftBody(key,d){return JSON.stringify({key,date:isoJ(d)})}
 async function quickTomorrow(pid,month,key,btn){
   const e=findEv(pid,month,key);if(!e)return;
   if(pid===IN_PID) return taskSheet(pid,month,key);
+  if(e.kind==="custom") return taskSheet(pid,month,key);
   let d=e.d+1;if(noFriday(key)&&wdi(d)===6)d++;
   const m=PROJECTS.find(x=>x.id===pid).months.find(x=>x.month===month), prev=(m.shifts||{})[key];
   if(btn)btn.disabled=true;
@@ -4317,6 +4543,7 @@ function inForm(key){
 function taskSheet(pid,month,key,preD){
   if(pid==="_in") return inTaskSheet(key);
   const e=findEv(pid,month,key), p=PROJECTS.find(x=>x.id===pid); if(!e||!p) return openProject(pid);
+  if(e.kind==="custom") return customTaskSheet(pid,e.section,key);
   const m=p.months.find(x=>x.month===month), orig=(m.shifts||{})[key];
   const chips=[-2,-1,1,2,3,7].map(o=>{const d=e.d+o;const bad=noFriday(key)&&wdi(d)===6;
     return `<button class="dchip" data-d="${d}" ${bad?"disabled title='جمعه جلسه برگزار نمی‌شه'":""}><small>${o===7?"یک هفته بعد":faNum(Math.abs(o))+" روز "+(o>0?"بعد":"قبل")}</small>${wname(d)} ${nice(d)}</button>`}).join("");
