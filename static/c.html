@@ -456,6 +456,8 @@ const openPast = new Set();
 try { myName = localStorage.getItem("c-name-" + TOKEN) || ""; } catch (_) {}
 
 const dayOf = c => fa(String(c.nice).split(" ")[0]);
+const taskClock = t => t ? ` · ${esc(fa(t))}` : "";
+const taskTime = t => t ? `، ساعت ${esc(fa(t))}` : "";
 const monOf = c => String(c.nice).split(" ").slice(1, 2).join(" ");
 function when(at) {
   if (!at) return "";
@@ -477,18 +479,18 @@ function askHTML(m) {
 
 function rowHTML(x, m) {
   const was = x.was ? `<div class="was">قبلاً: ${esc(fa(x.was))}</div>` : "";
-  const fresh = x.was && (m.changes || []).some(c => !c.seen && c.type === "date" && (c.key === x.key || (x.code && c.code === x.code)));
+  const fresh = (m.changes || []).some(c => !c.seen && ["date", "time"].includes(c.type) && (c.key === x.key || (x.code && c.code === x.code)));
   if (x.kind) {
     const rep = x.kind === "report";
     const st = rep && x.link ? `<a class="lnk" href="${esc(x.link)}" target="_blank" rel="noopener">دیدن گزارش ←</a>`
       : rep && x.done ? `<span class="st pub">آماده‌ست</span>`
       : x.today ? `<span class="st today">امروز</span>` : x.past ? `<span class="st">${rep ? "در راه" : "انجام شد"}</span>` : "";
-    return `<div class="row ses${x.past && !(rep && x.link) ? " past" : ""}${fresh ? " moved" : ""}"><div class="when"><b>${dayOf(x)}</b><small>${esc(x.wd)}</small></div>
+    return `<div class="row ses${x.past && !(rep && x.link) ? " past" : ""}${fresh ? " moved" : ""}"><div class="when"><b>${dayOf(x)}</b><small>${esc(x.wd)}${taskClock(x.time)}</small></div>
     <div class="body"><div class="ttl">${esc(x.label)}</div>${x.extra ? `<div class="meta">${esc(fa(x.extra))}</div>` : ""}${was}</div>${st}</div>`;
   }
   const st = x.published ? `<span class="st pub">منتشر شد</span>` : x.today ? `<span class="st today">امروز</span>` : "";
   const nc = (x.comments || []).length;
-  return `<div class="row tap${x.past ? " past" : ""}${fresh ? " moved" : ""}" data-act="content" data-month="${esc(m.month)}" data-code="${esc(x.code)}"><div class="when"><b>${dayOf(x)}</b><small>${esc(x.wd)}</small></div>
+  return `<div class="row tap${x.past ? " past" : ""}${fresh ? " moved" : ""}" data-act="content" data-month="${esc(m.month)}" data-code="${esc(x.code)}"><div class="when"><b>${dayOf(x)}</b><small>${esc(x.wd)}${taskClock(x.time)}</small></div>
     <div class="body"><div class="ttl${x.title ? "" : " empty"}">${x.title ? esc(x.title) : esc(x.type)}</div>
     <div class="meta">${x.title ? esc(x.type) : esc(fa(x.nice))}</div>${was}${scBadge(x)}${nc ? `<div class="cm">${fa(nc)} نظر شما</div>` : ""}</div>${st}</div>`;
 }
@@ -560,7 +562,10 @@ function scnHTML(m, x) {
 }
 
 const MON = mo => D.months.find(x => x.month === mo);
-const itemsOf = m => [...m.contents, ...m.sessions].sort((a, c) => a.date < c.date ? -1 : a.date > c.date ? 1 : (a.kind ? -1 : 1));
+const byWhen = (a, b) => String(a.date || "").localeCompare(String(b.date || ""))
+  || String(a.time || "").localeCompare(String(b.time || ""))
+  || (a.kind ? 0 : 1) - (b.kind ? 0 : 1);
+const itemsOf = m => [...m.contents, ...m.sessions].sort(byWhen);
 const unseen = () => D.months.flatMap(m => (m.changes || []).filter(c => !c.seen).map(c => ({...c, ml: m.label})));
 const needsAsk = m => !m.over && (m.asks || ((m.approval || {}).status === "changes_requested" && !(m.approval || {}).resolved));
 /* everything waiting for the client, in one line, most urgent first */
@@ -657,7 +662,7 @@ const secT = (t, n) => `<h2>${t}${n != null ? ` <span class="h2n">${fa(n)}</span
 function customTaskHTML(t) {
   const st = t.done ? `<span class="st pub">انجام شد ✓</span>` : t.today ? `<span class="st today">امروز</span>` : "";
   const day = t.nice ? dayOf(t) : "—", weekday = t.wd || (t.nice ? fa(t.nice) : "");
-  return `<div class="row${t.past && !t.done ? " past" : ""}"><div class="when"><b>${esc(day)}</b><small>${esc(weekday)}</small></div>
+  return `<div class="row${t.past && !t.done ? " past" : ""}"><div class="when"><b>${esc(day)}</b><small>${esc(weekday)}${taskClock(t.time)}</small></div>
     <div class="body"><div class="ttl">${esc(fa(t.title || ""))}</div><div class="meta">${esc(fa(t.category_name || "عمومی"))}${t.owner ? ` · ${esc(fa(t.owner))}` : ""}</div></div>${st}</div>
     ${t.desc ? `<div class="client-desc">${esc(fa(t.desc))}</div>` : ""}${t.done && t.done_by ? `<div class="client-desc">✓ ${esc(fa(t.done_by))}</div>` : ""}`;
 }
@@ -665,7 +670,7 @@ function customSectionsHTML() {
   const sections = D.sections || [];
   if (!sections.length) return `<div class="card cempty">هنوز بخش سفارشی‌ای ساخته نشده.</div>`;
   return `<div class="custom-sections">${sections.map(s => {
-    const tasks = s.tasks || [], open = tasks.filter(t => !t.done).length;
+    const tasks = (s.tasks || []).slice().sort(byWhen), open = tasks.filter(t => !t.done).length;
     const cats = s.categories || [], groups = cats.map(c => ({c, items: tasks.filter(t => t.category === c.id)})).filter(g => g.items.length);
     const known = new Set(groups.map(g => g.c.id)), rest = tasks.filter(t => !known.has(t.category));
     if (rest.length) groups.push({c: {id: "other", name: "سایر کارها"}, items: rest});
@@ -692,7 +697,7 @@ function pageHTML(p, live) {
   if (p === "contents") {
     const cur = MON(PG_MONTH) || live[0] || months[0];
     const tabs = months.length > 1 ? `<div class="ctabs">${months.map(m => `<button class="${m.month === cur.month ? "on" : ""}" data-act="pg-month" data-month="${esc(m.month)}">${esc(fa(m.label))}${!m.over && m === live[0] ? `<i class="now"></i>` : ""}</button>`).join("")}</div>` : "";
-    const cs = cur.contents.slice().sort((a, b) => a.date < b.date ? -1 : 1).map(x => ({x, m: cur}));
+    const cs = cur.contents.slice().sort(byWhen).map(x => ({x, m: cur}));
     const up = cs.filter(({x}) => !x.published && !x.past), gone = cs.filter(({x}) => x.published || x.past);
     return head("محتواها", `${esc(fa(cur.label))}: ${fa(cur.contents.length)} محتوا، ${fa(cur.published)} تا منتشر شد، ${esc(fa(cur.range))}`) + tabs
       + (needsAsk(cur) ? askHTML(cur) : "")
@@ -795,7 +800,7 @@ function openContent(month, code) {
   if (!x) return;
   const name = x.title ? "«" + esc(x.title) + "»" : esc(x.type) + " " + esc(fa(x.nice));
   openSheet(`<h4>${name}</h4>
-    <div class="kv2"><span>${esc(fa(m.label))}، ${esc(x.type)}</span><span>·</span><span>${esc(x.wd)} ${esc(fa(x.nice))}</span>
+    <div class="kv2"><span>${esc(fa(m.label))}، ${esc(x.type)}</span><span>·</span><span>${esc(x.wd)} ${esc(fa(x.nice))}${taskTime(x.time)}</span>
       <span>·</span><span>${x.published ? "منتشر شد ✓" : x.past ? "در راه" : "در برنامه"}</span></div>
     ${x.was ? `<div class="was" style="font-size:14px;margin-top:6px">تاریخ بعد از تأیید شما تغییر کرد؛ قبلاً: ${esc(fa(x.was))}</div>` : ""}
     ${x.link ? `<a class="btn ghost" href="${esc(x.link)}" target="_blank" rel="noopener" style="display:flex;justify-content:center;text-decoration:none;margin-top:12px">دیدن پست</a>` : ""}

@@ -47,6 +47,31 @@ TAG_KIND = {"ضبط": "recording", "جلسه": "meeting", "گزارش": "report"
             "ادیت": "edit", "رافکات": "roughcut", "سناریونویسی": "scenario", "تماس": "call"}
 _CODE = re.compile(r"محتوای (\d{4})")
 
+
+def clean_time(value, strict=False):
+    """Return a task's optional ``HH:MM`` clock time.
+
+    The web time input and hand-written/legacy data can both contain Persian
+    digits or a one-digit hour. Invalid legacy values are treated as "no time"
+    so one bad old value never hides a task; API writes use ``strict=True`` and
+    get a validation error instead of silently losing the input.
+    """
+    if isinstance(value, dict):
+        value = value.get("time") or value.get("value") or ""
+    s = str(value or "").translate(engine._FA_DIGITS).strip()
+    if not s:
+        return ""
+    match = re.fullmatch(r"(\d{1,2})\s*[:.]\s*(\d{1,2})(?::(\d{1,2}))?", s)
+    if match:
+        hour, minute = int(match[1]), int(match[2])
+        seconds = int(match[3]) if match[3] is not None else 0
+        if hour <= 23 and minute <= 59 and seconds <= 59 and not (strict and match[3] is not None):
+            return f"{hour:02d}:{minute:02d}"
+    if strict:
+        raise ValueError("ساعت باید بین ۰۰:۰۰ تا ۲۳:۵۹ باشد.")
+    return ""
+
+
 _cache = {}
 
 
@@ -137,6 +162,9 @@ def month_events(db, p, m, plan=None):
     rec_codes = [r["codes"] for r in summary.get("recording_sessions", [])]
     crew = crew_of(db, m)
     team = db["settings"].get("team") or []
+    times = m.get("times") or {}
+    if not isinstance(times, dict):
+        times = {}
     out, rec_i = [], 0
     for t in tasks:
         kind = classify(t)
@@ -145,6 +173,7 @@ def month_events(db, p, m, plan=None):
         ev = {
             "date": fmt(t["date"]), "pid": p["id"], "project": p["name"], "month": m["month"],
             "kind": kind, "title": base, "owner": t["owner"], "desc": t["desc"] or "",
+            "time": clean_time(times.get(t.get("key", ""))),
             "code": code.group(1) if code else "",
             "ctype": "اسلاید" if "اسلایدی" in base else ("ریل" if code else ""),
             "key": t.get("key", ""), "done": t.get("key", "") in done, "shifted": t.get("key", "") in shifted,
@@ -198,7 +227,8 @@ def internal_events(db):
         link = t.get("link") or ""
         lname = pn.get(link) or OFFICE
         ev = {"date": t["date"], "pid": IN_PID, "project": lname, "month": IN_PID, "kind": "internal",
-              "title": t["title"], "owner": "، ".join(names), "desc": t.get("desc") or "", "code": "", "ctype": "",
+              "title": t["title"], "owner": "، ".join(names), "desc": t.get("desc") or "", "time": clean_time(t.get("time")),
+              "code": "", "ctype": "",
               "key": k, "done": k in done, "shifted": False, "who_ids": ids, "link": link if link in pn else "",
               "group": IN_NAME, "rep": t.get("rep") or "", "by": t.get("by") or "",
               "made_by": t.get("by") or "", "made_at": t.get("at") or ""}
@@ -298,7 +328,7 @@ def custom_events(db):
                 ev = {
                     "date": t["date"], "pid": p["id"], "project": p["name"], "month": month,
                     "kind": "custom", "title": t["title"], "owner": "، ".join(names),
-                    "desc": t.get("desc") or "", "code": "", "ctype": "", "key": k,
+                    "desc": t.get("desc") or "", "time": clean_time(t.get("time")), "code": "", "ctype": "", "key": k,
                     "done": k in done, "shifted": False, "who_ids": ids, "link": p["id"],
                     "group": s.get("name") or "", "section": sid, "section_name": s.get("name") or "",
                     "category": cat, "category_name": cat_name,
@@ -330,7 +360,7 @@ def all_events(db):
                 continue
     evs.extend(internal_events(db))
     evs.extend(custom_events(db))
-    evs.sort(key=lambda e: (e["date"], e["project"]))
+    evs.sort(key=lambda e: (e["date"], e.get("time") or "", e["project"]))
     return evs
 
 

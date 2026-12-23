@@ -247,6 +247,7 @@ function when(at) {
   const d = new Date(at), now = new Date(), t = fa(at.slice(11, 16));
   return d.toDateString() === now.toDateString() ? "امروز ساعت " + t : fa(new Intl.DateTimeFormat("fa-IR-u-nu-latn", {day: "numeric", month: "long"}).format(d)) + "، ساعت " + t;
 }
+const clock = t => t ? " · " + esc(fa(t)) : "";
 const C = code => D.contents.find(c => c.code === code);
 const slide = c => c.type === "اسلاید";
 function stOf(c) { const s = c.scn; return s.state || "empty"; }
@@ -262,8 +263,8 @@ function render() {
   const allSent = cs.length && cs.every(c => c.scn.pub && !c.scn.dirty && stOf(c) !== "changes");
   const nReady = cs.filter(ready).length;
   let h = `<section class="hero fade"><div class="eyebrow">${esc(fa(D.label))}</div><h1>${bdi(D.project)}</h1>
-    <div class="facts"><span class="fact${D.rel === "امروز" || D.rel.includes("پیش") || D.rel === "دیروز" ? " hot" : ""}">مهلت: ${esc(fa(D.rel))}، ${esc(fa(D.nice))}</span>
-      ${D.rec_date ? `<span class="fact">ضبط: ${esc(fa(D.rec_date))}</span>` : ""}<span class="fact">${fa(cs.length)} محتوا</span>
+    <div class="facts"><span class="fact${D.rel === "امروز" || D.rel.includes("پیش") || D.rel === "دیروز" ? " hot" : ""}">مهلت: ${esc(fa(D.rel))}، ${esc(fa(D.nice))}${D.time ? " · " + esc(fa(D.time)) : ""}</span>
+      ${D.rec_date ? `<span class="fact">ضبط: ${esc(fa(D.rec_date))}${clock(D.rec_time)}</span>` : ""}<span class="fact">${fa(cs.length)} محتوا</span>
       ${D.done ? `<span class="fact" style="color:var(--green);background:var(--green-soft);box-shadow:none">تیک خورده ✓</span>` : ""}
       ${TOKEN ? `<a class="fact" style="color:var(--accent)" data-task="${esc(PID + "|" + MONTH + "|" + KEY)}" href="/me/${TOKEN}#t=${encodeURIComponent(PID + "|" + MONTH + "|" + KEY)}">یادداشت، عقب‌افتادن، تیک ›</a>` : ""}</div>
     <div class="strip">${cs.map(c => `<button class="${stOf(c)}" data-go="${c.code}" title="محتوای ${fa(c.code||c.n)}: ${STATE[stOf(c)]}" aria-label="محتوای ${fa(c.code||c.n)}: ${STATE[stOf(c)]}"></button>`).join("")}</div>
@@ -285,7 +286,7 @@ function render() {
 function itemHTML(c) {
   const st = stOf(c);
   return `<button class="it s-${st}${c.code === cur ? " on" : ""}" data-go="${c.code}"><span class="no">${fa(c.code||c.n)}</span>
-    <span class="tx"><b class="${c.title ? "" : "empty"}">${c.title ? bdi(c.title) : "بدون عنوان"}</b><span>${esc(c.type)}${c.pub_nice ? "، انتشار " + esc(fa(c.pub_nice)) : ""}</span></span>
+    <span class="tx"><b class="${c.title ? "" : "empty"}">${c.title ? bdi(c.title) : "بدون عنوان"}</b><span>${esc(c.type)}${c.pub_nice ? "، انتشار " + esc(fa(c.pub_nice)) + clock(c.pub_time) : ""}</span></span>
     ${c.scn.dirty ? `<i class="dirty" title="تغییر ارسال‌نشده"></i>` : ""}<span class="pill ${st}">${STATE[st]}</span></button>`;
 }
 function refreshItem(c) {
@@ -311,7 +312,7 @@ function renderEditor() {
       ${s.pub.hook ? `<b>«${esc(s.pub.hook)}»</b>` : ""}${esc(s.pub.body)}${s.pub.caption ? `\n\n— کپشن —\n${esc(s.pub.caption)}` : ""}</div></details>` : "";
   const oldReqs = (s.reqs || []).filter(r => r.done).slice(-2);
   ed.innerHTML = `<button class="ed-x" data-act="close"><b>›</b>همه محتواها</button>
-    <div class="ed-scroll"><div class="ed-head"><div class="num">${fa(c.code||c.n)}</div><div class="meta"><b>${esc(c.type)}</b>، ${fa(i + 1)} از ${fa(D.contents.length)}${c.pub_nice ? `، انتشار ${esc(fa(c.pub_nice))}` : ""}
+    <div class="ed-scroll"><div class="ed-head"><div class="num">${fa(c.code||c.n)}</div><div class="meta"><b>${esc(c.type)}</b>، ${fa(i + 1)} از ${fa(D.contents.length)}${c.pub_nice ? `، انتشار ${esc(fa(c.pub_nice))}${clock(c.pub_time)}` : ""}
       <div>${s.pub ? `نسخه ${fa(s.v)}، ارسال ${esc(when(s.pub.at))}` : "هنوز برای کارفرما نرفته"}</div></div><span class="pill ${st}">${STATE[st]}</span></div>
     ${s.req ? `<div class="req"><small>اصلاحیه کارفرما، ${esc(s.req.by)}، ${esc(when(s.req.at))}</small>${s.req.note ? `«${esc(s.req.note)}»` : ""}${vPlay(s.req.voice)}</div>` : ""}
     ${st === "approved" ? `<div class="okline">کارفرما نسخه ${fa(s.ok && s.ok.v || s.v)} رو تأیید کرد${s.ok && s.ok.by && s.ok.by !== "کارفرما" ? "، " + esc(s.ok.by) : ""} ✓ اگه باز تغییرش بدهی، نسخه تازه دوباره به تأییدش می‌ره.</div>` : ""}

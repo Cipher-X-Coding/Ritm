@@ -234,7 +234,7 @@ function paint() {
   const its = D.items, shot = its.filter(x => x.shot).length, C = 2 * Math.PI * 36, frac = its.length ? shot / its.length : 0;
   const isToday = D.rel === "امروز";
   let h = `<section class="hero fade"><div class="t"><div class="eyebrow ${isToday ? "" : "calm"}"><i></i>${isToday ? "امروز، جلسه ضبط" : esc(fa(D.rel)) + "، جلسه ضبط"}</div>
-      <h1>${bdi(D.project)}</h1><div class="facts"><span class="fact">${esc(fa(D.label))}</span><span class="fact">${esc(fa(D.nice))}</span>
+      <h1>${bdi(D.project)}</h1><div class="facts"><span class="fact">${esc(fa(D.label))}</span><span class="fact">${esc(fa(D.nice))}${D.time ? " · " + esc(fa(D.time)) : ""}</span>
       ${D.done ? `<span class="fact" style="color:var(--green);background:var(--green-soft);box-shadow:none">تیک خورده ✓</span>` : ""}
       ${TOKEN ? `<a class="fact" style="color:var(--accent)" data-task="${esc(PID + "|" + MONTH + "|" + KEY)}" href="/me/${TOKEN}#t=${encodeURIComponent(PID + "|" + MONTH + "|" + KEY)}">یادداشت، عقب‌افتادن، تیک ›</a>` : ""}</div></div>
     <div class="ring" aria-label="${fa(shot)} از ${fa(its.length)} ضبط شد"><svg viewBox="0 0 84 84"><circle class="bgc" cx="42" cy="42" r="36"/>

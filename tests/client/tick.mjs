@@ -106,7 +106,7 @@ async function boot(SRC, world) {
       "history", "fetch"])
     Object.defineProperty(globalThis, k, { value: world[k], writable: true, configurable: true });
   globalThis.__w = world;
-  eval(CORE + SRC + `;globalThis.__page = { load, render, api, tick, find, ekey, adoptD, adoptT, paintTick,
+  eval(CORE + SRC + `;globalThis.__page = { load, render, api, tick, find, ekey, adoptD, adoptT, paintTick, sortEv, trow,
     get D(){ return D; }, get T(){ return T; }, get PENDN(){ return PEND.size; },
     get PDIRTY(){ return PDIRTY; }, get TOUCH(){ return TOUCH; } };`);
   await globalThis.__page.load();
@@ -235,6 +235,15 @@ async function suiteT(SRC) {
   ok("T16. dispatcher tap ticks + settles", pg.find(XB).done && w.renders === r3 + 2, `renders=${w.renders - r3}`);
   const pe = await getPayload();
   ok("T17. server agrees in the end", evOf(pe, XA).done === false && evOf(pe, XB).done === true);
+
+  const hourOrder = [
+    {date: "1405.10.02", time: "10:00", done: false},
+    {date: "1405.10.02", time: "06:00", done: false},
+    {date: "1405.10.02", time: "08:05", done: false},
+  ].sort(pg.sortEv).map(e => e.time).join(",");
+  ok("H1. member sorts same-day tasks by clock", hourOrder === "06:00,08:05,10:00", hourOrder);
+  const hourRow = pg.trow({...pg.find(XA), time: "09:30"}, {});
+  ok("H2. member row shows optional clock time", hourRow.includes("ساعت ۰۹:۳۰"), hourRow.slice(0, 300));
 }
 
 // ---------------------------------------------------------------- orchestrator

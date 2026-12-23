@@ -95,7 +95,7 @@ for bit in ['class="cat', "data-fk=", "foldCat(", "aria-expanded",
             "e.d>=s&&e.d<TODAY", '<div class="tasks">', "late.map(mcatRow)",
             "rest.map(mcatRow)", 'class="tdiv"', ">امروز<",
             "donebox", "انجام‌شده", "کاری ثبت نشده",
-            ".sort((a,b)=>a.d-b.d)", ".sort((a,b)=>b.d-a.d)"]:
+            ".sort(byDateTime)", ".sort(byDateTimeDesc)"]:
     ok(f"R5. groups: {bit[:24]}", bit in C, bit)
 ok("R5. divider only splits late from the rest",
    "late.length&&rest.length" in C)
