@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f2f6f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151814" media="(prefers-color-scheme: dark)">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/static/icons/icon-192.png?v=41">
@@ -144,7 +144,7 @@ body{font-variant-numeric:tabular-nums}
 .icsvg{flex:none;vertical-align:-3px}
 button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
-<link rel="stylesheet" href="/static/design.css?v=1">
+<link rel="stylesheet" href="/static/design.css?v=3">
 </head>
 <body>
 <div class="lux" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -153,7 +153,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 <section class="rd" id="rd" aria-modal="false" role="dialog" aria-label="جلسه ضبط"></section>
 <div class="toast" id="toast"></div>
 <script src="/static/voice.js?v=33"></script>
-<script src="/static/core.js?v=3"></script>
+<script src="/static/core.js?v=4"></script>
 <script src="/static/ctx.js?v=1"></script>
 <script>
 "use strict";
@@ -234,7 +234,8 @@ function paint() {
   const its = D.items, shot = its.filter(x => x.shot).length, C = 2 * Math.PI * 36, frac = its.length ? shot / its.length : 0;
   const isToday = D.rel === "امروز";
   let h = `<section class="hero fade"><div class="t"><div class="eyebrow ${isToday ? "" : "calm"}"><i></i>${isToday ? "امروز، جلسه ضبط" : esc(fa(D.rel)) + "، جلسه ضبط"}</div>
-      <h1>${bdi(D.project)}</h1><div class="facts"><span class="fact">${esc(fa(D.label))}</span><span class="fact">${esc(fa(D.nice))}${D.time ? " · " + esc(fa(D.time)) : ""}</span>
+      <h1>${bdi(D.project)}</h1><div class="facts"><span class="fact">${esc(fa(D.label))}</span><span class="fact">${esc(fa(D.nice))}</span>
+      ${ritmTimeParts(D.time) ? `<span class="fact task-time-fact">${taskClockBadge(D.time,"task-clock-lg")}</span>` : ""}
       ${D.done ? `<span class="fact" style="color:var(--green);background:var(--green-soft);box-shadow:none">تیک خورده ✓</span>` : ""}
       ${TOKEN ? `<a class="fact" style="color:var(--accent)" data-task="${esc(PID + "|" + MONTH + "|" + KEY)}" href="/me/${TOKEN}#t=${encodeURIComponent(PID + "|" + MONTH + "|" + KEY)}">یادداشت، عقب‌افتادن، تیک ›</a>` : ""}</div></div>
     <div class="ring" aria-label="${fa(shot)} از ${fa(its.length)} ضبط شد"><svg viewBox="0 0 84 84"><circle class="bgc" cx="42" cy="42" r="36"/>
@@ -269,7 +270,7 @@ function reader() {
   rd.innerHTML = `<div class="rd-top"><button class="back" data-act="close"><b>›</b>همه محتواها</button><span class="pos">${fa(cur + 1)} از ${fa(D.items.length)}</span>
       <button class="aa" data-act="aa" aria-label="اندازه متن">Aa</button></div>
     <div class="rd-body" id="rdBody"><div class="rd-in">
-      <div class="rd-h"><span class="no">${fa(it.code||it.n)}</span><div class="tt"><b>${it.title ? bdi(it.title) : "محتوای " + fa(it.code||it.n)}</b><span>${esc(it.type)}${s && s.v > 1 ? `، نسخه ${fa(s.v)}` : ""} · ${s ? ST[s.state] : "بدون سناریو"}</span></div></div>
+      <div class="rd-h"><span class="no">${fa(it.code||it.n)}</span><div class="tt"><b>${it.title ? bdi(it.title) : "محتوای " + fa(it.code||it.n)}</b><span>${esc(it.type)}${s && s.v > 1 ? `، نسخه ${fa(s.v)}` : ""} · ${s ? ST[s.state] : "بدون سناریو"}</span></div>${taskClockBadge(D.time,"task-clock-lg")}</div>
       ${warn}
       ${s ? `${s.shoot ? `<div class="team"><small>یادداشت برای تیم ضبط</small>${esc(fa(s.shoot))}</div>` : ""}
         ${s.hook ? `<div class="hook">«${esc(fa(s.hook))}»</div>` : ""}<div class="body">${bodyHTML(it)}</div>

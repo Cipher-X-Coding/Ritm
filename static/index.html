@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f2f6f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151814" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png?v=41">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1327,7 +1327,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 .np-mode button.on{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent)}
 @media(max-width:480px){.np-mode{grid-template-columns:1fr}.custom-sec{padding:14px}}
 </style>
-<link rel="stylesheet" href="/static/design.css?v=1">
+<link rel="stylesheet" href="/static/design.css?v=3">
 </head>
 <body>
 <div class="lux" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -1376,7 +1376,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 <div class="toast" id="toast"></div>
 <div class="undo" id="undo"></div>
 
-<script src="/static/core.js?v=3"></script>
+<script src="/static/core.js?v=4"></script>
 <script src="/static/ctx.js?v=1"></script>
 <script>
 /* zoom stays locked: iOS ignores the viewport's user-scalable, so the pinch is stopped here */
@@ -2095,6 +2095,7 @@ function sheetBack(){const p=SH.stack.pop();if(!p)return closeSheet();SH.back=tr
    window[n]=function(...a){const k=BYNAME.has(n)?n:n+"|"+a.slice(0,3).map(x=>x&&typeof x==="object"||typeof x==="function"?typeof x:String(x)).join("|");
      SH.pend={n,a,key:k,t:Date.now(),rep:KIND[n]==="rep",tr:KIND[n]==="tr"};return f.apply(this,a)}})}
 function openSheet(html,opt={}){
+  if (typeof closeTimePicker === "function") closeTimePicker(false);
   const sh=$("#sheet"), sc=$("#scrim"), was=sc.classList.contains("on");
   const c=SH.pend&&Date.now()-SH.pend.t<4000?SH.pend:null;SH.pend=null;
   if(!was){SH.stack=[];SH.cur=c}
@@ -2107,6 +2108,7 @@ function openSheet(html,opt={}){
   SH.back=false;
   const up=SH.stack[SH.stack.length-1];
   sh.innerHTML=`<div class="grab" aria-hidden="true"></div>`+X+(up?`<button class="sback" onclick="sheetBack()">${CHEV_BACK}<span>${esc(up.title||"برگشت")}</span></button>`:"")+html;
+  if (typeof enhanceTimeInputs === "function") enhanceTimeInputs(sh);
   if(SH.cur)SH.cur.title=(($("#sheet h2")||{}).textContent||"").trim().slice(0,34);
   if(!was){const pg=$("#page");$("#toast").classList.remove("on");
     if(pg){clearTimeout(pg._cl);pg.style.transformOrigin=`50% ${scrollY+innerHeight/2}px`;
@@ -2119,7 +2121,7 @@ function openSheet(html,opt={}){
   setTimeout(()=>{const f=$("#sheet [autofocus]");if(f&&!(PHONE()&&COARSE()))f.focus()},60);
   ovArm();
 }
-function closeSheet(o={}){const was=document.body.classList.contains("sheet-open");SH.stack=[];SH.cur=null;if(was&&!o.pop&&!o.keep)ovDisarm();document.querySelectorAll("#sheet video").forEach(v=>{try{v.pause()}catch(_){}});
+function closeSheet(o={}){if (typeof closeTimePicker === "function") closeTimePicker(false);const was=document.body.classList.contains("sheet-open");SH.stack=[];SH.cur=null;if(was&&!o.pop&&!o.keep)ovDisarm();document.querySelectorAll("#sheet video").forEach(v=>{try{v.pause()}catch(_){}});
   {const pg=$("#page");if(pg&&was){clearTimeout(pg._cl);pg._cl=setTimeout(()=>{if(!document.body.classList.contains("sheet-open"))pg.classList.remove("clipping")},520)}}$("#scrim").classList.remove("on");document.body.classList.remove("sheet-open","sheet-center");$("#sheet").style.transform="";if(was)reflowRiver();if(was&&THR_DIRTY){THR_DIRTY=0;setTimeout(()=>{if(!$("#scrim").classList.contains("on"))renderView()},360)}}
 /* the docked panel changes the page width on desktops: let the river re-fit after the slide */
 function reflowRiver(){if(innerWidth<1000)return;clearTimeout(reflowRiver.t);reflowRiver.t=setTimeout(()=>{if(typeof RV!=="undefined"&&RV&&!RV.drag&&!RV.vert&&$("#river"))renderRiver(RV.p,RV.m)},400)}
@@ -2854,7 +2856,7 @@ const mcatOf=e=>e.kind==="publish"||e.kind==="trial"||e.kind==="recording"||e.ki
 function mcatRow(e){
   const s=since(), late=!e.done&&e.d>=s&&e.d<TODAY;
   const r=e.done?"":(late?`<b class="bad">${rel(e.d)}</b>`:rel(e.d));
-  let title, sub=`${wname(e.d)} ${nice(e.d)}${taskTime(e.time)}${r?`، ${r}`:""}`;
+  let title, sub=`${wname(e.d)} ${nice(e.d)}${r?`، ${r}`:""}`;
   if(e.kind==="publish"||e.kind==="trial"){
     title=e.code?`${e.kind==="publish"?"انتشار":"تریال"} محتوای ${cnum(e.code)}${e.ctitle?` — «${esc(e.ctitle)}»`:""}`:esc(faNum(shortT(e.title)));
   }else if(e.kind==="recording"){
@@ -2868,7 +2870,7 @@ function mcatRow(e){
     title=esc(title);
     if(e.who&&e.who.length) sub+=`، ${e.who.map(esc).join("، ")}`}
   if(e.delay) sub+=`، <em class="mv">${ic("clock",13)} عقب اعلام شد</em>`;
-  return evRow(e,{title,sub,id:"mr-"+esc(e.key),noTime:true});
+  return evRow(e,{title,sub,id:"mr-"+esc(e.key)});
 }
 /* folded groups, remembered while the app runs */
 const FOLDED=new Set();
@@ -2983,8 +2985,8 @@ function customSectionHTML(p,s){
   if(rest.length)groups.push({c:{id:"other",name:"سایر کارها"},items:rest});
   const rows=g=>g.items.slice().sort((a,b)=>(a.done-b.done)||byDateTime(a,b)).map(e=>evRow(e,{
     title:esc(faNum(shortT(e.title))),
-    sub:`${wname(e.d)} ${nice(e.d)}${taskTime(e.time)}، ${esc(e.owner||"—")}${e.desc?` <span class="custom-task-note">${esc(faNum(e.desc))}</span>`:""}`,
-    id:"cs-"+esc(e.key),noTime:true
+    sub:`${wname(e.d)} ${nice(e.d)}، ${esc(e.owner||"—")}${e.desc?` <span class="custom-task-note">${esc(faNum(e.desc))}</span>`:""}`,
+    id:"cs-"+esc(e.key)
   })).join("");
   return `<section class="custom-sec" data-section="${esc(s.id)}">
     <div class="custom-sec-h"><h3>${esc(s.name)}<small>${faNum(open)} کار باز از ${faNum(evs.length)}</small></h3>
@@ -3061,7 +3063,7 @@ function customTaskForm(pid,sid,tid){
     <div class="field"><label>مسئول</label><div class="rchips" id="ctWho">${people.map(([id,n])=>`<button type="button" class="rchip ${f.who.includes(id)?"on":""}" data-v="${esc(id)}">${esc(n)}</button>`).join("")}</div></div>
     <div class="field"><label>تاریخ</label><div class="dchips" id="ctDay">${[0,1,2].map(o=>`<button type="button" class="dchip ${TODAY+o===day?"on":""}" data-d="${TODAY+o}"><small>${o===0?"امروز":o===1?"فردا":"پس‌فردا"}</small>${wname(TODAY+o)} ${nice(TODAY+o)}</button>`).join("")}
       <button type="button" class="dchip ${![TODAY,TODAY+1,TODAY+2].includes(day)?"on":""}" id="ctOther"><small>تقویم</small><span id="ctOtherL">${day===TODAY||day===TODAY+1||day===TODAY+2?"روز دیگه…":wname(day)+" "+nice(day)}</span></button></div><div id="ctCal" style="display:none;margin-top:10px"></div></div>
-    <div class="field"><label>ساعت (اختیاری)</label><input class="txt" type="time" id="ctTime" value="${esc(f.time)}" style="width:160px" aria-label="ساعت وظیفه"></div>
+    <div class="field"><label>ساعت (اختیاری)</label><input class="txt" type="time" id="ctTime" data-time-picker value="${esc(f.time)}" style="width:160px" aria-label="ساعت وظیفه"></div>
     <div class="field"><label>دسته‌بندی</label><select class="txt" id="ctCategory" style="width:100%">${cats.map(c=>`<option value="${esc(c.id)}" ${f.category===c.id?"selected":""}>${esc(c.name)}${["general","followup","decision"].includes(c.id)?" (آماده)":""}</option>`).join("")}</select>
       <input class="txt" id="ctNewCat" maxlength="60" placeholder="یا نام یک دسته تازه بنویسین (اختیاری)"></div>
     <div class="field"><label>توضیح</label><textarea class="txta" id="ctDesc" maxlength="1000" rows="3" placeholder="جزئیات، لینک یا راهنمای انجام">${esc(f.desc)}</textarea></div>
@@ -3088,7 +3090,7 @@ function customTaskForm(pid,sid,tid){
 function customTaskSheet(pid,sid,tid){
   const p=PROJECTS.find(x=>x.id===pid),s=customSectionById(p,sid),month="s_"+sid,e=findEv(pid,month,tid);
   if(!s||!e)return renderSectionsPage(p);
-  openSheet(`<h2>${esc(faNum(shortT(e.title)))}</h2><div class="sub">${esc(p.name)} · ${esc(s.name)}</div>
+  openSheet(`<h2>${esc(faNum(shortT(e.title)))}</h2><div class="sub">${taskClockBadge(e.time,"task-clock-lg")} ${esc(p.name)} · ${esc(s.name)}</div>
     <div class="box"><table class="kv" style="margin:0"><tr><td>دسته</td><td>${esc(e.category_name||"عمومی")}</td></tr>
       <tr><td>تاریخ</td><td>${wname(e.d)} ${niceY(e.d)}، ${rel(e.d)}${taskTime(e.time)}</td></tr><tr><td>مسئول</td><td>${esc(e.owner||"—")}</td></tr>
       ${e.desc?`<tr><td>توضیح</td><td class="custom-task-note">${esc(faNum(e.desc))}</td></tr>`:""}
@@ -4137,7 +4139,8 @@ function evRow(e,o={}){
   return `<div class="ev ${e.done?"done":""} ${key?"":"minor"}" data-k="${esc(e.pid+"|"+e.month+"|"+e.key)}"${o.id?` id="${o.id}"`:""} onclick="taskSheet(${a})">
     <button class="chk ${e.done?"on":""}" title="${e.done?"انجام شده":"انجام شد"}" onclick="event.stopPropagation();toggleDone(this,${a})">${CHECK}</button>
     <span class="kic">${key?icon(e.kind,15):custom?icon("custom",15):"<i></i>"}</span>
-    <div class="t"><b><u class="st">${title}</u>${e.unread?`<i class="nb" title="در روند این کار نوشته‌اند">${faNum(e.unread)}</i>`:""}</b><span>${sub}${o.noTime?"":taskTime(e.time)}${e.shifted?`، <em class="mv">جابه‌جا شده</em>`:""}</span></div>
+    <div class="t"><b><u class="st">${title}</u>${e.unread?`<i class="nb" title="در روند این کار نوشته‌اند">${faNum(e.unread)}</i>`:""}</b><span>${sub}${e.shifted?`، <em class="mv">جابه‌جا شده</em>`:""}</span></div>
+    ${o.noTime?"":taskClockBadge(e.time,"task-row-clock")}
     ${o.noAction?"":evAction(e)}
     ${e.done?"":custom?`<span class="qa"><button class="qbtn" onclick="event.stopPropagation();taskSheet(${a})">ویرایش…</button></span>`:`<span class="qa"><button class="qbtn" onclick="event.stopPropagation();quickTomorrow(${a},this)">فردا</button><button class="qbtn" onclick="event.stopPropagation();taskSheet(${a})">جابه‌جا…</button></span>`}
   </div>`;
@@ -4483,7 +4486,7 @@ function inListSheet(){
 function inTaskSheet(key){
   const e=findEv(IN_PID,IN_PID,key); if(!e) return inListSheet();
   const chips=[-1,1,2,3,7].map(o=>{const d=e.d+o;return `<button class="dchip" data-d="${d}"><small>${o===7?"یک هفته بعد":faNum(Math.abs(o))+" روز "+(o>0?"بعد":"قبل")}</small>${wname(d)} ${nice(d)}</button>`}).join("");
-  openSheet(`<h2>${esc(faNum(e.title))}</h2><div class="sub">${IN_NAME}، ${esc(e.project)}</div>
+  openSheet(`<h2>${esc(faNum(e.title))}</h2><div class="sub">${taskClockBadge(e.time,"task-clock-lg")} ${IN_NAME}، ${esc(e.project)}</div>
     <div class="box"><table class="kv" style="margin:0">
       <tr><td>تاریخ</td><td>${wname(e.d)} ${niceY(e.d)}، ${rel(e.d)}${taskTime(e.time)}${e.rep?` · ↻ ${IN_REP[e.rep]}`:""}</td></tr>
       <tr><td>برای</td><td>${esc(e.owner||"—")}</td></tr>
@@ -4524,7 +4527,7 @@ function inForm(key){
       ${(SETTINGS.team||[]).length?"":`<div class="hint" style="margin-top:6px">هنوز عضوی در تیم نیست؛ از «تیم» اضافه کنین</div>`}</div>
     <div class="field"><label>کِی؟</label><div class="dchips" id="ifDay">${dchip(0,"امروز")}${dchip(1,"فردا")}${dchip(2,"پس‌فردا")}
       <button class="dchip ${otherOn?"on":""}" id="ifOther"><small>تقویم</small><span id="ifOtherL">${otherOn?`${wname(day)} ${nice(day)}`:"روز دیگه…"}</span></button></div><div id="ifCal" style="display:none;margin-top:10px"></div></div>
-    <div class="field"><label>ساعت (اختیاری)</label><input class="txt" type="time" id="ifTime" value="${esc(f.time)}" style="width:160px" aria-label="ساعت کار"></div>
+    <div class="field"><label>ساعت (اختیاری)</label><input class="txt" type="time" id="ifTime" data-time-picker value="${esc(f.time)}" style="width:160px" aria-label="ساعت کار"></div>
     <div class="field"><label>تکرار</label>${one("ifRep",[["","یک‌بار"],["w","هر هفته"],["m","هر ماه"]],f.rep)}</div>
     <div class="field"><label>مربوط به</label>${one("ifLink",[["","دفتر"],...PROJECTS.map(p=>[p.id,p.name])],f.link)}</div>
     <div class="field"><label>توضیح (اختیاری)</label><input class="txt" id="ifD" style="width:100%" maxlength="600" value="${esc(f.desc)}" placeholder="لینک، شماره تماس، جزئیات"></div>
@@ -4553,10 +4556,10 @@ function taskSheet(pid,month,key,preD){
   const m=p.months.find(x=>x.month===month), orig=(m.shifts||{})[key];
   const chips=[-2,-1,1,2,3,7].map(o=>{const d=e.d+o;const bad=noFriday(key)&&wdi(d)===6;
     return `<button class="dchip" data-d="${d}" ${bad?"disabled title='جمعه جلسه برگزار نمی‌شه'":""}><small>${o===7?"یک هفته بعد":faNum(Math.abs(o))+" روز "+(o>0?"بعد":"قبل")}</small>${wname(d)} ${nice(d)}</button>`}).join("");
-  openSheet(`<h2>${esc(faNum(shortT(e.title)))}</h2><div class="sub">${esc(p.name)}، ماه ${faNum(month)}</div>
+  openSheet(`<h2>${esc(faNum(shortT(e.title)))}</h2><div class="sub">${taskClockBadge(e.time,"task-clock-lg")} ${esc(p.name)}، ماه ${faNum(month)}</div>
     <div class="box"><table class="kv" style="margin:0">
       <tr><td>تاریخ</td><td>${wname(e.d)} ${niceY(e.d)}، ${rel(e.d)}${taskTime(e.time)}${e.shifted?` <em class="mv">جابه‌جا شده</em>`:""}</td></tr>
-      <tr><td>ساعت</td><td><input class="txt" type="time" id="taskTime" value="${esc(e.time||"")}" style="width:130px" aria-label="ساعت وظیفه"> <button type="button" class="link" id="timeGo">ثبت ساعت</button></td></tr>
+      <tr><td>ساعت</td><td><input class="txt" type="time" id="taskTime" data-time-picker value="${esc(e.time||"")}" style="width:130px" aria-label="ساعت وظیفه"> <button type="button" class="link" id="timeGo">ثبت ساعت</button></td></tr>
       <tr><td>مسئول</td><td>${esc(e.owner)}${e.who&&e.who.length?`<div class="hint">${esc(e.who.join("، "))}</div>`:""}</td></tr>
       ${e.desc?`<tr><td>توضیحات</td><td style="white-space:pre-line">${esc(faNum(e.desc))}</td></tr>`:""}
     </table></div>${/\.scen\d/.test(key)?scnCard({...m,_pid:pid,_key:key}):/^r\d+\.rec$/.test(key)?shootCardMgr(pid,month,key):videoMgrSlot(pid,month,key)}${taskVoice(e)}${attachHTML(e)}

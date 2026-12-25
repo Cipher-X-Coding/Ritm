@@ -5,7 +5,7 @@ self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 
 /* offline shell: the client page itself is kept here (network first, cache when offline),
    so the calendar opens without internet; its data comes from the phone's own snapshot. */
-const SHELL = "ritm-c-shell-v1";
+const SHELL = "ritm-c-shell-v3";
 /* the shared code + palette + product layer (/static/core.js, /static/tokens.css, /static/design.css, /static/design.js, /static/ctx.js) ride with the shell:
    without them an offline page cannot run at all */
 const CORE_OK = /^\/static\/(core\.js|tokens\.css|design\.css|design\.js|ctx\.js)$/;

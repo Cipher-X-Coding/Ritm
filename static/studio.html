@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#f2f6f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151814" media="(prefers-color-scheme: dark)">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/static/icons/icon-192.png?v=41">
@@ -182,7 +182,7 @@ body{font-variant-numeric:tabular-nums}
 .icsvg{flex:none;vertical-align:-3px}
 button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
-<link rel="stylesheet" href="/static/design.css?v=1">
+<link rel="stylesheet" href="/static/design.css?v=3">
 </head>
 <body>
 <div class="lux" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -190,7 +190,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 <main class="page" id="app"><div class="err"><div><b>…</b></div></div></main>
 <div class="toast" id="toast"></div>
 <script src="/static/voice.js?v=33"></script>
-<script src="/static/core.js?v=3"></script>
+<script src="/static/core.js?v=4"></script>
 <script src="/static/ctx.js?v=1"></script>
 <script>
 "use strict";
@@ -263,7 +263,8 @@ function render() {
   const allSent = cs.length && cs.every(c => c.scn.pub && !c.scn.dirty && stOf(c) !== "changes");
   const nReady = cs.filter(ready).length;
   let h = `<section class="hero fade"><div class="eyebrow">${esc(fa(D.label))}</div><h1>${bdi(D.project)}</h1>
-    <div class="facts"><span class="fact${D.rel === "امروز" || D.rel.includes("پیش") || D.rel === "دیروز" ? " hot" : ""}">مهلت: ${esc(fa(D.rel))}، ${esc(fa(D.nice))}${D.time ? " · " + esc(fa(D.time)) : ""}</span>
+    <div class="facts"><span class="fact${D.rel === "امروز" || D.rel.includes("پیش") || D.rel === "دیروز" ? " hot" : ""}">مهلت: ${esc(fa(D.rel))}، ${esc(fa(D.nice))}</span>
+      ${ritmTimeParts(D.time) ? `<span class="fact task-time-fact">${taskClockBadge(D.time,"task-clock-lg")}</span>` : ""}
       ${D.rec_date ? `<span class="fact">ضبط: ${esc(fa(D.rec_date))}${clock(D.rec_time)}</span>` : ""}<span class="fact">${fa(cs.length)} محتوا</span>
       ${D.done ? `<span class="fact" style="color:var(--green);background:var(--green-soft);box-shadow:none">تیک خورده ✓</span>` : ""}
       ${TOKEN ? `<a class="fact" style="color:var(--accent)" data-task="${esc(PID + "|" + MONTH + "|" + KEY)}" href="/me/${TOKEN}#t=${encodeURIComponent(PID + "|" + MONTH + "|" + KEY)}">یادداشت، عقب‌افتادن، تیک ›</a>` : ""}</div>
@@ -313,7 +314,7 @@ function renderEditor() {
   const oldReqs = (s.reqs || []).filter(r => r.done).slice(-2);
   ed.innerHTML = `<button class="ed-x" data-act="close"><b>›</b>همه محتواها</button>
     <div class="ed-scroll"><div class="ed-head"><div class="num">${fa(c.code||c.n)}</div><div class="meta"><b>${esc(c.type)}</b>، ${fa(i + 1)} از ${fa(D.contents.length)}${c.pub_nice ? `، انتشار ${esc(fa(c.pub_nice))}${clock(c.pub_time)}` : ""}
-      <div>${s.pub ? `نسخه ${fa(s.v)}، ارسال ${esc(when(s.pub.at))}` : "هنوز برای کارفرما نرفته"}</div></div><span class="pill ${st}">${STATE[st]}</span></div>
+      <div>${s.pub ? `نسخه ${fa(s.v)}، ارسال ${esc(when(s.pub.at))}` : "هنوز برای کارفرما نرفته"}</div></div>${taskClockBadge(D.time,"task-clock-lg")}<span class="pill ${st}">${STATE[st]}</span></div>
     ${s.req ? `<div class="req"><small>اصلاحیه کارفرما، ${esc(s.req.by)}، ${esc(when(s.req.at))}</small>${s.req.note ? `«${esc(s.req.note)}»` : ""}${vPlay(s.req.voice)}</div>` : ""}
     ${st === "approved" ? `<div class="okline">کارفرما نسخه ${fa(s.ok && s.ok.v || s.v)} رو تأیید کرد${s.ok && s.ok.by && s.ok.by !== "کارفرما" ? "، " + esc(s.ok.by) : ""} ✓ اگه باز تغییرش بدهی، نسخه تازه دوباره به تأییدش می‌ره.</div>` : ""}
     ${oldReqs.length && !s.req ? `<details class="seen"><summary>اصلاحیه‌های قبلی (${fa(oldReqs.length)})</summary>${oldReqs.map(r => `<div class="pv">${r.note ? `«${esc(r.note)}» ` : ""}<small style="color:var(--muted)">— ${esc(r.by)}، ${esc(when(r.at))}</small>${vPlay(r.voice)}</div>`).join("")}</details>` : ""}

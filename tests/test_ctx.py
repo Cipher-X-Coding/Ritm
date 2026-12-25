@@ -74,7 +74,7 @@ ok("X12. empty rows keep the system menu", "the system menu stays" in CTX)
 # ---------------------------------------------------------------- page tags
 for _p in HTML:
     _tag = '<script src="/static/ctx.js?v=1"></script>'
-    _core = '<script src="/static/core.js?v=3"></script>'
+    _core = '<script src="/static/core.js?v=4"></script>'
     _main = HTML[_p].rfind("<script>")
     ok(f"X13-{_p}. ctx.js loads after core, before inline",
        HTML[_p].count(_tag) == 1 and HTML[_p].find(_core) < HTML[_p].find(_tag) < _main)
@@ -104,7 +104,7 @@ ok("X17. reader swipe still turns pages", "openAt(cur + (dx > 0 ? 1 : -1))" in S
 
 # ---------------------------------------------------------------- infra
 SW = (ROOT / "static" / "sw.js").read_text(encoding="utf8")
-ok("X18. main shell precaches ctx.js", '"/static/ctx.js"' in SW and '"ritm-shell-v8"' in SW)
+ok("X18. main shell precaches ctx.js", '"/static/ctx.js"' in SW and '"ritm-shell-v10"' in SW)
 
 
 def _rx_ok(path, name):

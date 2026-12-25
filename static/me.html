@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#f2f6f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151814" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -546,7 +546,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 /* inbox marker: a quiet dot, not an emoji (used in mixed lists where the section is not enough) */
 .indt{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-inline-end:7px}
 </style>
-<link rel="stylesheet" href="/static/design.css?v=1">
+<link rel="stylesheet" href="/static/design.css?v=3">
 </head>
 <body>
 <div class="lux" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -556,7 +556,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 <div class="sheet" id="sheet" role="dialog" aria-modal="false"></div>
 <div class="toast" id="toast"></div>
 <button class="cfab" id="cfab" hidden aria-label="پیام‌ها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/></svg><i id="cfabN"></i><span class="cfab-tip" id="cfabTip">پیام‌ها اینجاست</span></button>
-<script src="/static/core.js?v=3"></script>
+<script src="/static/core.js?v=4"></script>
 <script src="/static/ctx.js?v=1"></script>
 <script>
 "use strict";
@@ -679,12 +679,12 @@ function row(e) {
     tag = `<span class="tag${f === e.contents.length ? " green" : ""}">عنوان ${fa(f)}/${fa(e.contents.length)}</span>`; }
   else if (e.video) tag = e.video.state === "approved" ? `<span class="tag green">ویدیو تأیید شد</span>` : e.video.state === "changes" ? `<span class="tag orange">اصلاحیه ویدیو</span>` : `<span class="tag">ویدیو رفت</span>`;
   else if (e.notes && e.notes.length) tag = `<span class="tag">${fa(e.notes_n || e.notes.length)}</span>`;
-  const meta = [pjName(e), e.ctitle ? "«" + e.ctitle + "»" : "", e.time ? "ساعت " + fa(e.time) : "", e.pid === IN && e.rep ? "↻ " + REP[e.rep] : "",
+  const meta = [pjName(e), e.ctitle ? "«" + e.ctitle + "»" : "", e.pid === IN && e.rep ? "↻ " + REP[e.rep] : "",
                 e.when !== "today" && !tag.includes(e.rel) ? e.rel : ""].filter(Boolean).join("، ");
   const kn = kindName(e), kdup = (e.label || "").includes(kn);   /* round 42: the chip doesn't repeat the title */
   return `<div class="row${e.done ? " done" : ""}${late ? " late" : ""}" data-k="${esc(ekey(e))}">
     <button class="chk" aria-label="${e.done ? "برگرداندن" : "انجام شد"}" ${RO ? "disabled" : ""}>${CHECK}</button>
-    <button class="body"><div class="lbl">${esc(e.label)}</div><div class="meta"><span class="m41-k${kdup ? " dot" : ""}" style="--c:${pjColor(e.pid)}"${kdup ? ` title="${esc(kn)}"` : ""}><i></i>${kdup ? "" : esc(kn)}</span>${esc(meta)}</div></button>${tag}</div>`;
+    <button class="body"><div class="lbl${e.time ? " has-clock" : ""}"><span class="task-name">${esc(e.label)}</span>${taskClockBadge(e.time)}</div><div class="meta"><span class="m41-k${kdup ? " dot" : ""}" style="--c:${pjColor(e.pid)}"${kdup ? ` title="${esc(kn)}"` : ""}><i></i>${kdup ? "" : esc(kn)}</span>${esc(meta)}</div></button>${tag}</div>`;
 }
 
 function segHTML() {
@@ -1198,17 +1198,19 @@ const SHX = `<button class="shx" data-x aria-label="بستن"><svg width="14" he
 /* every sheet: ✕ to close; a sheet opened from another one also gets «› its title» (and the phone's Back) to return */
 let SHUP = null;
 function openSheet(html, up) {
+  if (typeof closeTimePicker === "function") closeTimePicker(false);
   const s = $("#sheet");
   if (up && !up.title) up.title = ((s.classList.contains("on") && s.querySelector("h4")) || {}).textContent || "برگشت";
   SHUP = up || null;
   s.innerHTML = `<div class="shbar"><div class="handle"></div>${SHUP ? `<button class="shb" data-up><b>›</b><span>${esc(SHUP.title)}</span></button>` : ""}${SHX}</div>` + html;
+  if (typeof enhanceTimeInputs === "function") enhanceTimeInputs(s);
   s.classList.add("on"); $("#scrim").classList.add("on"); document.body.classList.add("sheeted");
   s.scrollTop = 0; OV.arm();
 }
 function sheetUp() { const u = SHUP; if (u) u.fn(); else closeSheet(); }
 OV.setup(() => $("#sheet").classList.contains("on") || !!(window.RitmChat && RitmChat.isOpen()),
          () => { if (window.RitmChat && RitmChat.isOpen()) RitmChat.back(); else sheetUp(); });
-function closeSheet(o) { if (!(o && o.pop)) OV.disarm(); SHUP = null; if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+function closeSheet(o) { if (typeof closeTimePicker === "function") closeTimePicker(false); if (!(o && o.pop)) OV.disarm(); SHUP = null; if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   document.querySelectorAll("#sheet video").forEach(v => { try { v.pause(); } catch (_) {} });
   const was = $("#sheet").classList.contains("on") && ($("#sheet").querySelector(".ti") || $("#sheet").dataset.seen);
   delete $("#sheet").dataset.seen;
@@ -1226,9 +1228,9 @@ if (window.visualViewport) { visualViewport.addEventListener("resize", vvFit); v
 
 function openTask(e, focus) {
   if (!e) return;
-  const when = `${fa(e.wd + " " + e.nice)}، ${e.rel}${taskTime(e.time)}`;
+  const when = `${fa(e.wd + " " + e.nice)}، ${e.rel}`;
   const category = e.kind === "custom" ? (e.category_name || kindName(e)) : kindName(e);
-  let h = `<h4>${esc(e.label)}</h4>
+  let h = `<h4>${esc(e.label)}</h4><div class="task-detail-clock">${taskClockBadge(e.time,"task-clock-lg")}</div>
     <div class="m41-tk"><div style="--c:${pjColor(e.pid)}"><small>پروژه</small><b><i></i>${esc(pjName(e))}</b></div>
       <div style="--c:${KCOL[e.kind] || "#6b7280"}"><small>دسته</small><b><i></i>${esc(category)}</b></div>
       <div class="wide"><small>کِی</small><b>${esc(when)}${e.rep ? " · ↻ " + REP[e.rep] : ""}${e.done ? ` · ✓ ${esc(e.done_by || "انجام شد")}${e.done_at ? "، " + esc(dayAt(e.done_at)) : ""}` : ""}</b></div></div>
@@ -1346,11 +1348,11 @@ function trow(e, own) {
   else if (e.when === "next") tag = `<span class="tag">${esc(e.rel)}</span>`;
   else if (e.notes && e.notes.length) tag = `<span class="tag">${fa(e.notes_n || e.notes.length)}</span>`;
   const who = own ? (own[ekey(e)] || []).join("، ") : "";
-  const meta = e.pid === IN ? [e.who && e.who.length ? e.who.join("، ") : "", e.project, e.time ? "ساعت " + fa(e.time) : "", e.rep ? "↻" : ""].filter(Boolean).join(" · ")
-    : [who, e.project, e.time ? "ساعت " + fa(e.time) : "", e.done && e.done_by ? "✓ " + e.done_by : ""].filter(Boolean).join("، ");
+  const meta = e.pid === IN ? [e.who && e.who.length ? e.who.join("، ") : "", e.project, e.rep ? "↻" : ""].filter(Boolean).join(" · ")
+    : [who, e.project, e.done && e.done_by ? "✓ " + e.done_by : ""].filter(Boolean).join("، ");
   return `<div class="row trow${e.done ? " done" : ""}${late ? " late" : ""}" data-k="${esc(ekey(e))}"${DND ? ' draggable="true"' : ""}>
     ${lock ? `<button class="chk lock" aria-label="${esc(tickHint(e))}" disabled>🔒</button>` : `<button class="chk" aria-label="${e.done ? "برگرداندن" : "انجام شد"}">${CHECK}</button>`}
-    <button class="body"><div class="lbl">${e.pid === IN ? '<i class="indt"></i>' : ""}${bdi(e.label)}</div><div class="meta">${esc(meta)}</div></button>${tag}</div>`;
+    <button class="body"><div class="lbl${e.time ? " has-clock" : ""}"><span class="task-name">${e.pid === IN ? '<i class="indt"></i>' : ""}${bdi(e.label)}</span>${taskClockBadge(e.time)}</div><div class="meta">${esc(meta)}</div></button>${tag}</div>`;
 }
 /* ---- the team's plan: whose, which project, today / week / month ---- */
 let TP = {who: "all", pj: "", range: "today", day: "", wk: 0};
@@ -1533,13 +1535,13 @@ function supSheet(e) {
   const place = e.kind === "custom" ? "، " + (e.section_name || "بخش سفارشی") : e.pid !== IN ? "، ماه " + fa(e.month) : "";
   let h = `<h4>${e.pid === IN ? '<i class="indt"></i>' : ""}${bdi(e.label)}</h4><div class="p">${esc(who)} · ${esc(e.project)}${esc(place)}</div>
     <div class="tmeta"><span class="tag${e.when === "late" && !e.done ? " red" : ""}">${esc(fa(e.wd + " " + e.nice))}، ${esc(e.rel)}</span>
-    ${e.time ? `<span class="tag">${ic("clock",13)} ${esc(fa(e.time))}</span>` : ""}${e.rep ? `<span class="tag">↻ ${REP[e.rep]}</span>` : ""}${e.done ? `<span class="tag green">✓ انجام شد${e.done_by ? "، " + esc(e.done_by) : ""}</span>` : ""}
+    ${taskClockBadge(e.time)}${e.rep ? `<span class="tag">↻ ${REP[e.rep]}</span>` : ""}${e.done ? `<span class="tag green">✓ انجام شد${e.done_by ? "، " + esc(e.done_by) : ""}</span>` : ""}
     ${e.shifted ? `<span class="tag orange">جابه‌جا شده</span>` : ""}</div>`;
   if (e.ctitle) h += `<div class="idea"><small>ایده محتوا</small>«${esc(e.ctitle)}»</div>`;
   if (e.desc && (e.pid === IN || e.kind === "custom")) h += `<div class="idea"><small>توضیح</small>${linkify(e.desc)}</div>`;
   if (e.kind === "custom") h += `<div class="idea"><small>دسته</small>${esc(e.category_name || "عمومی")}</div>`;
   if (e.delay && !e.done) h += `<div class="idea" style="background:var(--orange-soft)"><small>${esc(e.delay.by || "")} گفته عقب می‌افتد</small>${e.delay.days ? fa(e.delay.days) + " روز، " : ""}${esc(e.delay.reason || "")}</div>`;
-  if (!RO) h += `<div class="lab">ساعت (اختیاری)</div><input class="tinp" type="time" id="supTime" value="${esc(e.time || "")}" aria-label="ساعت وظیفه"><button class="btn ghost" data-act="t-time" style="margin-top:8px">ثبت ساعت</button>`;
+  if (!RO) h += `<div class="lab">ساعت (اختیاری)</div><input class="tinp" type="time" id="supTime" data-time-picker value="${esc(e.time || "")}" aria-label="ساعت وظیفه"><button class="btn ghost" data-act="t-time" style="margin-top:8px">ثبت ساعت</button>`;
   h += threadHTML({...e, unread: 0}, "supNote");
   const can = e.mine !== false, noTick = `<div class="idea" style="margin:14px 0 0"><small>تیک</small>🔒 ${esc(tickHint(e))}</div>`;
   h += e.done
@@ -1614,7 +1616,7 @@ function taskForm(e, pre) {
     <div class="lab">چه کاری؟</div><input class="tinp" id="tfTitle" maxlength="160" value="${esc(f.title)}" placeholder="مثلاً «تمدید هاست سایت» یا «خرید هارد»" enterkeyhint="done">
     <div class="lab">برای چه کسی؟</div><div class="chips" id="tfWho">${T.people.map(p => chip("who", p.id, p.name, f.who.includes(p.id))).join("")}</div>
     <div class="lab">کِی؟</div>${dayPick("tfDay", f.date, f.date, {rel: false, past: !!e})}
-    <div class="lab">ساعت (اختیاری)</div><input class="tinp" type="time" id="tfTime" value="${esc(f.time)}" aria-label="ساعت کار">
+    <div class="lab">ساعت (اختیاری)</div><input class="tinp" type="time" id="tfTime" data-time-picker value="${esc(f.time)}" aria-label="ساعت کار">
     <div class="lab">تکرار</div><div class="chips" id="tfRep">${[["", "یک‌بار"], ["w", "هر هفته"], ["m", "هر ماه"]].map(([v, l]) => chip("rep", v, l, f.rep === v)).join("")}</div>
     <div class="lab">مربوط به</div><div class="chips" id="tfLink">${[["", T.office]].concat(T.projects.map(p => [p.id, p.name])).map(([v, l]) => chip("link", v, l, f.link === v)).join("")}</div>
     <div class="lab">توضیح (اختیاری)</div><textarea id="tfDesc" rows="2" placeholder="لینک، شماره تماس، جزئیات">${esc(f.desc)}</textarea>
