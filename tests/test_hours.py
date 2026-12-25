@@ -284,10 +284,19 @@ try:
     client_html = (ROOT / "static" / "c.html").read_text(encoding="utf8")
     studio_html = (ROOT / "static" / "studio.html").read_text(encoding="utf8")
     shoot_html = (ROOT / "static" / "shoot.html").read_text(encoding="utf8")
+    core = (ROOT / "static" / "core.js").read_text(encoding="utf8")
     ok("H30. manager time controls and card labels", 'id="taskTime"' in index and 'id="ctTime"' in index and 'id="ifTime"' in index and "taskTime(c.pub.time)" in index)
     ok("H31. member/support time controls and search", 'id="supTime"' in me_html and 'id="tfTime"' in me_html and "/sup/time" in me_html and "e.time || \"\"" in me_html)
     ok("H32. client date/time rows and sorting", "taskClock(x.time)" in client_html and "sort(byWhen)" in client_html)
     ok("H33. shoot/studio related times", "D.time" in shoot_html and "D.rec_time" in studio_html and "c.pub_time" in studio_html)
+    ok("H37. all five native inputs retain their ids and opt into the picker",
+       all(f'id="{name}" data-time-picker' in index + me_html for name in ("ctTime", "ifTime", "taskTime", "supTime", "tfTime")))
+    ok("H38. an empty picker does not invent an hour",
+       "hour:current ? current.hour : null" in core and "minute:current ? current.minute : null" in core and '"09:00"' not in core)
+    ok("H39. shared clock badges reach every requested view",
+       all("taskClockBadge" in page for page in (index, me_html, client_html, shoot_html, studio_html)))
+    ok("H40. both sheet renderers initialize the enhanced inputs",
+       index.count("enhanceTimeInputs(sh)") == 1 and me_html.count("enhanceTimeInputs(s)") == 1)
 finally:
     shutil.rmtree(TMP, ignore_errors=True)
 

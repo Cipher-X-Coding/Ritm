@@ -375,10 +375,10 @@ function suiteSW(SRC_SW) {
     ok("SW5. POST ignored", fireFetch("POST", "https://ritm.test/c/TOKEN123") === null);
     ok("SW6. push handlers intact", (listeners.push || []).length === 1 && (listeners.notificationclick || []).length === 1);
     NET_UP = true;
-    r = await fireFetch("GET", "https://ritm.test/static/core.js?v=3");
+    r = await fireFetch("GET", "https://ritm.test/static/core.js?v=4");
     const cachedCore = !!r && r.ok && cacheStore.has("/static/core.js");
     NET_UP = false;
-    r = await fireFetch("GET", "https://ritm.test/static/core.js?v=3");
+    r = await fireFetch("GET", "https://ritm.test/static/core.js?v=4");
     ok("SW7. shared core cached online + served offline", cachedCore && !!r && r.ok);
   })();
 }

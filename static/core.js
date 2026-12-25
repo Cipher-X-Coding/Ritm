@@ -142,3 +142,191 @@ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/>',
 sprout:'<path d="M12 21v-8"/><path d="M12 13c0-4 3-7 8-7 0 5-3 8-8 8zM12 13c0-4-3-7-8-7 0 5 3 8 8 8z"/>'};
 const ic=(n,s=18,flip=false)=>`<svg class="icsvg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${flip?' style="transform:scaleX(-1)"':""}>${ICONS[n]||""}</svg>`;
 const bdi=s=>`<bdi>${esc(s)}</bdi>`;
+
+/* Optional task clocks. The native input stays in the page (same id and HH:MM value);
+   this small control only replaces its browser chrome. No timezone or default hour is
+   inferred: an empty input stays empty until both hour and minute are chosen. */
+function ritmTimeParts(value) {
+  const raw = String(value ?? "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const m = raw.match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  const hour = +m[1], minute = +m[2];
+  if (hour > 23 || minute > 59) return null;
+  return {hour, minute, value: `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`};
+}
+function taskClockBadge(value, extraClass = "") {
+  const t = ritmTimeParts(value);
+  if (!t) return "";
+  const label = `ساعت ${fa(t.value)}`;
+  return `<span class="task-clock${extraClass ? " " + esc(extraClass) : ""}" title="${esc(label)}" aria-label="${esc(label)}">${ic("clock",14)}<bdi dir="ltr">${esc(fa(t.value))}</bdi></span>`;
+}
+
+let activeTimePicker = null;
+function timePickerUnbind(state) {
+  if (typeof document !== "undefined") {
+    if (state.onDocClick) document.removeEventListener("click", state.onDocClick);
+    if (state.onDocKey) document.removeEventListener("keydown", state.onDocKey);
+  }
+  if (state.onResize && typeof removeEventListener === "function") removeEventListener("resize", state.onResize);
+}
+function timePickerBind(state) {
+  state.onDocClick = ev => {
+    if (activeTimePicker !== state) return;
+    const t = ev.target;
+    if (t.closest && (t.closest(".time-popover") || t.closest("[data-time-trigger]"))) return;
+    timePickerClose(false);
+  };
+  state.onDocKey = ev => {
+    if (activeTimePicker !== state || ev.key !== "Escape") return;
+    ev.preventDefault(); ev.stopImmediatePropagation(); timePickerClose(true);
+  };
+  state.onResize = () => { if (activeTimePicker === state) timePickerPosition(state); };
+  document.addEventListener("click", state.onDocClick);
+  document.addEventListener("keydown", state.onDocKey);
+  if (typeof addEventListener === "function") addEventListener("resize", state.onResize);
+}
+function timePickerClose(restoreFocus) {
+  const state = activeTimePicker;
+  if (!state) return;
+  timePickerUnbind(state);
+  activeTimePicker = null;
+  if (state.pop && state.pop.parentNode) state.pop.parentNode.removeChild(state.pop);
+  if (state.trigger) {
+    state.trigger.setAttribute("aria-expanded", "false");
+    if (restoreFocus && state.trigger.isConnected) {
+      try { state.trigger.focus({preventScroll:true}); } catch (_) { state.trigger.focus(); }
+    }
+  }
+  if (typeof document !== "undefined" && document.body) document.body.classList.remove("time-picker-open");
+}
+function timePickerTriggerPaint(state) {
+  if (!state.trigger) return;
+  const current = ritmTimeParts(state.input.value);
+  const out = state.trigger.querySelector("[data-time-trigger-value]");
+  if (out) out.textContent = current ? fa(current.value) : "انتخاب ساعت";
+  state.trigger.classList.toggle("has-value", !!current);
+}
+function timePickerPaint(state) {
+  timePickerTriggerPaint(state);
+  if (!state.pop) return;
+  const complete = state.hour !== null && state.minute !== null;
+  const value = complete ? `${String(state.hour).padStart(2, "0")}:${String(state.minute).padStart(2, "0")}` : "--:--";
+  const out = state.pop.querySelector("[data-time-value]");
+  if (out) out.textContent = fa(value);
+  state.pop.querySelectorAll("[data-time-hour]").forEach(b => {
+    const on = +b.dataset.timeHour === state.hour;
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+  });
+  state.pop.querySelectorAll("[data-time-minute]").forEach(b => {
+    const on = +b.dataset.timeMinute === state.minute;
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+  });
+  const done = state.pop.querySelector("[data-time-done]");
+  if (done) done.disabled = !complete;
+  const hint = state.pop.querySelector("[data-time-hint]");
+  if (hint) hint.textContent = complete ? "ساعت و دقیقه انتخاب شدند" : "ساعت و دقیقه را انتخاب کنین";
+}
+function timePickerCommit(state) {
+  if (state.hour === null || state.minute === null) { timePickerPaint(state); return; }
+  const value = `${String(state.hour).padStart(2, "0")}:${String(state.minute).padStart(2, "0")}`;
+  if (state.input.value !== value) {
+    state.input.value = value;
+    try {
+      state.input.dispatchEvent(new Event("input", {bubbles:true}));
+      state.input.dispatchEvent(new Event("change", {bubbles:true}));
+    } catch (_) {}
+  }
+  timePickerPaint(state);
+}
+function timePickerPosition(state) {
+  if (!state.pop || !state.trigger || !state.pop.isConnected) return;
+  const wide = typeof matchMedia === "function" && matchMedia("(min-width:700px)").matches;
+  if (!wide) {
+    state.pop.style.removeProperty("left"); state.pop.style.removeProperty("top");
+    return;
+  }
+  const r = state.trigger.getBoundingClientRect(), w = state.pop.offsetWidth || 340, h = state.pop.offsetHeight || 380;
+  const left = Math.max(8, Math.min(r.left, innerWidth - w - 8));
+  let top = r.bottom + 8;
+  if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 8);
+  state.pop.style.left = `${left}px`; state.pop.style.top = `${top}px`;
+}
+function timePickerOpen(input) {
+  if (activeTimePicker) timePickerClose(false);
+  const trigger = input.parentNode && input.parentNode.querySelector("[data-time-trigger]");
+  if (!trigger || !document.body) return;
+  const current = ritmTimeParts(input.value);
+  const state = {input, trigger, pop:null, hour:current ? current.hour : null, minute:current ? current.minute : null};
+  activeTimePicker = state;
+  timePickerBind(state);
+  const pop = document.createElement("div");
+  pop.className = "time-popover";
+  pop.setAttribute("role", "dialog");
+  pop.setAttribute("aria-label", "انتخاب ساعت");
+  const choices = (n, kind) => Array.from({length:n}, (_, i) => {
+    const value = String(i).padStart(2, "0");
+    return `<button type="button" class="time-choice" data-time-${kind}="${i}" aria-pressed="false" aria-label="${kind === "hour" ? "ساعت" : "دقیقه"} ${fa(value)}">${fa(value)}</button>`;
+  }).join("");
+  pop.innerHTML = `<div class="time-pop-head"><div><small>ساعت کار</small><strong data-time-value dir="ltr">--:--</strong></div><span class="time-pop-icon">${ic("clock",22)}</span></div>
+    <div class="time-pop-hint" data-time-hint>ساعت و دقیقه را انتخاب کنین</div>
+    <div class="time-pop-grid"><section><h3>ساعت</h3><div class="time-choices time-hours">${choices(24, "hour")}</div></section>
+      <section><h3>دقیقه</h3><div class="time-choices time-minutes">${choices(60, "minute")}</div></section></div>
+    <div class="time-pop-foot"><button type="button" class="time-clear" data-time-clear>حذف ساعت</button><button type="button" class="time-done" data-time-done>تأیید</button></div>`;
+  document.body.appendChild(pop);
+  state.pop = pop;
+  trigger.setAttribute("aria-expanded", "true");
+  document.body.classList.add("time-picker-open");
+  pop.addEventListener("click", ev => {
+    ev.stopPropagation();
+    const b = ev.target.closest && ev.target.closest("button");
+    if (!b || !pop.contains(b)) return;
+    if (b.matches("[data-time-hour]")) { state.hour = +b.dataset.timeHour; timePickerCommit(state); }
+    else if (b.matches("[data-time-minute]")) { state.minute = +b.dataset.timeMinute; timePickerCommit(state); }
+    else if (b.matches("[data-time-clear]")) {
+      state.hour = null; state.minute = null; state.input.value = "";
+      try { state.input.dispatchEvent(new Event("input", {bubbles:true})); state.input.dispatchEvent(new Event("change", {bubbles:true})); } catch (_) {}
+      timePickerClose(true);
+    } else if (b.matches("[data-time-done]")) timePickerClose(true);
+  });
+  pop.addEventListener("keydown", ev => {
+    if (ev.key !== "Escape") return;
+    ev.preventDefault(); ev.stopImmediatePropagation(); timePickerClose(true);
+  });
+  timePickerPaint(state);
+  timePickerPosition(state);
+  setTimeout(() => {
+    if (activeTimePicker !== state || !pop.isConnected) return;
+    const selected = pop.querySelector(".time-choice.on") || pop.querySelector(".time-choice");
+    if (selected) { try { selected.focus({preventScroll:true}); } catch (_) { selected.focus(); } }
+  }, 0);
+}
+function enhanceTimeInputs(root) {
+  if (typeof document === "undefined") return;
+  const scope = root || document, selector = 'input[type="time"][data-time-picker]';
+  const inputs = [];
+  if (scope.matches && scope.matches(selector)) inputs.push(scope);
+  if (scope.querySelectorAll) inputs.push(...scope.querySelectorAll(selector));
+  inputs.forEach(input => {
+    if (input.getAttribute("data-time-enhanced") === "1" || !input.parentNode) return;
+    input.setAttribute("data-time-enhanced", "1");
+    const control = document.createElement("div");
+    control.className = "time-control";
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "time-trigger";
+    trigger.setAttribute("data-time-trigger", "");
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.setAttribute("aria-label", input.getAttribute("aria-label") || "انتخاب ساعت");
+    trigger.innerHTML = `${ic("clock",18)}<span data-time-trigger-value>انتخاب ساعت</span><span class="time-trigger-hint">تغییر</span>`;
+    input.parentNode.insertBefore(control, input);
+    control.appendChild(input); control.appendChild(trigger);
+    input.hidden = true; input.setAttribute("tabindex", "-1"); input.setAttribute("aria-hidden", "true");
+    trigger.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); timePickerOpen(input); });
+    trigger.addEventListener("keydown", ev => {
+      if (ev.key === "ArrowDown") { ev.preventDefault(); timePickerOpen(input); }
+    });
+    timePickerTriggerPaint({input, trigger});
+  });
+}

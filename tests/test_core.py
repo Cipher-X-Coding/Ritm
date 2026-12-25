@@ -92,7 +92,7 @@ ok("J7. shoot speaks OFFLINE (no lowercase twin)",
    "OFFLINE = false" in SRC["shoot"] and "OFFLINE = !on" in SRC["shoot"] and
    "offline" not in SRC["shoot"])
 for _p in PAGES:
-    _tag = '<script src="/static/core.js?v=3"></script>'
+    _tag = '<script src="/static/core.js?v=4"></script>'
     _main = HTML[_p].rfind("<script>")
     ok(f"J8-{_p}. core.js loads before the inline script",
        _tag in HTML[_p] and HTML[_p].find(_tag) < _main)
@@ -346,7 +346,7 @@ ok("W4. both files are PUBLIC", '"/static/core.js"' in _ap and '"/static/tokens.
 # switch that tapped dead). So the hashes below are a tripwire: touch either
 # file, then bump its ?v= on all 5 pages AND record the new hash here.
 import hashlib as _hl
-_V = {"core.js": ("408a5b27c2c09da9", "?v=3"), "tokens.css": ("87ad80cb42c5f96b", "?v=3")}
+_V = {"core.js": ("031d84e5200b211f", "?v=4"), "tokens.css": ("87ad80cb42c5f96b", "?v=3")}
 for _f, (_h, _v) in _V.items():
     _now = _hl.sha256((ROOT / "static" / _f).read_bytes()).hexdigest()[:16]
     ok(f"V. {_f} unchanged since {_v} (bump ?v= on all 5 pages, then re-pin)",
